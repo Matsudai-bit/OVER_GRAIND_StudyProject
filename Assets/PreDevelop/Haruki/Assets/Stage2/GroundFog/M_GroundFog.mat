@@ -26,13 +26,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _AreaEdgeFade: 12
-    - _DensityMultiplier: 0.85
+    - _DensityMultiplier: 0.2
     - _DepthSoftness: 0.45
     - _FarDensityFactor: 0.35
+    - _FlowHeightBoost: 0.06
+    - _FlowNoiseWarp: 0.18
     - _HeightFalloff: 1.6
     - _MaxMarchDistance: 28
     - _NoiseScale: 0.18
     - _NoiseStrength: 0.55
+    - _PileUpHeightBoost: 0.55
     - _ScatterStrength: 0.25
     - _StepCount: 14
     - _TopNoiseDistortion: 0.35
