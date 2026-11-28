@@ -49,7 +49,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 2
     m_clip: {fileID: 8300000, guid: 34f2363136aeeef408a5d0a082f21489, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 1
     m_pitch: 1.88
     m_loop: 0
@@ -83,7 +83,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 3
     m_clip: {fileID: 8300000, guid: 6636c2ace0363f64ca038cdb074210cb, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 1
     m_pitch: 1
     m_loop: 0
@@ -117,7 +117,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 2
     m_clip: {fileID: 8300000, guid: 34f2363136aeeef408a5d0a082f21489, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 1
     m_pitch: 1
     m_loop: 0
@@ -151,7 +151,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 5
     m_clip: {fileID: 8300000, guid: 07ae243fb66824244bba168a6f577176, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 0.5
     m_pitch: 1.5
     m_loop: 0
@@ -185,7 +185,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 6
     m_clip: {fileID: 8300000, guid: da2bd4f4d6aedff4e86e6c31e1289e67, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 1
     m_pitch: 1.5
     m_loop: 0
@@ -219,7 +219,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 7
     m_clip: {fileID: 8300000, guid: 19fb83be3639fab49a11e3b1b895f650, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 0.5
     m_pitch: 1.5
     m_loop: 1
@@ -253,7 +253,7 @@ MonoBehaviour:
       m_RotationOrder: 4
   - m_id: 8
     m_clip: {fileID: 8300000, guid: c076d31f0b769454c921bb9e7c9f7173, type: 3}
-    m_category: 0
+    m_category: 3
     m_volume: 0.5
     m_pitch: 1.5
     m_loop: 0
@@ -288,7 +288,7 @@ MonoBehaviour:
   - m_id: 12
     m_clip: {fileID: 8300000, guid: 1a9c64b446dd4f940967a6fd8df5f16f, type: 3}
     m_category: 0
-    m_volume: 1
+    m_volume: 0.79999995
     m_pitch: 1
     m_loop: 1
     m_is3D: 0
@@ -322,7 +322,7 @@ MonoBehaviour:
   - m_id: 13
     m_clip: {fileID: 8300000, guid: 68ea59b9c3d77924986b560d7c1b285c, type: 3}
     m_category: 0
-    m_volume: 1
+    m_volume: 0.79999995
     m_pitch: 1
     m_loop: 1
     m_is3D: 0
@@ -356,7 +356,7 @@ MonoBehaviour:
   - m_id: 14
     m_clip: {fileID: 8300000, guid: 616f9fe9e9cbfc64f9561b83bb7c1dde, type: 3}
     m_category: 0
-    m_volume: 1
+    m_volume: 0.79999995
     m_pitch: 1
     m_loop: 1
     m_is3D: 0
@@ -390,7 +390,7 @@ MonoBehaviour:
   - m_id: 15
     m_clip: {fileID: 8300000, guid: 553f20949ca70e34d89aa782fe08ec01, type: 3}
     m_category: 0
-    m_volume: 1
+    m_volume: 0.79999995
     m_pitch: 1
     m_loop: 1
     m_is3D: 0
@@ -424,7 +424,7 @@ MonoBehaviour:
   - m_id: 16
     m_clip: {fileID: 8300000, guid: 3138c78e4b573c549ac416d11a54fb98, type: 3}
     m_category: 0
-    m_volume: 1
+    m_volume: 0.79999995
     m_pitch: 1
     m_loop: 1
     m_is3D: 0
@@ -458,7 +458,7 @@ MonoBehaviour:
   - m_id: 17
     m_clip: {fileID: 8300000, guid: 92ecd08fa4d1c2641bde515820231c66, type: 3}
     m_category: 2
-    m_volume: 1
+    m_volume: 0.86000013
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -560,7 +560,7 @@ MonoBehaviour:
   - m_id: 20
     m_clip: {fileID: 8300000, guid: d4ece926536adc64bb6fe23a51de3b0a, type: 3}
     m_category: 2
-    m_volume: 1
+    m_volume: 0.6800001
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -594,7 +594,7 @@ MonoBehaviour:
   - m_id: 21
     m_clip: {fileID: 8300000, guid: 95ca95c63e812c848bd349a6fee35772, type: 3}
     m_category: 2
-    m_volume: 1
+    m_volume: 0.8200002
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -662,13 +662,13 @@ MonoBehaviour:
   - m_id: 23
     m_clip: {fileID: 8300000, guid: 11081efd024c1704593bd3e07d301a12, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -696,13 +696,13 @@ MonoBehaviour:
   - m_id: 24
     m_clip: {fileID: 8300000, guid: c3bf57482c8e2e84a99f5e791be9a5d2, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -730,13 +730,13 @@ MonoBehaviour:
   - m_id: 25
     m_clip: {fileID: 8300000, guid: 4a0d8ca332b6e434eadfe7907ff7efc8, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -764,13 +764,13 @@ MonoBehaviour:
   - m_id: 26
     m_clip: {fileID: 8300000, guid: 68a5945a021d1df499e1155a745a182b, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -798,13 +798,13 @@ MonoBehaviour:
   - m_id: 27
     m_clip: {fileID: 8300000, guid: 92a05bd8be09b634591721a14cc7519b, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -832,13 +832,13 @@ MonoBehaviour:
   - m_id: 28
     m_clip: {fileID: 8300000, guid: e3cf1595261f00748978cbe65c0babb3, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -866,13 +866,13 @@ MonoBehaviour:
   - m_id: 29
     m_clip: {fileID: 8300000, guid: 0410cc58783e9f14a9b6a76a5f8df15c, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -900,13 +900,13 @@ MonoBehaviour:
   - m_id: 30
     m_clip: {fileID: 8300000, guid: 48c8934fb027a894a973169f3efc2dfc, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -934,13 +934,13 @@ MonoBehaviour:
   - m_id: 31
     m_clip: {fileID: 8300000, guid: 0969d742ffd1d1f439e53648dd5c7177, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -968,13 +968,13 @@ MonoBehaviour:
   - m_id: 32
     m_clip: {fileID: 8300000, guid: 07d5bd70671ee524f8d37f385f0e90e1, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1002,13 +1002,13 @@ MonoBehaviour:
   - m_id: 33
     m_clip: {fileID: 8300000, guid: a4728fc98f6d96a41a7c4f77a698daca, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1036,13 +1036,13 @@ MonoBehaviour:
   - m_id: 34
     m_clip: {fileID: 8300000, guid: daba43fd8a1ff194197327c271e27b48, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1070,13 +1070,13 @@ MonoBehaviour:
   - m_id: 35
     m_clip: {fileID: 8300000, guid: fc7926dd48c55b64c85fc25871f99bd4, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.37999994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1104,13 +1104,13 @@ MonoBehaviour:
   - m_id: 36
     m_clip: {fileID: 8300000, guid: 1683aaa2a1f58e648abe917f9766b7d3, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.37999994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1138,13 +1138,13 @@ MonoBehaviour:
   - m_id: 37
     m_clip: {fileID: 8300000, guid: 7cc37c3cf837b6f4abfbcee8ffbd50c8, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.43999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1172,13 +1172,13 @@ MonoBehaviour:
   - m_id: 38
     m_clip: {fileID: 8300000, guid: cf530c82f85714f4481b2989402d0a2f, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.43999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1206,13 +1206,13 @@ MonoBehaviour:
   - m_id: 39
     m_clip: {fileID: 8300000, guid: 3e00df4ee657f0f43bc8515f81dfc41c, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.43999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1240,13 +1240,13 @@ MonoBehaviour:
   - m_id: 40
     m_clip: {fileID: 8300000, guid: 3a7e734e41e0cd9479a8f2beca153303, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.37999994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1274,13 +1274,13 @@ MonoBehaviour:
   - m_id: 41
     m_clip: {fileID: 8300000, guid: a8c5fc9c85a53c04b88f0c29b7803977, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1308,13 +1308,13 @@ MonoBehaviour:
   - m_id: 42
     m_clip: {fileID: 8300000, guid: 241c2263504d5a1489832d366548368e, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1342,13 +1342,13 @@ MonoBehaviour:
   - m_id: 43
     m_clip: {fileID: 8300000, guid: 5d0f9a5980df36943bd0db7268844334, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1376,13 +1376,13 @@ MonoBehaviour:
   - m_id: 44
     m_clip: {fileID: 8300000, guid: 6aa70aaf9a61abd418bf25fb37c3c8ec, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1410,13 +1410,13 @@ MonoBehaviour:
   - m_id: 45
     m_clip: {fileID: 8300000, guid: a773c9d6d2d4c874091ea58cfb596e08, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.23999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 30
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1444,13 +1444,13 @@ MonoBehaviour:
   - m_id: 46
     m_clip: {fileID: 8300000, guid: 1a074e064f78a7e48ba10e2e45887d4d, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.48
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1478,13 +1478,13 @@ MonoBehaviour:
   - m_id: 47
     m_clip: {fileID: 8300000, guid: 044debf05558dba4d852cf6b32a4b82a, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.48
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1512,13 +1512,13 @@ MonoBehaviour:
   - m_id: 48
     m_clip: {fileID: 8300000, guid: 1bacdb152fa808f42a15cee09ac71441, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.48
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1546,13 +1546,13 @@ MonoBehaviour:
   - m_id: 49
     m_clip: {fileID: 8300000, guid: 073578f698f41f746a635d604254f1db, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1580,13 +1580,13 @@ MonoBehaviour:
   - m_id: 50
     m_clip: {fileID: 8300000, guid: adb8007ddefd3ff4387d267e8274cafc, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1614,13 +1614,13 @@ MonoBehaviour:
   - m_id: 51
     m_clip: {fileID: 8300000, guid: b04d2e6d84f75b2408c7bb9dbdeb8b04, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1648,13 +1648,13 @@ MonoBehaviour:
   - m_id: 52
     m_clip: {fileID: 8300000, guid: 0646938b4c62367419d70b3cfc1859b5, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.2999999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1682,13 +1682,13 @@ MonoBehaviour:
   - m_id: 53
     m_clip: {fileID: 8300000, guid: 85a6938df7496644facf848803626cdf, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.2999999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 30
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1716,13 +1716,13 @@ MonoBehaviour:
   - m_id: 54
     m_clip: {fileID: 8300000, guid: e504d3b91d856e8468bb3ad56f24448a, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.2999999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1750,13 +1750,13 @@ MonoBehaviour:
   - m_id: 55
     m_clip: {fileID: 8300000, guid: ea1d66da2272eb84d8ecdf1f2fcebf8f, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.15999989
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1784,13 +1784,13 @@ MonoBehaviour:
   - m_id: 56
     m_clip: {fileID: 8300000, guid: 4c1141aca69144e48aa4466daa78086f, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.17999989
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1818,13 +1818,13 @@ MonoBehaviour:
   - m_id: 57
     m_clip: {fileID: 8300000, guid: 75e65d2ba72aa3446a0bd3f323c232e8, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.17999989
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1852,13 +1852,13 @@ MonoBehaviour:
   - m_id: 58
     m_clip: {fileID: 8300000, guid: 0cfca8c6a80aa654698b5c4620af0ef5, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.2999999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1886,13 +1886,13 @@ MonoBehaviour:
   - m_id: 59
     m_clip: {fileID: 8300000, guid: 999bb518376a6c648b920ca3a2806e2f, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.2999999
     m_pitch: 0.989
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1920,13 +1920,13 @@ MonoBehaviour:
   - m_id: 60
     m_clip: {fileID: 8300000, guid: 606d41fa8b9554c449ac55490b4b56fb, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.2999999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1954,13 +1954,13 @@ MonoBehaviour:
   - m_id: 61
     m_clip: {fileID: 8300000, guid: 5f964ac367a5ba746af68c4e9a7cfc3a, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.3399999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -1988,13 +1988,13 @@ MonoBehaviour:
   - m_id: 62
     m_clip: {fileID: 8300000, guid: 295c5ee6573666c4c898ab3501c26ce3, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2022,13 +2022,13 @@ MonoBehaviour:
   - m_id: 63
     m_clip: {fileID: 8300000, guid: e88f239ab7dfd424dbf043652e280738, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2056,13 +2056,13 @@ MonoBehaviour:
   - m_id: 64
     m_clip: {fileID: 8300000, guid: 1f321e6349732b24cbcdf0da681b789e, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2090,13 +2090,13 @@ MonoBehaviour:
   - m_id: 65
     m_clip: {fileID: 8300000, guid: 6ceea63da6fb9894bb5d41fbcdbe7b6f, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.37999994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2124,13 +2124,13 @@ MonoBehaviour:
   - m_id: 66
     m_clip: {fileID: 8300000, guid: 22f549c131a284c4f97e55762cd91c71, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.39999995
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2158,13 +2158,13 @@ MonoBehaviour:
   - m_id: 67
     m_clip: {fileID: 8300000, guid: cacc6b83852d0f24da9da013f5ce23df, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.39999995
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2192,13 +2192,13 @@ MonoBehaviour:
   - m_id: 68
     m_clip: {fileID: 8300000, guid: 6c99383c79c006347b1eefc2ff8d775b, type: 3}
     m_category: 4
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
-    m_is3D: 0
-    m_minDistance: 1
-    m_maxDistance: 200
-    m_rolloffMode: 0
+    m_is3D: 1
+    m_minDistance: 7
+    m_maxDistance: 100
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2226,13 +2226,13 @@ MonoBehaviour:
   - m_id: 69
     m_clip: {fileID: 8300000, guid: 9f733de5aadabcd4fad84c933ce4fa08, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 300
-    m_rolloffMode: 2
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2260,11 +2260,11 @@ MonoBehaviour:
   - m_id: 70
     m_clip: {fileID: 8300000, guid: 79f37ee4fc5241349b00bd66c44787c5, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.5
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2294,12 +2294,12 @@ MonoBehaviour:
   - m_id: 71
     m_clip: {fileID: 8300000, guid: 7949d8ea45cbea74ca397ca427421c2e, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.27999988
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 8
+    m_maxDistance: 50
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2328,12 +2328,12 @@ MonoBehaviour:
   - m_id: 72
     m_clip: {fileID: 8300000, guid: 2754f735662055e459d3f769fd26aa0d, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 8
+    m_maxDistance: 50
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2362,13 +2362,13 @@ MonoBehaviour:
   - m_id: 73
     m_clip: {fileID: 8300000, guid: b2cc65f77c8baa74db3049566080ffe1, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.5999999
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 300
-    m_rolloffMode: 2
+    m_minDistance: 15
+    m_maxDistance: 200
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2396,13 +2396,13 @@ MonoBehaviour:
   - m_id: 74
     m_clip: {fileID: 8300000, guid: 5d84aa0d344f61b4a8504b44ec719332, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 300
-    m_rolloffMode: 2
+    m_minDistance: 7
+    m_maxDistance: 50
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -2430,12 +2430,12 @@ MonoBehaviour:
   - m_id: 75
     m_clip: {fileID: 8300000, guid: 7b7319441c272e643a6b34c17c182191, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 20
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2464,12 +2464,12 @@ MonoBehaviour:
   - m_id: 76
     m_clip: {fileID: 8300000, guid: d68e82b9a9ce9eb45b68d17ec6d13aff, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 1
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 20
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2498,12 +2498,12 @@ MonoBehaviour:
   - m_id: 77
     m_clip: {fileID: 8300000, guid: 0080e0fcbf7ff8d4ab73eacf039c21e2, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 20
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2532,12 +2532,12 @@ MonoBehaviour:
   - m_id: 78
     m_clip: {fileID: 8300000, guid: 9ac705cf09f73a24682f5efe13b25e36, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 20
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2566,12 +2566,12 @@ MonoBehaviour:
   - m_id: 79
     m_clip: {fileID: 8300000, guid: b117e8eda63e1954ca8ea8b099e205d1, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 1
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 20
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2600,12 +2600,12 @@ MonoBehaviour:
   - m_id: 80
     m_clip: {fileID: 8300000, guid: b1dc92a257c7d6a40a5fabb522fe3efd, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.35999992
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 20
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2634,11 +2634,11 @@ MonoBehaviour:
   - m_id: 81
     m_clip: {fileID: 8300000, guid: 9cf5fdb013e9bce4795d2916f3df5a2e, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.43999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2668,12 +2668,12 @@ MonoBehaviour:
   - m_id: 82
     m_clip: {fileID: 8300000, guid: 3997144c8fe342045a48fa3c27e7c9ca, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.39999995
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
     m_minDistance: 1
-    m_maxDistance: 200
+    m_maxDistance: 30
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2702,11 +2702,11 @@ MonoBehaviour:
   - m_id: 83
     m_clip: {fileID: 8300000, guid: 549432568c9233544bc29e3ce8d105b5, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.45999998
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2736,11 +2736,11 @@ MonoBehaviour:
   - m_id: 84
     m_clip: {fileID: 8300000, guid: cb2b2be71ca29cb478d1dba10e0b7d56, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.45999998
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2770,11 +2770,11 @@ MonoBehaviour:
   - m_id: 85
     m_clip: {fileID: 8300000, guid: 066a630238a79b24abede14ebdd814bd, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.8199997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 30
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2804,11 +2804,11 @@ MonoBehaviour:
   - m_id: 86
     m_clip: {fileID: 8300000, guid: 533d418b13b34424ebfbbd9164c3d6c8, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.6799998
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 30
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2838,12 +2838,12 @@ MonoBehaviour:
   - m_id: 87
     m_clip: {fileID: 8300000, guid: d1c66241a8f826741a50b99495d8a200, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.47999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 10
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2872,12 +2872,12 @@ MonoBehaviour:
   - m_id: 88
     m_clip: {fileID: 8300000, guid: 0c8f240c384b6454d95dfed2cb1560e0, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.43999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 10
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2906,11 +2906,11 @@ MonoBehaviour:
   - m_id: 89
     m_clip: {fileID: 8300000, guid: 2fe9a290489451841ba670835b01d6a4, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.6999998
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 20
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -2940,12 +2940,12 @@ MonoBehaviour:
   - m_id: 90
     m_clip: {fileID: 8300000, guid: 2646199ac47582848b8daf2c107aa0fa, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.63999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 10
+    m_maxDistance: 150
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -2974,12 +2974,12 @@ MonoBehaviour:
   - m_id: 91
     m_clip: {fileID: 8300000, guid: 7db2800e91671ab4a9605babc669eb4a, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.63999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 10
+    m_maxDistance: 150
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3008,11 +3008,11 @@ MonoBehaviour:
   - m_id: 92
     m_clip: {fileID: 8300000, guid: 724952c43872a7748a28039d1152a455, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.85999966
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 30
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -3042,11 +3042,11 @@ MonoBehaviour:
   - m_id: 93
     m_clip: {fileID: 8300000, guid: 3b057456da8c7354d807db40af71512f, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.87999964
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 30
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -3076,7 +3076,7 @@ MonoBehaviour:
   - m_id: 94
     m_clip: {fileID: 8300000, guid: a76f01312f728604993a6134f5388fac, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.7999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
@@ -3110,13 +3110,13 @@ MonoBehaviour:
   - m_id: 95
     m_clip: {fileID: 8300000, guid: e214b6514bb52bc46b9a3efd7c37e0f8, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.77999973
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 50
     m_maxDistance: 300
-    m_rolloffMode: 2
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -3144,13 +3144,13 @@ MonoBehaviour:
   - m_id: 96
     m_clip: {fileID: 8300000, guid: 773080d4f9f059d458069eeb989cf522, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.77999973
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 50
     m_maxDistance: 300
-    m_rolloffMode: 2
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -3178,13 +3178,13 @@ MonoBehaviour:
   - m_id: 97
     m_clip: {fileID: 8300000, guid: 708656e698bc11843a1e2844d892b9f5, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.77999973
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 50
     m_maxDistance: 300
-    m_rolloffMode: 2
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -3212,13 +3212,13 @@ MonoBehaviour:
   - m_id: 98
     m_clip: {fileID: 8300000, guid: 2751e1e6dada1bf418dcb92c6be799e9, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.5
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 300
-    m_rolloffMode: 2
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -3246,13 +3246,13 @@ MonoBehaviour:
   - m_id: 99
     m_clip: {fileID: 8300000, guid: 9f4a3a7fb66662a42b02f5f5d556fdd9, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 10
     m_maxDistance: 300
-    m_rolloffMode: 2
+    m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
       m_Curve:
@@ -3280,12 +3280,12 @@ MonoBehaviour:
   - m_id: 100
     m_clip: {fileID: 8300000, guid: 8c80d190b536343458903d6ad89d9c6c, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.9199996
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 30
+    m_maxDistance: 300
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3314,11 +3314,11 @@ MonoBehaviour:
   - m_id: 101
     m_clip: {fileID: 8300000, guid: ed3c89f7e7e03c74b838a2b4204c7f0c, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.8399997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 30
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -3348,12 +3348,12 @@ MonoBehaviour:
   - m_id: 102
     m_clip: {fileID: 8300000, guid: 6225f41e4aebd9f4fbbfae650fb730a5, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.3399999
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 5
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3382,12 +3382,12 @@ MonoBehaviour:
   - m_id: 103
     m_clip: {fileID: 8300000, guid: c36b24dfe63a3174c8883dde9ece4437, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.9199996
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 10
+    m_maxDistance: 150
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3416,12 +3416,12 @@ MonoBehaviour:
   - m_id: 104
     m_clip: {fileID: 8300000, guid: 22ac06a69cc8138438d88b191879e97d, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.5
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 10
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3450,12 +3450,12 @@ MonoBehaviour:
   - m_id: 105
     m_clip: {fileID: 8300000, guid: 94a4f80f28b657743b578af67e9142ed, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.6999998
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 5
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3484,12 +3484,12 @@ MonoBehaviour:
   - m_id: 106
     m_clip: {fileID: 8300000, guid: ad061a256056e35489ea51ab5f41698d, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.3399999
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 3
+    m_maxDistance: 40
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3518,12 +3518,12 @@ MonoBehaviour:
   - m_id: 107
     m_clip: {fileID: 8300000, guid: 8eaf269b19d5fc5458815b87212dc1b8, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.41999996
     m_pitch: 1
     m_loop: 1
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 3
+    m_maxDistance: 60
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3552,12 +3552,12 @@ MonoBehaviour:
   - m_id: 108
     m_clip: {fileID: 8300000, guid: f3686f2c5aaa10143bbc0f7b5eddb7df, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.3199999
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 3
+    m_maxDistance: 100
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3586,11 +3586,11 @@ MonoBehaviour:
   - m_id: 109
     m_clip: {fileID: 8300000, guid: 24d89241d7695384e875708c5ef925aa, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.7999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 20
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -3620,12 +3620,12 @@ MonoBehaviour:
   - m_id: 110
     m_clip: {fileID: 8300000, guid: 513ab780d6c08c444af400f1495e8b67, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 5
+    m_maxDistance: 50
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3654,11 +3654,11 @@ MonoBehaviour:
   - m_id: 111
     m_clip: {fileID: 8300000, guid: 050786f81e344984982709cc02e3b2ff, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.7999997
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
+    m_minDistance: 30
     m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
@@ -3688,12 +3688,12 @@ MonoBehaviour:
   - m_id: 112
     m_clip: {fileID: 8300000, guid: 8096e5b3e787fd04ab2488488e293a99, type: 3}
     m_category: 1
-    m_volume: 1
+    m_volume: 0.25999987
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 1
-    m_maxDistance: 200
+    m_minDistance: 5
+    m_maxDistance: 50
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
@@ -3722,12 +3722,12 @@ MonoBehaviour:
   - m_id: 113
     m_clip: {fileID: 8300000, guid: 2646199ac47582848b8daf2c107aa0fa, type: 3}
     m_category: 1
-    m_volume: 0.8
+    m_volume: 0.7199998
     m_pitch: 1
     m_loop: 1
     m_is3D: 1
-    m_minDistance: 200
-    m_maxDistance: 200.01
+    m_minDistance: 10
+    m_maxDistance: 200
     m_rolloffMode: 1
     m_customRolloffCurve:
       serializedVersion: 2
