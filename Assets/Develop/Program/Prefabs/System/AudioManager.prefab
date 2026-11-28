@@ -57,6 +57,6 @@ MonoBehaviour:
   m_id3: {fileID: 7434956154603054860, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
   m_id4: {fileID: -5785991650818410254, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
   m_id5: {fileID: -7304431541278563640, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  m_keepBgmPlayingDuringPause: 0
+  m_keepBgmPlayingDuringPause: 1
   m_keepSystemSePlayingDuringPause: 1
   m_keepVoicePlayingDuringPause: 0

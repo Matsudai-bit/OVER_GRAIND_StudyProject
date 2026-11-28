@@ -209,7 +209,7 @@ public sealed class SaveDataController : MonoBehaviour
         int clearTime)
     {
         if (!EnsureInitialized()
-            || stageNumber <= 0
+            || stageNumber < StageSceneContext.MIN_STAGE_NUMBER
             || rank < 0
             || clearTime < 0)
         {
