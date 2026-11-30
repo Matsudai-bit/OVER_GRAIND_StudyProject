@@ -141,7 +141,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 11.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 223, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5186630926967391653
@@ -348,7 +348,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5262851193217130200
 RectTransform:
   m_ObjectHideFlags: 0
@@ -494,6 +494,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 16
   ON_CURSOR_FONT_SIZE: 20
+  DEFAULT_POSITION_X: 11.5
+  ON_CURSOR_POSITION_X: 11.5
   m_label: {fileID: 7453620000638076696}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8(\u52D5)"
@@ -636,6 +638,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 20
   ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_POSITION_X: 3.5
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 252373283871183194}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30EC\u30FC\u30EB\u79FB\u52D5"
@@ -1003,7 +1007,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5093221022524849257
@@ -1268,7 +1272,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.5, y: 0}
+  m_AnchoredPosition: {x: -30, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &908225745602568041
@@ -2073,6 +2077,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 20
   ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_POSITION_X: 3.5
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 4580954099199588129}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30EC\u30FC\u30EB\u30B8\u30E3\u30F3\u30D7"
@@ -2632,6 +2638,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 26
   ON_CURSOR_FONT_SIZE: 30
+  DEFAULT_POSITION_X: -30
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 6540055771687108958}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u653B\u6483"
@@ -2879,6 +2887,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 20
   ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_POSITION_X: 3.5
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 98695444835970399}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u901A\u5E38\u79FB\u52D5"
@@ -3642,6 +3652,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 20
   ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_POSITION_X: 3.5
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 756140304872841523}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u901A\u5E38\u30B8\u30E3\u30F3\u30D7"
@@ -4052,7 +4064,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.5, y: 0}
+  m_AnchoredPosition: {x: -30, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4009860900050951607
@@ -4300,6 +4312,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 26
   ON_CURSOR_FONT_SIZE: 30
+  DEFAULT_POSITION_X: -30
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 3467985700632372308}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u79FB\u52D5"
@@ -5055,6 +5069,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 20
   ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_POSITION_X: 3.5
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 4331062283228143611}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u901A\u5E38\u653B\u6483"
@@ -5510,7 +5526,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1399944562608668827
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6068,6 +6084,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 16
   ON_CURSOR_FONT_SIZE: 20
+  DEFAULT_POSITION_X: 11.5
+  ON_CURSOR_POSITION_X: 11.5
   m_label: {fileID: 604870664309109071}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8(\u9759)"
@@ -6197,7 +6215,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 11.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 223, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8112541365115318133
@@ -6597,6 +6615,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 22
   ON_CURSOR_FONT_SIZE: 26
+  DEFAULT_POSITION_X: -30
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 7028755634887915254}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8"
@@ -7071,7 +7091,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &7083050230791816808
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7714,6 +7734,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 20
   ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_POSITION_X: 3.5
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 8562888461892715473}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u7A7A\u4E2D\u653B\u6483"
@@ -8138,6 +8160,18 @@ MonoBehaviour:
   m_onChangePageEvent:
     m_PersistentCalls:
       m_Calls:
+      - m_Target: {fileID: 599812534816042959}
+        m_TargetAssemblyTypeName: CursorRotator, Assembly-CSharp
+        m_MethodName: RotateTo
+        m_Mode: 4
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
       - m_Target: {fileID: 3911048132064533222}
         m_TargetAssemblyTypeName: ParentButton, Assembly-CSharp
         m_MethodName: OnCursorExit
@@ -8420,6 +8454,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
   DEFAULT_FONT_SIZE: 26
   ON_CURSOR_FONT_SIZE: 30
+  DEFAULT_POSITION_X: -30
+  ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 1863164398149760811}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30B8\u30E3\u30F3\u30D7"
@@ -8648,7 +8684,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.5, y: 0}
+  m_AnchoredPosition: {x: -30, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6902563412760962175
@@ -8767,7 +8803,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &9006178359168171067
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8843,7 +8879,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 3.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4430753065788328314

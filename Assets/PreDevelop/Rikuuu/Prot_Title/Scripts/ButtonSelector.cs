@@ -358,6 +358,8 @@ public class ButtonSelector : MonoBehaviour
     // カーソルのリセット
     public void ResetCursor()
     {
+        Debug.LogWarning($"[ButtonSelector] ResetCursor {name} index={m_selectButtonNumber}");
+
         // 共通の Exit 関数を呼ぶ
         m_onCursorExitAction?.Invoke();
         // 選択していない状態にする
@@ -370,6 +372,55 @@ public class ButtonSelector : MonoBehaviour
         m_onCursorAction?.Invoke();
         // 選択している状態にする
         m_buttons[m_selectButtonNumber].OnCursor();
+
+        Debug.LogWarning($"[ButtonSelector] ResetCursorEnd {name} index={m_selectButtonNumber}");
+    }
+
+    // カーソルを0番目のボタン位置へ即座に移動する
+    public void SnapCursorToFirst()
+    {
+        if (m_buttons == null || m_buttons.Length == 0)
+        {
+            return;
+        }
+
+        Vector3 target = GetButtonCenter(0);
+
+        foreach (CursorData cursorData in m_cursorData)
+        {
+            if (cursorData.Cursor == null)
+            {
+                continue;
+            }
+
+            // 移動中のTweenが残っていると上書きされるので止める
+            cursorData.MoveTween?.Kill();
+
+            Transform cursorTransform = cursorData.Cursor.transform;
+            Vector3 pos = cursorTransform.position;
+
+            switch (cursorData.CursorMoveAxis)
+            {
+                case MoveAxis.X:
+                    pos.x = target.x;
+                    break;
+                case MoveAxis.Y:
+                    pos.y = target.y;
+                    break;
+                case MoveAxis.XY:
+                    pos.x = target.x;
+                    pos.y = target.y;
+                    break;
+                default:
+                    continue;
+            }
+
+            cursorTransform.position = pos;
+        }
+
+        m_selectButtonNumber = 0;
+        // 次の Update で「ボタンが変わった」と判定されて再Tweenされるのを防ぐ
+        m_lastMoveTarget = 0;
     }
 
     // カーソルのロック

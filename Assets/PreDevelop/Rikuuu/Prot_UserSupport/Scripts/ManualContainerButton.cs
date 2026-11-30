@@ -32,6 +32,13 @@ public class ManualContainerButton : MonoBehaviour
     [SerializeField]
     float ON_CURSOR_FONT_SIZE = 32;
 
+    // 通常時X座標
+    [SerializeField]
+    float DEFAULT_POSITION_X = -30.0f;
+    // 選択時
+    [SerializeField]
+    float ON_CURSOR_POSITION_X = 3.5f;
+
     [Header("ラベル設定")]
     // ラベルテキストコンポーネント
     [SerializeField]
@@ -123,6 +130,13 @@ public class ManualContainerButton : MonoBehaviour
             m_tipText.text = m_tooltip;
         }
 
+
+
+        // 文字座標の設定
+        Vector3 labelPosition = m_label.transform.localPosition;
+        labelPosition.x = ON_CURSOR_POSITION_X;
+        m_label.transform.localPosition = labelPosition;
+
         // 文字色の設定
         m_label.color = m_onCursorLabelColor;
         // 文字サイズの設定
@@ -131,6 +145,11 @@ public class ManualContainerButton : MonoBehaviour
 
     public void OnCursorExit()
     {
+        // 文字座標の設定
+        Vector3 labelPosition = m_label.transform.localPosition;
+        labelPosition.x = DEFAULT_POSITION_X;
+        m_label.transform.localPosition = labelPosition;
+
         // 文字色の設定
         m_label.color = m_defaultLabelColor;
         // 文字サイズの設定

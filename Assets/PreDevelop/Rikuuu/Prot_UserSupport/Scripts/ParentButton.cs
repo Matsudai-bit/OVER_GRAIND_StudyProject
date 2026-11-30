@@ -136,6 +136,8 @@ public class ParentButton : MonoBehaviour
 
     public void OnCursorExit()
     {
+        Debug.LogWarning($"[ParentButton] OnCursorExit {name} expanded={m_isExpanded}");
+
         if (!m_isExpanded)
         {
             return;
@@ -144,7 +146,8 @@ public class ParentButton : MonoBehaviour
         m_isExpanded = false;
         m_isCollapsing = true;
 
-        // セレクターの切り替えは先に行う
+        // セレクターの切り替えを行う
+        m_childButtonSelector.ResetCursor();
         m_childButtonSelector.LockCursor();
         m_parentButtonSelector.UnLockCursor();
 
@@ -175,6 +178,8 @@ public class ParentButton : MonoBehaviour
             {
                 return;
             }
+
+            m_childButtonSelector.SnapCursorToFirst();
 
             SetChildActive(false);
             m_isCollapsing = false;

@@ -120,6 +120,8 @@ public class UserSupportManager : MonoBehaviour
         // ページの切り替え
         if(WasPressedChangeKey())
         {
+            Debug.LogWarning($"[Page] key pressed. listeners={m_onChangePageEvent.GetPersistentEventCount()}");
+
             // 関数を呼び出す
             m_onChangePageEvent?.Invoke();
 
