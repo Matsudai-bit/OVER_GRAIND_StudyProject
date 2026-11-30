@@ -23,6 +23,9 @@ public sealed class MissileEffectController : MonoBehaviour
     [SerializeField, Header("エミッター")]
     private SequentialAudioPlayer m_sequentialAudioPlayer;
 
+    [SerializeField, Header("爆発時のコントローラー振動")]
+    private GamepadRumbleAsset m_explosionRumbleAsset;
+
     // EffectServiceにつながるシーン共通Emitter
     private EffectEmitter m_sceneEmitter;
 
@@ -69,6 +72,8 @@ public sealed class MissileEffectController : MonoBehaviour
             m_sceneEmitter.PlayAt(m_explosionEffectId, position, Quaternion.identity);
 
             m_sequentialAudioPlayer.PlayOneShotAt(m_explosionAudioOneShotAsset, position);
+            // 爆発時のコントローラー振動を実行
+            RumbleManager.Play(m_explosionRumbleAsset);
         }
     }
 

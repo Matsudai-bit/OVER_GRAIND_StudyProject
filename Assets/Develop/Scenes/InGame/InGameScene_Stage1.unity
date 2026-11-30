@@ -3775,7 +3775,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4163677548936199995, guid: a10fbdeaf926e074bb9169fcf70be411, type: 3}
       propertyPath: m_initialState
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4289388566305196662, guid: a10fbdeaf926e074bb9169fcf70be411, type: 3}
       propertyPath: m_Sources.Array.data[0].sourceTransform
