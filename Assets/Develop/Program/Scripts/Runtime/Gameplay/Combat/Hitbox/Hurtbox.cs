@@ -43,6 +43,9 @@ public sealed class Hurtbox : MonoBehaviour, IDirectionalDamageable
     /// </summary>
     public float DamageMultiplier => m_damageMultiplier;
 
+    /// <summary>Gets the actual damage receiver.</summary>
+    public IDamageable DamageReceiver => m_damageReceiver;
+
     /// <summary>
     /// ‰Šú‰»‚µ‚Ü‚·B
     /// </summary>
