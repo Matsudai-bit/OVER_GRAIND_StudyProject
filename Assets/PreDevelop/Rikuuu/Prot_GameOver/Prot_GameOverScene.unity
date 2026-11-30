@@ -254,7 +254,7 @@ MonoBehaviour:
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ReferenceResolution: {x: 800, y: 600}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
@@ -577,18 +577,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 820289514}
     m_Modifications:
-    - target: {fileID: 316055902432309748, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 830
-      objectReference: {fileID: 0}
-    - target: {fileID: 316055902432309748, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 285
-      objectReference: {fileID: 0}
-    - target: {fileID: 2295703298149503202, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 21300000, guid: e31b1c2f486adac47a6649dfda6f7178, type: 3}
     - target: {fileID: 4116222010056307172, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_Name
       value: GameOverUI
@@ -603,19 +591,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_SizeDelta.x
@@ -655,11 +643,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 960
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -540
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7383167535529895326, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -673,14 +661,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7435604574329963263, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
-      propertyPath: m_reasonList.Array.data[0].reasonTexture
-      value: 
-      objectReference: {fileID: 21300000, guid: aff00a9b6d17fd24c9185c9af8cef785, type: 3}
-    - target: {fileID: 7435604574329963263, guid: 08f9b3fc0855e104cb3e7eb8930da6d5, type: 3}
-      propertyPath: m_reasonList.Array.data[1].reasonTexture
-      value: 
-      objectReference: {fileID: 21300000, guid: e31b1c2f486adac47a6649dfda6f7178, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

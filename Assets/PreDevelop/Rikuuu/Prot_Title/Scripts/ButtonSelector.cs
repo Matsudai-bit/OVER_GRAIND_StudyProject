@@ -1,9 +1,48 @@
+using DG.Tweening;
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class ButtonSelector : MonoBehaviour
 {
+    enum CursorMoveType
+    {
+        NONE = 0,
+
+        INSTANT,    // 即移動
+        SMOOTH,     // 滑らかに移動
+    }
+
+    enum MoveAxis
+    {
+        NONE = 0,
+
+        X,  // X軸のみ        
+        Y,  // Y軸のみ
+        XY  // X軸とY軸
+    }
+
+    [Serializable]
+    class CursorData
+    {
+        // カーソルオブジェクト
+        [SerializeField]
+        public UnityEngine.UI.Image Cursor;
+        // カーソルの移動軸
+        [SerializeField]
+        public MoveAxis CursorMoveAxis;
+
+        // カーソル移動させる場合に呼び出す関数
+        [SerializeField]
+        public UnityEngine.Events.UnityEvent MoveAction;
+        // 停止用のイベント
+        [SerializeField]
+        public UnityEngine.Events.UnityEvent StopMoveAction;
+
+        // 実行中の移動Tween（Inspectorには出さない）
+        [NonSerialized] public Tween MoveTween;
+    }
+
     // 上下判定のしきい値
     private const float NAVIGATE_THRESHOLD = 0.75f;
 
@@ -34,22 +73,30 @@ public class ButtonSelector : MonoBehaviour
     private bool m_isCallCursorExitForAllButtons = false;
 
     [Header("カーソル")]
-    // カーソルオブジェクト
+    // カーソルデータ
     [SerializeField]
-    private UnityEngine.UI.Image m_cursor;
-    // カーソルが指しているボタン番号
-    private int m_selectButtonNumber = 0;
+    private CursorData[] m_cursorData;
+    // カーソルの動き方
+    [SerializeField]
+    private CursorMoveType m_cursorMoveType = CursorMoveType.INSTANT;
 
-    // カーソル移動させる場合に呼び出す関数
+    // 滑らかに移動するときの速度
     [SerializeField]
-    private UnityEngine.Events.UnityEvent<UnityEngine.UI.Image, Vector3> m_moveAction = null;
-    // 停止用のイベント
-    [SerializeField]
-    private UnityEngine.Events.UnityEvent<UnityEngine.UI.Image> m_stopMoveAction = null;
+    private float m_cursorMoveSpeed = 1000f;
 
-    // カーソルが外れたときに自身を残したままにするかどうか
-    [SerializeField]
-    private bool m_keepSelectionWhenLocked = false;
+    //// カーソルオブジェクト
+    //[SerializeField]
+    //private UnityEngine.UI.Image m_cursor;
+    //// カーソルの移動軸
+    //[SerializeField]
+    //private MoveAxis m_cursorMoveAxis = MoveAxis.XY;
+
+    //// カーソル移動させる場合に呼び出す関数
+    //[SerializeField]
+    //private UnityEngine.Events.UnityEvent<UnityEngine.UI.Image, Vector3> m_moveAction = null;
+    //// 停止用のイベント
+    //[SerializeField]
+    //private UnityEngine.Events.UnityEvent<UnityEngine.UI.Image> m_stopMoveAction = null;
 
     [Header("動作設定")]
     // ロック時にカーソルの座標を初期位置へ戻すかどうか
@@ -75,16 +122,16 @@ public class ButtonSelector : MonoBehaviour
     [SerializeField]
     private InputActionReference m_enterActionRef;
 
-    // カーソルの初期座標(Start 時に記録)
-    private Vector3 m_cursorInitialPosition;
-    private bool m_hasCursorInitialPosition = false;
-
     // 前フレームからのスティック移動距離
     private Vector2 m_previousNav = Vector2.zero;
 
     // カーソルがロックされているかどうか
-    [SerializeField]
     private bool m_isLockCursor = false;
+
+    // カーソルが指しているボタン番号
+    private int m_selectButtonNumber = 0;
+    // 前回カーソルを動かした対象のボタン番号
+    private int m_lastMoveTarget = -1;
 
     // 初期化を行ったかどうか
     private bool m_initialized = false;
@@ -126,13 +173,6 @@ public class ButtonSelector : MonoBehaviour
 
     private void Start()
     {
-        // 初期座標を記録
-        if (m_cursor != null)
-        {
-            m_cursorInitialPosition = m_cursor.transform.position;
-            m_hasCursorInitialPosition = true;
-        }
-
         if (m_buttons == null || m_buttons.Length == 0)
         {
             return;
@@ -218,25 +258,71 @@ public class ButtonSelector : MonoBehaviour
             m_buttons[m_selectButtonNumber].OnCursor();
         }
 
+        // 選択されているボタンが変わったか
+        bool isTargetChanged = (m_lastMoveTarget != m_selectButtonNumber);
+
+        // カーソルの座標更新
+        foreach (CursorData cursorData in m_cursorData)
+        {
+            if (cursorData.Cursor != null && !m_isLockedCursorAnimation)
+            {
+                // 現在のRectTransform
+                Transform cursorTransform =
+                    cursorData.Cursor.transform;
+
+                // 目標座標
+                Vector2 targetPosition =
+                    GetButtonCenter(m_selectButtonNumber);
+
+                // 選択された移動軸方向にのみ移動する
+                switch (cursorData.CursorMoveAxis)
+                {
+                    case MoveAxis.X:
+                        targetPosition.y = cursorData.Cursor.transform.position.y;
+                        break;
+
+                    case MoveAxis.Y:
+                        targetPosition.x = cursorData.Cursor.transform.position.x;
+                        break;
+
+                    case MoveAxis.XY:
+                        break;
+
+                    default:
+                        continue;
+                }
+
+                // 選択された移動方法で移動する
+                switch (m_cursorMoveType)
+                {
+                    case CursorMoveType.INSTANT:
+                        cursorTransform.position = targetPosition;
+                        break;
+
+                    case CursorMoveType.SMOOTH:
+                        if (isTargetChanged)
+                        {
+                            cursorData.MoveTween?.Kill();
+                            cursorData.MoveTween = CreateMoveTween(
+                                cursorTransform,
+                                cursorData.CursorMoveAxis,
+                                targetPosition);
+                        }
+                        break;
+                }
+
+                // 揺れのアニメーションを開始する
+                if (m_cursorMoveType == CursorMoveType.INSTANT ||
+                    isTargetChanged)
+                {
+                    cursorData.MoveAction?.Invoke();
+                }
+            }
+        }
+
         // カーソルがロックされていない場合
         if (!m_isLockCursor)
         {
-            // カーソルの座標更新
-            if (m_cursor != null && !m_isLockedCursorAnimation)
-            {
-                if (m_moveAction.GetPersistentEventCount() > 0)
-                {
-                    m_moveAction.Invoke(
-                        m_cursor,
-                        GetButtonCenter(m_selectButtonNumber)
-                    );
-                }
-                else
-                {
-                    m_cursor.transform.position = GetButtonCenter(m_selectButtonNumber);
-                }
-            }
-
             bool justUnlocked = (m_unlockFrame == Time.frameCount);
             // 決定ボタンが押されたら
             if (!justUnlocked && m_enterActionRef != null && m_enterActionRef.action.WasPressedThisFrame())
@@ -258,6 +344,11 @@ public class ButtonSelector : MonoBehaviour
             }
         }
 
+        // 前回選択したボタン番号の更新
+        if (!m_isLockedCursorAnimation)
+        {
+            m_lastMoveTarget = m_selectButtonNumber;
+        }
         // 今フレームの値を保存し、次フレームの比較に使う
         m_previousNav = nav;
     }
@@ -274,7 +365,6 @@ public class ButtonSelector : MonoBehaviour
 
         // 選択されているカーソル番号をリセット
         m_selectButtonNumber = 0;
-        SnapCursorY();
 
         // 共通の Cursor 関数を呼ぶ
         m_onCursorAction?.Invoke();
@@ -282,44 +372,10 @@ public class ButtonSelector : MonoBehaviour
         m_buttons[m_selectButtonNumber].OnCursor();
     }
 
-    // 矢印のYを選択中のボタンの高さへ合わせる
-    private void SnapCursorY()
-    {
-        if (m_cursor == null)
-        {
-            return;
-        }
-
-        Vector3 pos = m_cursor.transform.position;
-        pos.y = GetButtonCenter(m_selectButtonNumber).y;
-        m_cursor.transform.position = pos;
-    }
-
     // カーソルのロック
     public void LockCursor()
     {
         m_isLockCursor = true;
-
-        // 見た目の更新は、有効なときだけ行う
-        //if (isActiveAndEnabled && !m_keepSelectionWhenLocked &&
-        //    m_buttons != null && m_buttons.Length > 0)
-        //{
-        //    if (m_isCallCursorExitForAllButtons)
-        //    {
-        //        // ボタンの数だけ呼ぶ
-        //        for (int i = 0; i < m_buttons.Length; i++)
-        //        {
-        //            //m_onCursorExitAction?.Invoke();
-        //            m_buttons[i].OnCursorExit();
-        //        }
-        //    }
-        //    else
-        //    {
-        //        // 1回だけ呼ぶ
-        //        //m_onCursorExitAction?.Invoke();
-        //        m_buttons[m_selectButtonNumber].OnCursorExit();
-        //    }
-        //}
 
         // カーソルが外れたので、座標を初期位置に戻す
         if (m_resetCursorPositionOnLock)
@@ -348,10 +404,14 @@ public class ButtonSelector : MonoBehaviour
     public void LockCursorAnimation()
     {
         m_isLockedCursorAnimation = true;
-        // 進行中の移動アニメーションを停止するイベントを発火
-        if (m_cursor != null && m_stopMoveAction != null && m_stopMoveAction.GetPersistentEventCount() > 0)
+
+        foreach (CursorData cursorData in m_cursorData)
         {
-            m_stopMoveAction.Invoke(m_cursor);
+            if (cursorData.Cursor != null)
+            {
+                // 移動アニメーションを停止させる
+                cursorData.StopMoveAction?.Invoke();
+            }
         }
     }
 
@@ -396,18 +456,14 @@ public class ButtonSelector : MonoBehaviour
     // カーソルの座標を初期位置に戻す
     private void ResetCursorPosition()
     {
-        if (m_cursor == null || !m_hasCursorInitialPosition)
+        foreach (CursorData cursorData in m_cursorData)
         {
-            return;
+            if (cursorData.Cursor != null)
+            {
+                // アニメーションを停止させる
+                cursorData.StopMoveAction?.Invoke();
+            }
         }
-
-        // 進行中のアニメーションがあれば先に停止してから戻す
-        if (m_stopMoveAction != null && m_stopMoveAction.GetPersistentEventCount() > 0)
-        {
-            m_stopMoveAction.Invoke(m_cursor);
-        }
-
-        m_cursor.transform.position = m_cursorInitialPosition;
 
         // 今選択されているボタンの見た目を解除してから番号を戻す
         m_buttons[m_selectButtonNumber].OnCursorExit();
@@ -425,11 +481,26 @@ public class ButtonSelector : MonoBehaviour
         return rect.TransformPoint(rect.rect.center);
     }
 
-    // カーソルのRectTransform
-    public RectTransform CursorRect
+    // 移動軸に合わせてTweenを作る
+    private Tween CreateMoveTween(Transform cursorTransform, MoveAxis axis, Vector3 target)
     {
-        get { return m_cursor != null ? m_cursor.rectTransform : null; }
-    }
+        Tween tween;
+        switch (axis)
+        {
+            case MoveAxis.X:
+                tween = cursorTransform.DOMoveX(target.x, m_cursorMoveSpeed);
+                break;
 
-    public int SelectedIndex => m_selectButtonNumber;
+            case MoveAxis.Y:
+                tween = cursorTransform.DOMoveY(target.y, m_cursorMoveSpeed);
+                break;
+
+            default:
+                tween = cursorTransform.DOMove(target, m_cursorMoveSpeed);
+                break;
+        }
+
+        // 速度ベース
+        return tween.SetSpeedBased().SetEase(Ease.OutQuad);
+    }
 }
