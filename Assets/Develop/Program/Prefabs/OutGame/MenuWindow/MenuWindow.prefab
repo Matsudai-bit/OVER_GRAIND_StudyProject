@@ -348,7 +348,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5262851193217130200
 RectTransform:
   m_ObjectHideFlags: 0
@@ -492,12 +492,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 18
-  ON_CURSOR_FONT_SIZE: 22
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   m_label: {fileID: 7453620000638076696}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8(\u52D5)"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: f1da80f71c8065f43a2fa1a6cedc496a, type: 3}
@@ -639,7 +639,7 @@ MonoBehaviour:
   m_label: {fileID: 252373283871183194}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30EC\u30FC\u30EB\u79FB\u52D5"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: cd330cae7a28ae640890c3673de008c8, type: 3}
@@ -900,6 +900,14 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+  - Cursor: {fileID: 8085943696734143226}
+    CursorMoveAxis: 2
+    MoveAction:
+      m_PersistentCalls:
+        m_Calls: []
+    StopMoveAction:
+      m_PersistentCalls:
+        m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
   m_resetCursorPositionOnLock: 0
@@ -1470,6 +1478,81 @@ MonoBehaviour:
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_initialInputDeviceType: 1
   m_magnitudeThreshold: 0.1
+--- !u!1 &1444117204444766383
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4348927105956426190}
+  - component: {fileID: 582351072844289026}
+  - component: {fileID: 8085943696734143226}
+  m_Layer: 5
+  m_Name: CursorImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4348927105956426190
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444117204444766383}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1839285025811222831}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 22.5, y: 105}
+  m_SizeDelta: {x: 219, y: 38}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &582351072844289026
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444117204444766383}
+  m_CullTransparentMesh: 1
+--- !u!114 &8085943696734143226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1444117204444766383}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1f1c3d4f0d2a9f04a8990e1dbf8adac7, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &1546670783942149468
 GameObject:
   m_ObjectHideFlags: 0
@@ -1993,7 +2076,7 @@ MonoBehaviour:
   m_label: {fileID: 4580954099199588129}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30EC\u30FC\u30EB\u30B8\u30E3\u30F3\u30D7"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: 94d17fda17a495144b1c997d761636e9, type: 3}
@@ -2547,8 +2630,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 28
-  ON_CURSOR_FONT_SIZE: 32
+  DEFAULT_FONT_SIZE: 26
+  ON_CURSOR_FONT_SIZE: 30
   m_label: {fileID: 6540055771687108958}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u653B\u6483"
@@ -2799,7 +2882,7 @@ MonoBehaviour:
   m_label: {fileID: 98695444835970399}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u901A\u5E38\u79FB\u52D5"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: 64c13d688164fa748822c09504b91aef, type: 3}
@@ -2926,6 +3009,14 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+  - Cursor: {fileID: 1768976967768041149}
+    CursorMoveAxis: 2
+    MoveAction:
+      m_PersistentCalls:
+        m_Calls: []
+    StopMoveAction:
+      m_PersistentCalls:
+        m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
   m_resetCursorPositionOnLock: 0
@@ -3358,7 +3449,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -123.1, y: 244}
+  m_AnchoredPosition: {x: -127.5, y: 244}
   m_SizeDelta: {x: 20, y: 19}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4912932521203641014
@@ -3554,7 +3645,7 @@ MonoBehaviour:
   m_label: {fileID: 756140304872841523}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u901A\u5E38\u30B8\u30E3\u30F3\u30D7"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: 2bb512caef1891b4a8d8a2f758c43907, type: 3}
@@ -3903,6 +3994,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1941032337425069517}
+  - {fileID: 2262540070655964592}
   - {fileID: 1184845687373659511}
   - {fileID: 5518428932078881243}
   m_Father: {fileID: 6791379026772555868}
@@ -4206,8 +4298,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 28
-  ON_CURSOR_FONT_SIZE: 32
+  DEFAULT_FONT_SIZE: 26
+  ON_CURSOR_FONT_SIZE: 30
   m_label: {fileID: 3467985700632372308}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u79FB\u52D5"
@@ -4367,6 +4459,81 @@ MonoBehaviour:
   m_defaultTexture: {fileID: 21300000, guid: 61b9a17b23943a548ad0ae1ec9fe37d9, type: 3}
   m_OnCursorTexture: {fileID: 21300000, guid: 44113f76afd10684db6b6336d5ba8250, type: 3}
   m_image: {fileID: 8829984001610571567}
+--- !u!1 &4367360618737926903
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7130051402431820002}
+  - component: {fileID: 3682670100583461983}
+  - component: {fileID: 1768976967768041149}
+  m_Layer: 5
+  m_Name: CursorImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7130051402431820002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4367360618737926903}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2675832182577507457}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 22.5, y: 105}
+  m_SizeDelta: {x: 219, y: 38}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &3682670100583461983
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4367360618737926903}
+  m_CullTransparentMesh: 1
+--- !u!114 &1768976967768041149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4367360618737926903}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1f1c3d4f0d2a9f04a8990e1dbf8adac7, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &4385495929400080616
 GameObject:
   m_ObjectHideFlags: 0
@@ -4479,6 +4646,14 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+  - Cursor: {fileID: 4387056233182225151}
+    CursorMoveAxis: 2
+    MoveAction:
+      m_PersistentCalls:
+        m_Calls: []
+    StopMoveAction:
+      m_PersistentCalls:
+        m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
   m_resetCursorPositionOnLock: 0
@@ -4883,7 +5058,7 @@ MonoBehaviour:
   m_label: {fileID: 4331062283228143611}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u901A\u5E38\u653B\u6483"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: 4ec3f8dc407dac844bffd115bd490bed, type: 3}
@@ -5296,6 +5471,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2884323231421388833}
+  - {fileID: 5510991610768115610}
   - {fileID: 2752192321889548902}
   - {fileID: 7080546514070425492}
   m_Father: {fileID: 8278848831357592984}
@@ -5334,7 +5510,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1399944562608668827
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5493,6 +5669,81 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PauseButtonManager
   m_hoverDistance: 7
   m_hoverDuration: 0.5
+--- !u!1 &5224327761744131368
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2262540070655964592}
+  - component: {fileID: 4401752106124990855}
+  - component: {fileID: 4387056233182225151}
+  m_Layer: 5
+  m_Name: CursorImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2262540070655964592
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5224327761744131368}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7168156992532359478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 22.5, y: 105}
+  m_SizeDelta: {x: 219, y: 38}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &4401752106124990855
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5224327761744131368}
+  m_CullTransparentMesh: 1
+--- !u!114 &4387056233182225151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5224327761744131368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1f1c3d4f0d2a9f04a8990e1dbf8adac7, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5265547270874234230
 GameObject:
   m_ObjectHideFlags: 0
@@ -5815,12 +6066,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 18
-  ON_CURSOR_FONT_SIZE: 22
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   m_label: {fileID: 604870664309109071}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8(\u9759)"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: 02556f111acfd65479906eda5e7d0574, type: 3}
@@ -5837,6 +6088,81 @@ MonoBehaviour:
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
   m_tooltip: "\u505C\u6B62\u72B6\u614B\u306E\u30BF\u30FC\u30DC\u30C1\u30E3\u30FC\u30B8\u306B\u95A2\u3059\u308B\u30C1\u30E5\u30FC\u30C8\u30EA\u30A2\u30EB\u3067\u3059"
   m_tipText: {fileID: 3915786165892124357}
+--- !u!1 &5366561642377238710
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5510991610768115610}
+  - component: {fileID: 7195532670222609010}
+  - component: {fileID: 1295415128186087808}
+  m_Layer: 5
+  m_Name: CursorImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5510991610768115610
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5366561642377238710}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5109079286882052070}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 22.5, y: 105}
+  m_SizeDelta: {x: 219, y: 38}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7195532670222609010
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5366561642377238710}
+  m_CullTransparentMesh: 1
+--- !u!114 &1295415128186087808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5366561642377238710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 1f1c3d4f0d2a9f04a8990e1dbf8adac7, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &5425218690199839968
 GameObject:
   m_ObjectHideFlags: 0
@@ -6269,8 +6595,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 24
-  ON_CURSOR_FONT_SIZE: 28
+  DEFAULT_FONT_SIZE: 22
+  ON_CURSOR_FONT_SIZE: 26
   m_label: {fileID: 7028755634887915254}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8"
@@ -6745,7 +7071,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7083050230791816808
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7241,6 +7567,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 4348927105956426190}
   - {fileID: 3330656592545660753}
   - {fileID: 1291850709888264120}
   - {fileID: 6030853242136893122}
@@ -7390,7 +7717,7 @@ MonoBehaviour:
   m_label: {fileID: 8562888461892715473}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u7A7A\u4E2D\u653B\u6483"
-  m_defaultLabelColor: {r: 0.7058824, g: 0.6862745, b: 0.64705884, a: 1}
+  m_defaultLabelColor: {r: 0.43921572, g: 0.40000004, b: 0.3254902, a: 1}
   m_onCursorLabelColor: {r: 0.7843138, g: 0.5176471, b: 0.10196079, a: 1}
   m_spriteManager: {fileID: 11400000, guid: a37042e925357f14cba0f49615a6025a, type: 2}
   m_video: {fileID: 32900000, guid: 28b4a5b1963b9894fb1569ec44843171, type: 3}
@@ -7437,6 +7764,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8232384032643431881}
+  - {fileID: 7130051402431820002}
   - {fileID: 8086602787700358460}
   - {fileID: 3166456759893072866}
   m_Father: {fileID: 6461478906487476194}
@@ -8090,8 +8418,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 28
-  ON_CURSOR_FONT_SIZE: 32
+  DEFAULT_FONT_SIZE: 26
+  ON_CURSOR_FONT_SIZE: 30
   m_label: {fileID: 1863164398149760811}
   m_labelFont: {fileID: 11400000, guid: 6b3ccaf9cc9f9364899bd9c26ab8897f, type: 2}
   m_labelText: "\u30B8\u30E3\u30F3\u30D7"
@@ -8439,7 +8767,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &9006178359168171067
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8867,6 +9195,14 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+  - Cursor: {fileID: 1295415128186087808}
+    CursorMoveAxis: 2
+    MoveAction:
+      m_PersistentCalls:
+        m_Calls: []
+    StopMoveAction:
+      m_PersistentCalls:
+        m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
   m_resetCursorPositionOnLock: 0
