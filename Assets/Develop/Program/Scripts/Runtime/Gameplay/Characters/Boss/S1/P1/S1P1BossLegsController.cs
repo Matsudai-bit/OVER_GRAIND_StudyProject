@@ -38,6 +38,14 @@ public sealed class S1P1BossLegsController : MonoBehaviour
     [SerializeField]
     private GameObject m_railRoot;
 
+    [SerializeField, Header("最終弱点と対応レール")]
+    private BossBreakablePart m_leftFinalWeakPoint;
+    [SerializeField] private SplineRailInfo m_leftRail;
+    [SerializeField] private SplineRailInfo m_leftFieldRail;
+    [SerializeField] private BossBreakablePart m_rightFinalWeakPoint;
+    [SerializeField] private SplineRailInfo m_rightRail;
+    [SerializeField] private SplineRailInfo m_rightFieldRail;
+
     // ゲームプレイシーケンスの状態変更通知
     [SerializeField]
     private GameplaySequenceChangedEvent m_gameplaySequenceChangedEvent;
@@ -68,6 +76,13 @@ public sealed class S1P1BossLegsController : MonoBehaviour
     {
         m_destructionObjective.LegsDestroyed += HandleLegsDestroyed;
 
+        if (m_leftFinalWeakPoint != null)
+            m_leftFinalWeakPoint.Broken += HandleLeftFinalWeakPointBroken;
+        if (m_rightFinalWeakPoint != null)
+            m_rightFinalWeakPoint.Broken += HandleRightFinalWeakPointBroken;
+        SetRailAvailability(m_leftRail, m_leftFieldRail, m_leftFinalWeakPoint);
+        SetRailAvailability(m_rightRail, m_rightFieldRail, m_rightFinalWeakPoint);
+
         m_gameplaySequenceChangedEvent.RegisterListener(
             HandleGameplaySequenceChanged);
     }
@@ -76,8 +91,41 @@ public sealed class S1P1BossLegsController : MonoBehaviour
     {
         m_destructionObjective.LegsDestroyed -= HandleLegsDestroyed;
 
+        if (m_leftFinalWeakPoint != null)
+            m_leftFinalWeakPoint.Broken -= HandleLeftFinalWeakPointBroken;
+        if (m_rightFinalWeakPoint != null)
+            m_rightFinalWeakPoint.Broken -= HandleRightFinalWeakPointBroken;
+
         m_gameplaySequenceChangedEvent.UnregisterListener(
             HandleGameplaySequenceChanged);
+    }
+
+    /// <summary>左の最終弱点が壊れたら左レールへの搭乗を止めます。</summary>
+    /// <param name="part">破壊された左の弱点。</param>
+    private void HandleLeftFinalWeakPointBroken(BossBreakablePart part) =>
+        SetRailAvailability(m_leftRail, m_leftFieldRail, part);
+
+    /// <summary>右の最終弱点が壊れたら右レールへの搭乗を止めます。</summary>
+    /// <param name="part">破壊された右の弱点。</param>
+    private void HandleRightFinalWeakPointBroken(BossBreakablePart part) =>
+        SetRailAvailability(m_rightRail, m_rightFieldRail, part);
+
+    /// <summary>対応する弱点の破壊状態をレールの搭乗可否へ反映します。</summary>
+    /// <param name="rail">対象側のレール。</param>
+    /// <param name="generatedRail">フィールド側で生成される対象側のレール。</param>
+    /// <param name="weakPoint">対象側の最終弱点。</param>
+    private void SetRailAvailability(SplineRailInfo rail, SplineRailInfo generatedRail,
+        BossBreakablePart weakPoint)
+    {
+        if (weakPoint == null || (rail == null && generatedRail == null))
+        {
+            Debug.LogError("最終弱点と対応レールの参照が不足しています。", this);
+            return;
+        }
+
+        bool isAvailable = !weakPoint.IsBroken;
+        if (rail != null) rail.enabled = isAvailable;
+        if (generatedRail != null) generatedRail.enabled = isAvailable;
     }
 
     /// <summary>

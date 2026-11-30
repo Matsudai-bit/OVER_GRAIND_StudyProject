@@ -7018,3 +7018,25 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7100000000000000005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8476755672211366800, guid: 1f69aebcbda555942b8326fc65651d32, type: 3}
+  m_PrefabInstance: {fileID: 3353041796329118026}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d17dc73968f348e4dbc7cb46ce0fbc28, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
+--- !u!114 &7100000000000000006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8476755672211366800, guid: 1f69aebcbda555942b8326fc65651d32, type: 3}
+  m_PrefabInstance: {fileID: 3596766523670178690}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d17dc73968f348e4dbc7cb46ce0fbc28, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
