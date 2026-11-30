@@ -143,6 +143,23 @@ public class ContainerController : MonoBehaviour
         }
     }
 
+    public void SetContainerTexture(
+        Sprite defaultLTexture,    // 通常時左コンテナ画像
+        Sprite onCursorLTexture,  // 洗濯時左コンテナ画像
+        Sprite defaultRTexture,    // 通常時右コンテナ画像
+        Sprite onCursorRTexture)  // 選択時右コンテナ画像
+    {
+        // 画像の入れ替えを行う
+        m_defaultContainerLTexture = defaultLTexture;
+        m_OnCursorContainerLTexture = onCursorLTexture;
+        m_defaultContainerRTexture = defaultRTexture;
+        m_OnCursorContainerRTexture = onCursorRTexture;
+
+        // 表示するテクスチャを入れ替える
+        m_containerLImage.sprite = m_OnCursorContainerLTexture;
+        m_containerRImage.sprite = m_defaultContainerRTexture;
+    }
+
     public void SetCanCloseMenu(bool canCloseMenu)
     {
         CanCloseMenu = canCloseMenu;

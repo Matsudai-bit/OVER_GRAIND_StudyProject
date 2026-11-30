@@ -24,12 +24,46 @@ public class UserSupportManager : MonoBehaviour
     [SerializeField]
     private SelectButton m_optionButton;
 
+
     [Space(20)]
     [Header("メイン関連")]
     [Header("コンテナコントローラ")]
     [SerializeField]
     private ContainerController m_containerController;
 
+
+    [Space(20)]
+    [Header("左コンテナ画像")]
+    // 通常時左コンテナテクスチャ（マニュアル）
+    [SerializeField]
+    private Sprite m_defaultContainerLManualTexture;
+    // 選択時左コンテナテクスチャ（マニュアル）
+    [SerializeField]
+    private Sprite m_OnCursorContainerLManualTexture;
+
+    // 通常時左コンテナテクスチャ（オプション）
+    [SerializeField]
+    private Sprite m_defaultContainerLOptionTexture;
+    // 選択時左コンテナテクスチャ（オプション）
+    [SerializeField]
+    private Sprite m_OnCursorContainerLOptionTexture;
+
+    [Header("右コンテナ画像")]
+    // 通常時右コンテナテクスチャ（マニュアル）
+    [SerializeField]
+    private Sprite m_defaultContainerRManualTexture;
+    // 選択時右コンテナテクスチャ（マニュアル）
+    [SerializeField]
+    private Sprite m_OnCursorContainerRManualTexture;
+    // 通常時右コンテナテクスチャ（オプション）
+    [SerializeField]
+    private Sprite m_defaultContainerROptionTexture;
+    // 選択時右コンテナテクスチャ（オプション）
+    [SerializeField]
+    private Sprite m_OnCursorContainerROptionTexture;
+
+
+    [Space(20)]
     [Header("マニュアル関連")]
     [SerializeField]
     private GameObject[] m_manualItems;
@@ -158,6 +192,9 @@ public class UserSupportManager : MonoBehaviour
         // オプションテクスチャを薄くする
         m_optionButton.OnCursorExit();
 
+        // テクスチャを入れ替える
+        ChangeTexture(ChoseState.MANUAL);
+
         // 選択しているコンテナを左にする
         m_containerController.ChangeToLeft();
     }
@@ -180,11 +217,41 @@ public class UserSupportManager : MonoBehaviour
         // マニュアルテクスチャを薄くする
         m_manualButton.OnCursorExit();
 
+        // テクスチャを入れ替える
+        ChangeTexture(ChoseState.OPTION);
+
         // 選択しているコンテナを左にする
         m_containerController.ChangeToLeft();
     }
 
     // ------------------------------------------------------
+
+    private void ChangeTexture(ChoseState choice)
+    {
+        switch (choice)
+        {
+            case ChoseState.MANUAL:
+                m_containerController.SetContainerTexture(
+                    m_defaultContainerLManualTexture,
+                    m_OnCursorContainerLManualTexture,
+                    m_defaultContainerRManualTexture,
+                    m_OnCursorContainerRManualTexture
+                );
+                break;
+
+            case ChoseState.OPTION:
+                m_containerController.SetContainerTexture(
+                    m_defaultContainerLOptionTexture,
+                    m_OnCursorContainerLOptionTexture,
+                    m_defaultContainerROptionTexture,
+                    m_OnCursorContainerROptionTexture
+                );
+                break;
+
+            default:
+                break;
+        }
+    }
 
     private bool WasPressedChangeKey()
     {
