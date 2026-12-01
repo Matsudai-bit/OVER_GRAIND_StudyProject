@@ -6,8 +6,7 @@ using UnityEngine.UI;
 /// </summary>
 public class SettingsPanelController : MonoBehaviour
 {
-    [Header("参照")]
-    [SerializeField] private SaveDataController m_saveDataController;
+     private SaveDataController m_saveDataController;
 
     [Header("UI要素 (必要に応じて割り当て)")]
     [SerializeField] private Slider m_bgmSlider;
@@ -16,6 +15,11 @@ public class SettingsPanelController : MonoBehaviour
     [SerializeField] private Slider m_cameraSensitivitySlider;
     // 画面サイズ切り替え用（Dropdown や カスタムボタン数値管理など）
     [SerializeField] private Dropdown m_screenSizeDropdown;
+
+    private void Awake()
+    {
+        m_saveDataController = SaveDataController.Instance;
+    }
 
     private void Start()
     {

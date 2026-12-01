@@ -4,7 +4,7 @@ using TMPro;
 public class SettingPanelController : MonoBehaviour
 {
     [Header("セーブ管理の参照")]
-    [SerializeField] private SaveDataController m_saveDataController;
+    private SaveDataController m_saveDataController;
 
     [Header("数値表示用のテキスト (TMP_Text型)")]
     [SerializeField] private TMP_Text m_bgmValueText;
@@ -15,6 +15,11 @@ public class SettingPanelController : MonoBehaviour
 
     [Header("表示設定")]
     [SerializeField] private string m_floatFormat = "F2";
+
+    private void Awake()
+    {
+        m_saveDataController = SaveDataController.Instance;
+    }
 
     // 変更：StartではなくOnEnableを使う（設定画面を開くたびに数値を最新化するため）
     private void OnEnable()

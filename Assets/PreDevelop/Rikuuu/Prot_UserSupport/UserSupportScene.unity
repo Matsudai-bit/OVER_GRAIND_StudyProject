@@ -542,6 +542,62 @@ PrefabInstance:
       propertyPath: m_window
       value: 
       objectReference: {fileID: 8171717922486840749}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 8171717922486840752}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 8171717922486840752}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OnSaveRequested
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OnSaveRequested
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: SaveDataController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: SaveDataController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onClosed.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 927757862344789953, guid: 94646f396a76e67408296ae184b13435, type: 3}
+      propertyPath: m_onOpened.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
       propertyPath: m_action.m_PersistentCalls.m_Calls.Array.size
       value: 4
@@ -796,6 +852,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e79e227b59338854697e34f113e60ed4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioEventPlayer
+--- !u!114 &8171717922486840752 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7821177621853405915, guid: 94646f396a76e67408296ae184b13435, type: 3}
+  m_PrefabInstance: {fileID: 8171717922486840748}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bf1c5705b78d664eb568da61b40efd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveDataController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

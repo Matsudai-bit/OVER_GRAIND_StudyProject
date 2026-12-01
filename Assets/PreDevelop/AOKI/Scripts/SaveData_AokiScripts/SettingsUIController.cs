@@ -6,7 +6,6 @@ using UnityEngine;
 public sealed class SettingsUIController : MonoBehaviour
 {
     [Header("コントローラー参照")]
-    [SerializeField]
     private SaveDataController m_saveDataController;
 
     [Header("各ゲージの参照")]
@@ -18,6 +17,11 @@ public sealed class SettingsUIController : MonoBehaviour
 
     [SerializeField]
     private ConfigGaugeParamater m_seVolumeGauge;
+
+    private void Awake()
+    {
+        m_saveDataController = SaveDataController.Instance;
+    }
 
     private void OnEnable()
     {
@@ -32,7 +36,7 @@ public sealed class SettingsUIController : MonoBehaviour
     {
         if (m_saveDataController == null)
         {
-            m_saveDataController = FindFirstObjectByType<SaveDataController>();
+            m_saveDataController = SaveDataController.Instance;
         }
 
         if (m_saveDataController == null || m_saveDataController.Settings == null)

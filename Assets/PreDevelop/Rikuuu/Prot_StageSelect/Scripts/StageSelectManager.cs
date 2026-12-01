@@ -71,7 +71,6 @@ public sealed class StageSelectManager : MonoBehaviour
     // ステージにカーソルが乗っていないことを表すインデックス
     private const int NO_HOVER = -1;
 
-    [SerializeField, Header("セーブデータ")]
     private SaveDataController m_saveDataController;
 
     [SerializeField, Header("ステージマッピング")]
@@ -202,8 +201,14 @@ public sealed class StageSelectManager : MonoBehaviour
     public bool IsHovering =>
         m_hoveredIndex != NO_HOVER;
 
+    private void Awake()
+    {
+        m_saveDataController = SaveDataController.Instance;
+    }
+
     private void Start()
     {
+        AudioManager.Instance.ResumeInGameAudio();
         // 現在のSaveDataからステージ進捗を反映
         ApplyStageProgress();
 

@@ -139,7 +139,7 @@ public sealed class DebugGameResetController : MonoBehaviour
     private void ResetSaveData()
     {
         SaveDataController saveDataController =
-            FindFirstObjectByType<SaveDataController>();
+            SaveDataController.Instance;
 
         string saveFileName =
             SaveSystem.DEFAULT_SAVE_FILE_NAME;

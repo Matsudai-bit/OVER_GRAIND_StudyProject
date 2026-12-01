@@ -11,7 +11,7 @@ public sealed class GameDirector : MonoBehaviour
     [SerializeField, Header("BGMPlayer")]
     private BGMPlayer m_bgmPlayer;
     // セーブデータ管理
-    [SerializeField, Header("リザルト")]
+    [Header("リザルト")]
     private SaveDataController m_saveDataController;
 
     // プレイヤーのHP0 + ダウン成立時に通知される死亡イベント
@@ -105,6 +105,7 @@ public sealed class GameDirector : MonoBehaviour
 
     private void Awake()
     {
+        m_saveDataController = SaveDataController.Instance;
         Application.targetFrameRate = 60;
 
         ConfigureStage();
@@ -119,6 +120,7 @@ public sealed class GameDirector : MonoBehaviour
     {
         // GameFlowの初期化はGameFlowController側で行う
         Cursor.visible = false;
+        AudioManager.Instance.ResumeInGameAudio();
     }
 
     private void OnDisable()
