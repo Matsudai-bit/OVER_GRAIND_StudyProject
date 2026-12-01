@@ -11690,9 +11690,9 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -5850100002554657451, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 79f37ee4fc5241349b00bd66c44787c5, type: 3}
+  m_Resource: {fileID: 8300000, guid: 773080d4f9f059d458069eeb989cf522, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.41449016
+  m_Volume: 0.855
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -11700,9 +11700,9 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 1
-  MinDistance: 10
-  MaxDistance: 200
-  Pan2D: 0.30845767
+  MinDistance: 80
+  MaxDistance: 300
+  Pan2D: 0.230083
   rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
@@ -11789,7 +11789,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundScenePreviewEmitter
   m_database: {fileID: 11400000, guid: 43e92f041b2396c4f8154bcf9836d48d, type: 2}
-  m_audioId: 70
+  m_audioId: 95
   m_playAsSequence: 1
   m_autoOutro: 1
   m_autoRepeat: 1
@@ -13181,7 +13181,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 1a9c64b446dd4f940967a6fd8df5f16f, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0.39999992
+  m_Volume: 0.79999995
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -13711,7 +13711,7 @@ AudioListener:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1540545135}
-  m_Enabled: 0
+  m_Enabled: 1
 --- !u!43 &1557146712
 Mesh:
   m_ObjectHideFlags: 8

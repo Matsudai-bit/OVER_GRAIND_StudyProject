@@ -3201,7 +3201,7 @@ MonoBehaviour:
   - m_id: 95
     m_clip: {fileID: 8300000, guid: e214b6514bb52bc46b9a3efd7c37e0f8, type: 3}
     m_category: 1
-    m_volume: 0.80499995
+    m_volume: 0.855
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
@@ -3236,7 +3236,7 @@ MonoBehaviour:
   - m_id: 96
     m_clip: {fileID: 8300000, guid: 773080d4f9f059d458069eeb989cf522, type: 3}
     m_category: 1
-    m_volume: 0.80499995
+    m_volume: 0.855
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
@@ -3271,7 +3271,7 @@ MonoBehaviour:
   - m_id: 97
     m_clip: {fileID: 8300000, guid: 708656e698bc11843a1e2844d892b9f5, type: 3}
     m_category: 1
-    m_volume: 0.80499995
+    m_volume: 0.855
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
