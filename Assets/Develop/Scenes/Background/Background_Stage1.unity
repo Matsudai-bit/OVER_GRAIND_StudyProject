@@ -2769,6 +2769,10 @@ PrefabInstance:
       propertyPath: m_effectService
       value: 
       objectReference: {fileID: 1640993241}
+    - target: {fileID: 8782485101825918032, guid: 92ea8cb45f2dda345a057b00e7861af3, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9078359246520679416, guid: 92ea8cb45f2dda345a057b00e7861af3, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.30593514
@@ -19577,7 +19581,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!167 &2068761709
 AudioReverbZone:
   m_ObjectHideFlags: 0
