@@ -14,6 +14,8 @@ public class AudioSourceNode : MonoBehaviour
     private const float DISTANCE_EPSILON = 0.01f;
     private const float SPATIAL_BLEND_3D = 1.0f;
     private const float SPATIAL_BLEND_2D = 0.0f;
+    private const float MIN_SPREAD_ANGLE = 0.0f;
+    private const float MAX_SPREAD_ANGLE = 360.0f;
 
     // 再生処理で利用する AudioSource
     private AudioSource m_audioSource;
@@ -123,6 +125,10 @@ public class AudioSourceNode : MonoBehaviour
         Source.minDistance = Mathf.Max(MIN_VALID_DISTANCE, minDistance);
         Source.maxDistance = Mathf.Max(Source.minDistance + DISTANCE_EPSILON, maxDistance);
         Source.rolloffMode = data.m_rolloffMode;
+
+        // SoundDatabaseの設定を各再生へ適用します。
+        // プール再利用時に前回音源のSpreadを引き継がないよう、毎回設定します。
+        Source.spread = Mathf.Clamp(data.m_spread, MIN_SPREAD_ANGLE, MAX_SPREAD_ANGLE);
         if (data.m_rolloffMode == AudioRolloffMode.Custom)
         {
             AnimationCurve curve = data.m_customRolloffCurve;
