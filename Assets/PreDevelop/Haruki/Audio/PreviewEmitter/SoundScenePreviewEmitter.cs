@@ -5,7 +5,7 @@ using UnityEditor;
 #endif
 
 /// <summary>
-/// シーン上に配置して SoundDatabase のサウンド（3D減衰・I/L/O一連再生）を試聴するためのエミッターです。
+/// シーン上に配置して SoundDatabase のサウンド（3D減衰・Spread・I/L/O一連再生）を試聴するためのエミッターです。
 /// </summary>
 [ExecuteAlways]
 [DisallowMultipleComponent]
@@ -48,6 +48,12 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
 
     // 最大距離の余白
     private const float DISTANCE_MARGIN = 0.01f;
+
+    // Spread の最小値（度）
+    private const float MIN_SPREAD = 0.0f;
+
+    // Spread の最大値（度）
+    private const float MAX_SPREAD = 360.0f;
 
     // 末尾ジャンプの最小残り時間
     private const float MIN_JUMP_REMAINING = 0.1f;
@@ -469,7 +475,6 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
             ApplySoundDataToAudioSource(activeData);
         }
 
-        // リピート待機中の判定
         if (m_isWaitingRepeat)
         {
             if (GetCurrentTimeSeconds() >= m_nextRepeatTime)
@@ -485,7 +490,6 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
             return;
         }
 
-        // クリップ再生終了時の次ステージ遷移
         switch (m_sequenceStage)
         {
             case STAGE_INTRO:
@@ -559,7 +563,7 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
     }
 
     /// <summary>
-    /// SoundDatabase の設定値と 3D 減衰を AudioSource へ即時反映します。
+    /// SoundDatabase の設定値（Spread を含む）と 3D 減衰を AudioSource へ即時反映します。
     /// </summary>
     private void ApplySoundDataToAudioSource(SoundDatabase.SoundData data)
     {
@@ -571,10 +575,12 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
         m_audioSource.pitch = data.m_pitch;
         float minDistance = Mathf.Max(MIN_DISTANCE_LIMIT, data.m_minDistance);
         float maxDistance = Mathf.Max(minDistance + DISTANCE_MARGIN, data.m_maxDistance);
+        float clampedSpread = Mathf.Clamp(data.m_spread, MIN_SPREAD, MAX_SPREAD);
 
         m_audioSource.minDistance = minDistance;
         m_audioSource.maxDistance = maxDistance;
         m_audioSource.rolloffMode = data.m_rolloffMode;
+        m_audioSource.spread = clampedSpread;
 
         if (data.m_rolloffMode == AudioRolloffMode.Custom && data.m_customRolloffCurve != null)
         {
@@ -582,7 +588,7 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
         }
 
 #if UNITY_EDITOR
-        // Edit Mode で Scene カメラをリスナーにする場合は、カメラ距離減衰と左右パンを直接計算して適用する
+        // Edit Mode で Scene カメラをリスナーにする場合は、距離減衰と Spread を反映したステレオパンを適用する
         if (!Application.isPlaying && m_useSceneCameraAsListener && data.m_is3D)
         {
             float distance = GetDistanceToListener();
@@ -593,8 +599,10 @@ public sealed class SoundScenePreviewEmitter : MonoBehaviour
             if (TryGetListenerVectors(out Vector3 listenerPos, out Vector3 listenerRight))
             {
                 Vector3 toEmitter = transform.position - listenerPos;
-                float pan = toEmitter.sqrMagnitude > 0.001f ? Vector3.Dot(listenerRight.normalized, toEmitter.normalized) : 0.0f;
-                m_audioSource.panStereo = Mathf.Clamp(pan * STEREO_PAN_FACTOR, -1.0f, 1.0f);
+                float rawPan = toEmitter.sqrMagnitude > 0.001f ? Vector3.Dot(listenerRight.normalized, toEmitter.normalized) : 0.0f;
+                // Spread 角度（0°:点音源 ～ 180°:均等広がり ～ 360°:反転）に応じて左右定位の強さを反映する
+                float spreadPanScale = Mathf.Cos(clampedSpread * 0.5f * Mathf.Deg2Rad);
+                m_audioSource.panStereo = Mathf.Clamp(rawPan * STEREO_PAN_FACTOR * spreadPanScale, -1.0f, 1.0f);
             }
             return;
         }

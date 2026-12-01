@@ -342,6 +342,7 @@ AudioMixerSnapshotController:
     cfbfbd55a46368f4ab8626157c164b6a: -476
     ecf76565ccad48e4b952da120c838a23: 4.32
     09a040953c2851c4fa2d5bca136e60ae: 0.02
+    1234835637b57cb4f96c7fcd81321c0a: 376
     9ef281c61f7ea6a418e37f0af56794df: 2.2000003
     3c36dbf6525ef304782128280c0c1586: 0
     c9cf5757ab78da14b821dedb318b1143: 250
@@ -349,10 +350,12 @@ AudioMixerSnapshotController:
     95abe1c8285754740b94cb3127fbc6e8: -789
     317fa779f866d3d409255a0763bf2ba5: 9.599991
     ec5e79b9893076b4d9f00bc71c9dbf3d: -10
+    7e3eb48abc817744a96b07cf611e40bb: 0.449
     ae3a6e8ac89fb18419c881be219102d7: 0
     6d7cfeaae3f90584ca018a62a5c68911: -14.1
     3dfb8bba13d82304a951b772071106cb: 0.59
     23944eba3d56a8a4da9a85f5bd9ddaae: -20.7
+    6be6aacaef093d54a8fad826ee82d08a: 0.24700001
     7ff87adab351d97418df3e64e437f7d3: -476
     a128342b8d4ed7c478b2545da01cda0e: -789
     7157882bf54f99e4e9487239af7e2ebb: 5.15
@@ -360,7 +363,7 @@ AudioMixerSnapshotController:
     7ca158fb03cd733479b530ab099365de: -1000
     14c8e61c6a966704b804a9fae1d1cae4: 0
     6ba1a79cfc3507245b99a508a0da7a60: 0
-    b3f063ecf53045946ab6b2139d42ae51: 0
+    b3f063ecf53045946ab6b2139d42ae51: -18.6
     e9867f0d55a303f4f865b2c142e27501: 100
     e9e3d01d15a09bc4583fb7c74675ccbe: 0.02
     2855a12d02e89b04a89da755591be76b: 2.58
@@ -439,6 +442,30 @@ AudioMixerEffectController:
     m_GUID: 23a895e218a7f0a438b130ff81296251
   - m_ParameterName: Sidechain Mix
     m_GUID: 2a0604070d296144380cef973af07b2b
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &1567008692477796653
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 1391812dfa52cad40b3e63c515175590
+  m_EffectName: Echo
+  m_MixLevel: 40c1e1f46aba8534f9178cdaa47de65e
+  m_Parameters:
+  - m_ParameterName: Delay
+    m_GUID: 1234835637b57cb4f96c7fcd81321c0a
+  - m_ParameterName: Decay
+    m_GUID: 6be6aacaef093d54a8fad826ee82d08a
+  - m_ParameterName: Max channels
+    m_GUID: 2b53824122bc6f34da651d8416d96c23
+  - m_ParameterName: Drymix
+    m_GUID: 207853f0130181c4db8403fe8225f6c0
+  - m_ParameterName: Wetmix
+    m_GUID: 7e3eb48abc817744a96b07cf611e40bb
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
@@ -673,6 +700,7 @@ AudioMixerGroupController:
   - {fileID: -3989787345373952280}
   - {fileID: 464984000003027212}
   - {fileID: 3661082647098221106}
+  - {fileID: 1567008692477796653}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
