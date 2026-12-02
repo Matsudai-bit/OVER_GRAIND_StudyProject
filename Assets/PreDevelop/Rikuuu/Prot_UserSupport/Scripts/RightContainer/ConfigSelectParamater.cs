@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class ConfigSelectParamater : MonoBehaviour
 {
@@ -34,6 +35,34 @@ public class ConfigSelectParamater : MonoBehaviour
     [SerializeField]
     private UnityEvent<int> m_handleIndexChange;
 
+    [Header("矢印画像")]
+    // 左矢印画像コンポーネント
+    [SerializeField]
+    private Image m_leftArrowImage;
+    // 右矢印画像コンポーネント
+    [SerializeField]
+    private Image m_rightArrowImage;
+
+    // 通常時左矢印画像
+    [SerializeField]
+    private Sprite m_defaultLeftArrow;
+    // クリック時左矢印画像
+    [SerializeField]
+    private Sprite m_OnClickLeftArrow;
+    // 通常時右矢印画像
+    [SerializeField]
+    private Sprite m_defaultRightArrow;
+    // 通常時左矢印画像
+    [SerializeField]
+    private Sprite m_OnClickRightArrow;
+
+    [Header("矢印の押下演出")]
+    [SerializeField]
+    private float m_arrowPressDuration = 0.1f;
+
+    private Coroutine m_leftArrowRoutine;
+    private Coroutine m_rightArrowRoutine;
+
     [Header("入力判定関連")]
     // 上キーが押される判定
     [SerializeField]
@@ -58,8 +87,17 @@ public class ConfigSelectParamater : MonoBehaviour
 
     private void OnDisable()
     {
-        // 無効にする
-        //m_navigateActionRef?.action.Disable();
+        m_leftArrowRoutine = null;
+        m_rightArrowRoutine = null;
+
+        if (m_leftArrowImage != null && m_defaultLeftArrow != null)
+        {
+            m_leftArrowImage.sprite = m_defaultLeftArrow;
+        }
+        if (m_rightArrowImage != null && m_defaultRightArrow != null)
+        {
+            m_rightArrowImage.sprite = m_defaultRightArrow;
+        }
     }
 
     private void Start()
@@ -76,77 +114,10 @@ public class ConfigSelectParamater : MonoBehaviour
 
         //初期状態を反映させる
         ApplyParameterChange();
-        //m_selectText.text = m_selectName[m_defaultValue];
-
-        //// 値の初期化を通知する
-        //if(m_handleParameterChange.GetPersistentEventCount() > 0)
-        //{
-        //    m_handleParameterChange.Invoke(
-        //        m_selectName[m_defaultValue]
-        //    );
-        //}
     }
 
     private void Update()
     {
-        //// 入力方向
-        //Vector2 nav = m_navigateActionRef.action.ReadValue<Vector2>();
-
-        //// 固定されていなければ
-        //if (!m_isLocked)
-        //{
-        //    // 左キーが押されたら
-        //    if (nav.x < -NAVIGATE_THRESHOLD &&
-        //        m_previousNav.x >= -NAVIGATE_THRESHOLD)
-        //    {
-        //        // 値を減少させる
-        //        m_defaultValue--;
-
-        //        // 値が0以下になった場合
-        //        if (m_defaultValue < 0)
-        //        {
-        //            // 最後尾に戻す
-        //            m_defaultValue = m_selectName.Length - 1;
-        //        }
-
-        //        // 値変更を通知する
-        //        if (m_handleParameterChange.GetPersistentEventCount() > 0)
-        //        {
-        //            m_handleParameterChange.Invoke(
-        //                m_selectName[m_defaultValue]
-        //            );
-        //        }
-        //    }
-        //    // 右キーが押されたら
-        //    if (nav.x > NAVIGATE_THRESHOLD &&
-        //        m_previousNav.x <= NAVIGATE_THRESHOLD)
-        //    {
-        //        // 値を増加させる
-        //        m_defaultValue++;
-
-        //        // 値が配列の長さを超過した場合
-        //        if(m_defaultValue >= m_selectName.Length)
-        //        {
-        //            // 最初に戻す
-        //            m_defaultValue = 0;
-        //        }
-
-        //        // 値変更を通知する
-        //        if (m_handleParameterChange.GetPersistentEventCount() > 0)
-        //        {
-        //            m_handleParameterChange.Invoke(
-        //                m_selectName[m_defaultValue]
-        //            );
-        //        }
-        //    }
-        //}
-
-        //// 値に合わせたテクスチャを表示する
-        //m_selectText.text = m_selectName[m_defaultValue];
-
-        //// 今フレームの値を保存し、次フレームの比較に使う
-        //m_previousNav = nav;
-
         //入力方向
         Vector2 nav = m_navigateActionRef.action.ReadValue<Vector2>();
         //固定されていないかチェック
@@ -195,6 +166,14 @@ public class ConfigSelectParamater : MonoBehaviour
             m_defaultValue = m_selectName.Length - 1;
         }
 
+        // 一瞬だけ画像を入れ替える
+        FlashArrow(
+            m_leftArrowImage, 
+            m_defaultLeftArrow, 
+            m_OnClickLeftArrow, 
+            ref m_leftArrowRoutine
+        );
+
         // 変更を反映
         ApplyParameterChange();
     }
@@ -211,12 +190,44 @@ public class ConfigSelectParamater : MonoBehaviour
             m_defaultValue = 0;
         }
 
+        // 一瞬だけ画像を入れ替える
+        FlashArrow(
+            m_rightArrowImage, 
+            m_defaultRightArrow, 
+            m_OnClickRightArrow, 
+            ref m_rightArrowRoutine
+        );
+
         // 変更を反映
         ApplyParameterChange();
     }
 
+    // 矢印を一瞬だけクリック画像にして、通常画像へ戻す
+    private void FlashArrow(Image image, Sprite normal, Sprite pressed, ref Coroutine routine)
+    {
+        if (image == null || !isActiveAndEnabled)
+        {
+            return;
+        }
+
+        // 連打時は前回の戻し待ちを止めて、押し直しとして扱う
+        if (routine != null)
+        {
+            StopCoroutine(routine);
+        }
+
+        routine = StartCoroutine(FlashArrowRoutine(image, normal, pressed));
+    }
+
+    private System.Collections.IEnumerator FlashArrowRoutine(Image image, Sprite normal, Sprite pressed)
+    {
+        image.sprite = pressed;
+        yield return new WaitForSecondsRealtime(m_arrowPressDuration);
+        image.sprite = normal;
+    }
+
     // ----------------------------------------------------
-    // ★追加: 外部（セーブデータ）から初期値をUIにセットするメソッド
+    //  外部（セーブデータ）から初期値をUIにセットするメソッド
     // ----------------------------------------------------
     public void SetDefaultIndex(int index)
     {
@@ -228,7 +239,7 @@ public class ConfigSelectParamater : MonoBehaviour
     }
 
     // ----------------------------------------------------
-    // ★修正: 文字列だけでなく「数値(インデックス)」も通知するように変更
+    //  文字列だけでなく「数値(インデックス)」も通知するように変更
     // ----------------------------------------------------
     private void ApplyParameterChange()
     {

@@ -636,8 +636,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 20
-  ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   DEFAULT_POSITION_X: 3.5
   ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 252373283871183194}
@@ -748,8 +748,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1065,8 +1065,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2075,8 +2075,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 20
-  ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   DEFAULT_POSITION_X: 3.5
   ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 4580954099199588129}
@@ -2885,8 +2885,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 20
-  ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   DEFAULT_POSITION_X: 3.5
   ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 98695444835970399}
@@ -3650,8 +3650,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 20
-  ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   DEFAULT_POSITION_X: 3.5
   ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 756140304872841523}
@@ -3805,8 +3805,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5283,8 +5283,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 20
-  ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   DEFAULT_POSITION_X: 3.5
   ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 4331062283228143611}
@@ -6943,8 +6943,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -7711,8 +7711,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4290364360
-  m_fontColor: {r: 0.78431374, g: 0.7647059, b: 0.7254902, a: 1}
+    rgba: 4289249480
+  m_fontColor: {r: 0.78431374, g: 0.7529412, b: 0.65882355, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7948,8 +7948,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dcebff88de1072a428d0be0f9f79acad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ManualContainerButton
-  DEFAULT_FONT_SIZE: 20
-  ON_CURSOR_FONT_SIZE: 24
+  DEFAULT_FONT_SIZE: 16
+  ON_CURSOR_FONT_SIZE: 20
   DEFAULT_POSITION_X: 3.5
   ON_CURSOR_POSITION_X: 3.5
   m_label: {fileID: 8562888461892715473}
@@ -9153,8 +9153,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -9290,8 +9290,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
