@@ -17,7 +17,7 @@ public class StageSelectButton : MonoBehaviour
     [SerializeField]
     private ReadyButtonAnimation m_animation;
 
-    private SelectButton selectButton;
+    private SelectButton m_selectButton;
 
     /// <summary>
     /// カーソルが乗っているかどうかを取得します。
@@ -34,7 +34,7 @@ public class StageSelectButton : MonoBehaviour
         // サイズを調整する
         m_image.SetNativeSize();
 
-        selectButton = GetComponent<SelectButton>();
+        m_selectButton = GetComponent<SelectButton>();
     }
 
     // 押されたときの処理 ---------------------------------------
@@ -61,11 +61,11 @@ public class StageSelectButton : MonoBehaviour
 
     public void OnClick()
     {
-        selectButton?.OnClick();
+        m_selectButton?.OnClick();
     }
 
     public void OnClickExit()
     {
-        selectButton?.OnClickExit();
+        m_selectButton?.OnClickExit();
     }
 }
