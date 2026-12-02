@@ -15,5 +15,5 @@ MonoBehaviour:
   m_appearanceDelay: 0
   m_fadeInDuration: 0.25
   m_fadeOutDuration: 0.25
-  m_charactersPerSecond: 5
+  m_charactersPerSecond: 10
   m_useUnscaledTime: 0
