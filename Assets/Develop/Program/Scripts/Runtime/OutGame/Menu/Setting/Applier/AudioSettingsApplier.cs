@@ -11,17 +11,13 @@ public sealed class AudioSettingsApplier : MonoBehaviour
     private GameSettingsChangedEvent
         m_settingsChangedEvent;
 
+    [SerializeField, Header("セーブデータ")]
     private SaveDataController
         m_saveDataController;
 
     [SerializeField, Header("オーディオパラメータ")]
     private AudioSettingsParameterAsset
         m_audioParameterAsset;
-
-    private void Awake()
-    {
-        m_saveDataController = SaveDataController.Instance;
-    }
 
     private void OnEnable()
     {

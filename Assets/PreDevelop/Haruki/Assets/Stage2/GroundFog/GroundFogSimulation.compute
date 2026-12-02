@@ -1,0 +1,608 @@
+#pragma kernel CS_Initialize
+#pragma kernel CS_ShiftGrid
+#pragma kernel CS_UpdateObstaclesAndForces
+#pragma kernel CS_AdvectVelocity
+#pragma kernel CS_ComputeVorticity
+#pragma kernel CS_ApplyVorticity
+#pragma kernel CS_ComputeDivergence
+#pragma kernel CS_JacobiPressure
+#pragma kernel CS_SubtractGradient
+#pragma kernel CS_AdvectDensity
+
+// 速度の上限値（発散防止用）
+#define MAX_FLUID_SPEED 28.0
+// 霧密度の最大許容値（押し寄せによる自然な盛り上がりを表現）
+#define MAX_FOG_DENSITY 2.2
+
+struct FogInteractorData
+{
+    float2 positionXZ;
+    float2 prevPositionXZ;
+    float2 velocityXZ;
+    float2 halfExtents;
+    float2 rightAxisXZ;
+    float stirStrength;
+    float obstacleMask;
+    float speedFactor;
+    float submersion;
+    int shapeType;
+    float pushOutStrength;
+};
+
+struct FogBlastData
+{
+    float2 positionXZ;
+    float radius;
+    float strength;
+    float densityClear;
+    float padding0;
+    float padding1;
+    float padding2;
+};
+
+// 共通パラメータ
+int _Resolution;
+float _DeltaTime;
+float _SimTime;
+float _CellSize;
+float4 _SimOrigin;
+float _VelocityDissipation;
+float _DensityRecoveryRate;
+float _DensityDiffusion;
+float _VorticityStrength;
+float4 _AmbientWind;
+float _AmbientTurbulenceScale;
+float _AmbientTurbulenceStrength;
+float _AmbientDensityScale;
+float _AmbientDensityContrast;
+float _StirSoftness;
+int _InteractorCount;
+int _BlastCount;
+int2 _CellShift;
+
+// バッファ
+StructuredBuffer<FogInteractorData> _Interactors;
+StructuredBuffer<FogBlastData> _Blasts;
+
+// 読み取りテクスチャ
+Texture2D<float2> _VelocityRead;
+Texture2D<float> _DensityRead;
+Texture2D<float> _PressureRead;
+Texture2D<float> _DivergenceRead;
+Texture2D<float> _VorticityRead;
+Texture2D<float> _ObstacleRead;
+
+// 書き込みテクスチャ
+RWTexture2D<float2> _VelocityWrite;
+RWTexture2D<float> _DensityWrite;
+RWTexture2D<float> _PressureWrite;
+RWTexture2D<float> _DivergenceWrite;
+RWTexture2D<float> _VorticityWrite;
+RWTexture2D<float> _ObstacleWrite;
+
+// バイリニア補間用サンプラー
+SamplerState sampler_LinearClamp;
+
+// =========================================================================
+// ユーティリティ・ノイズ関数群
+// =========================================================================
+
+int2 ClampCoord(int2 coord)
+{
+    return clamp(coord, int2(0, 0), int2(_Resolution - 1, _Resolution - 1));
+}
+
+float2 GetCellWorldXZ(uint2 id)
+{
+    return _SimOrigin.xy + (float2(id) + 0.5) * _CellSize;
+}
+
+float2 ClampVelocity(float2 vel)
+{
+    float sqrLen = dot(vel, vel);
+    if (sqrLen > MAX_FLUID_SPEED * MAX_FLUID_SPEED)
+    {
+        return vel * (MAX_FLUID_SPEED * rsqrt(sqrLen));
+    }
+    return vel;
+}
+
+// 軽量 2D ハッシュ
+float Hash21(float2 p)
+{
+    p = frac(p * float2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return frac(p.x * p.y);
+}
+
+// 滑らかな 2D バリューノイズ
+float ValueNoise2D(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+
+    float a = Hash21(i);
+    float b = Hash21(i + float2(1.0, 0.0));
+    float c = Hash21(i + float2(0.0, 1.0));
+    float d = Hash21(i + float2(1.0, 1.0));
+
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+// 2オクターブ 2D FBM（空間の自然な濃淡ムラ生成用）
+float SampleAmbientTargetDensity(float2 worldXZ)
+{
+    float2 drift = _AmbientWind.xy * (_SimTime * 0.25);
+    float2 p = (worldXZ - drift) * _AmbientDensityScale;
+
+    float n1 = ValueNoise2D(p);
+    float n2 = ValueNoise2D(p * 2.17 + float2(13.4, -7.8) + _SimTime * 0.03);
+    float fbm = n1 * 0.68 + n2 * 0.32;
+
+    // 濃淡差を適用（描画シェーダー側の遠景計算とも完全一致させる）
+    float minD = max(0.15, 1.0 - _AmbientDensityContrast);
+    float maxD = 1.0 + _AmbientDensityContrast;
+    return lerp(minD, maxD, fbm);
+}
+
+// 発散ゼロの 2D Curl Noise（静止時の自然な大気対流・ゆらぎ用）
+float2 SampleCurlTurbulence(float2 worldXZ)
+{
+    float2 p = worldXZ * _AmbientTurbulenceScale + float2(_SimTime * 0.06, -_SimTime * 0.045);
+    float eps = 0.08;
+
+    float nX1 = ValueNoise2D(p + float2(eps, 0.0));
+    float nX0 = ValueNoise2D(p - float2(eps, 0.0));
+    float nY1 = ValueNoise2D(p + float2(0.0, eps));
+    float nY0 = ValueNoise2D(p - float2(0.0, eps));
+
+    float dPdX = (nX1 - nX0) / (2.0 * eps);
+    float dPdY = (nY1 - nY0) / (2.0 * eps);
+
+    // 勾配を90度回転して渦状の流れを作る
+    return float2(dPdY, -dPdX) * _AmbientTurbulenceStrength;
+}
+
+// 線分（前フレーム→現フレーム）上の最近接点を算出
+float2 ClosestPointOnSegment(float2 p, float2 a, float2 b)
+{
+    float2 ab = b - a;
+    float lenSq = dot(ab, ab);
+    if (lenSq < 1e-6)
+    {
+        return b;
+    }
+
+    float t = saturate(dot(p - a, ab) / lenSq);
+    return a + ab * t;
+}
+
+// 現在位置の形状 SDF と、移動軌跡込みのスウェプト SDF・押し出し法線を算出
+void EvaluateInteractorGeometry(
+    float2 worldXZ,
+    FogInteractorData data,
+    out float currentSdf,
+    out float sweptSdf,
+    out float2 outwardDir)
+{
+    if (data.shapeType == 0)
+    {
+        // 円形：遮蔽は現在位置、かき分けは前フレームからの移動線分（カプセル）で連続判定
+        float2 currDiff = worldXZ - data.positionXZ;
+        float currDist = length(currDiff);
+        currentSdf = currDist - data.halfExtents.x;
+
+        float2 closestPt = ClosestPointOnSegment(worldXZ, data.prevPositionXZ, data.positionXZ);
+        float2 sweptDiff = worldXZ - closestPt;
+        float sweptDist = length(sweptDiff);
+        sweptSdf = sweptDist - data.halfExtents.x;
+
+        outwardDir = sweptDist > 0.001 ? (sweptDiff / sweptDist) : float2(1.0, 0.0);
+        return;
+    }
+
+    // 回転付き矩形（OBB）
+    float2 diff = worldXZ - data.positionXZ;
+    float2 right = data.rightAxisXZ;
+    float2 forward = float2(-right.y, right.x);
+    float2 localPos = float2(dot(diff, right), dot(diff, forward));
+    float2 d = abs(localPos) - data.halfExtents;
+
+    currentSdf = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    sweptSdf = currentSdf;
+
+    float dist = length(diff);
+    outwardDir = dist > 0.001 ? (diff / dist) : right;
+}
+
+// =========================================================================
+// カーネル1：初期化（自然な濃淡ムラで開始）
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_Initialize(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    float2 worldXZ = GetCellWorldXZ(id.xy);
+    _VelocityWrite[id.xy] = _AmbientWind.xy + SampleCurlTurbulence(worldXZ) * 0.5;
+    _DensityWrite[id.xy] = SampleAmbientTargetDensity(worldXZ);
+    _PressureWrite[id.xy] = 0.0;
+    _ObstacleWrite[id.xy] = 0.0;
+}
+
+// =========================================================================
+// カーネル2：追従移動時のグリッドシフト
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_ShiftGrid(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    int2 srcCoord = int2(id.xy) + _CellShift;
+
+    // 範囲外から新しく入ってきたセルは自然な空間濃淡・対流で埋める
+    if (srcCoord.x < 0 || srcCoord.x >= _Resolution || srcCoord.y < 0 || srcCoord.y >= _Resolution)
+    {
+        float2 worldXZ = GetCellWorldXZ(id.xy);
+        _VelocityWrite[id.xy] = _AmbientWind.xy + SampleCurlTurbulence(worldXZ) * 0.5;
+        _DensityWrite[id.xy] = SampleAmbientTargetDensity(worldXZ);
+        _PressureWrite[id.xy] = 0.0;
+        return;
+    }
+
+    _VelocityWrite[id.xy] = _VelocityRead[srcCoord];
+    _DensityWrite[id.xy] = _DensityRead[srcCoord];
+    _PressureWrite[id.xy] = _PressureRead[srcCoord];
+}
+
+// =========================================================================
+// カーネル3：遮蔽マスク生成・勢い比例かき分け・吹き飛ばし・静止時ゆらぎ
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_UpdateObstaclesAndForces(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    float2 worldXZ = GetCellWorldXZ(id.xy);
+    float2 velocity = _VelocityRead[id.xy];
+    float density = _DensityRead[id.xy];
+
+    float obstacle = 0.0;
+    float2 obstacleVelocity = float2(0.0, 0.0);
+
+    // インタラクターの評価
+    for (int i = 0; i < _InteractorCount; i++)
+    {
+        FogInteractorData data = _Interactors[i];
+
+        float currentSdf;
+        float sweptSdf;
+        float2 outwardDir;
+        EvaluateInteractorGeometry(worldXZ, data, currentSdf, sweptSdf, outwardDir);
+
+        // 1. 遮蔽物内部の判定（現在位置ベース）
+        if (data.obstacleMask > 0.5 && currentSdf <= 0.0)
+        {
+            obstacle = 1.0;
+            obstacleVelocity = data.velocityXZ;
+        }
+
+        // 2. 勢い（speedFactor）に応じた動的なかき分け・押し広げ・航跡
+        float speed = length(data.velocityXZ);
+        if (data.stirStrength > 0.001 && speed > 0.05)
+        {
+            // 勢いが強いほど周囲への影響範囲が広がる
+            float dynamicSoftness = _StirSoftness * (0.6 + 1.25 * data.speedFactor);
+
+            if (sweptSdf < dynamicSoftness)
+            {
+                float influence = 1.0 - smoothstep(-_CellSize, dynamicSoftness, sweptSdf);
+                float weight = influence * data.submersion;
+
+                // 進行方向への引きずり成分（ゆっくり動くほど素直に引きずられる）
+                float2 dragVel = data.velocityXZ * data.stirStrength;
+
+                // 左右・前方への船首波（Bow Wave）押し広げ成分（勢いが強いほど大きく左右に割れる）
+                float2 moveDir = data.velocityXZ / speed;
+                float sideAndFrontMask = saturate(dot(outwardDir, moveDir) + 0.65);
+                float bowPower = speed * data.pushOutStrength * (0.25 + 0.95 * data.speedFactor);
+                float2 bowVel = outwardDir * (bowPower * sideAndFrontMask);
+
+                float2 desiredVel = dragVel + bowVel;
+                float blendRate = saturate(weight * (7.0 + 11.0 * data.speedFactor) * _DeltaTime);
+                velocity = lerp(velocity, desiredVel, blendRate);
+
+                // 高速移動時ほど通過した中心の軌跡（Wake）の霧がしっかり薄くなる
+                float coreMask = 1.0 - smoothstep(-_CellSize, dynamicSoftness * 0.45, sweptSdf);
+                float wakeClear = coreMask * data.submersion * data.speedFactor * data.speedFactor * 6.5 * _DeltaTime;
+                density *= saturate(1.0 - wakeClear);
+            }
+        }
+    }
+
+    // 吹き飛ばしイベント（爆発・ジャンプ離陸・着地衝撃波）の評価
+    for (int b = 0; b < _BlastCount; b++)
+    {
+        FogBlastData blast = _Blasts[b];
+        float2 diff = worldXZ - blast.positionXZ;
+        float dist = length(diff);
+
+        if (dist < blast.radius)
+        {
+            float normalizedDist = dist / max(blast.radius, 0.001);
+            float falloff = 1.0 - smoothstep(0.0, 1.0, normalizedDist);
+            float2 dir = dist > 0.001 ? (diff / dist) : float2(1.0, 0.0);
+
+            // 放射状の速度を加えつつ、外縁へ向かって霧を押し出す
+            float ringBoost = 0.55 + 0.45 * sin(normalizedDist * 3.14159);
+            velocity += dir * (blast.strength * falloff * ringBoost);
+            density *= saturate(1.0 - blast.densityClear * falloff * falloff);
+        }
+    }
+
+    // 触れていない際の自然な環境風＋カールノイズ対流を緩やかに適用
+    float2 ambientFlow = _AmbientWind.xy + SampleCurlTurbulence(worldXZ);
+    velocity += (ambientFlow - velocity) * saturate(0.45 * _DeltaTime);
+
+    // 遮蔽物内部は霧を追い出し、速度を障害物自身の速度へ固定
+    if (obstacle > 0.5)
+    {
+        velocity = obstacleVelocity;
+        density = 0.0;
+    }
+
+    _VelocityWrite[id.xy] = ClampVelocity(velocity);
+    _DensityWrite[id.xy] = clamp(density, 0.0, MAX_FOG_DENSITY);
+    _ObstacleWrite[id.xy] = obstacle;
+}
+
+// =========================================================================
+// カーネル4：渦度（カール）の算出
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_ComputeVorticity(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    int2 c = int2(id.xy);
+    float vL = _VelocityRead[ClampCoord(c + int2(-1, 0))].y;
+    float vR = _VelocityRead[ClampCoord(c + int2(1, 0))].y;
+    float vB = _VelocityRead[ClampCoord(c + int2(0, -1))].x;
+    float vT = _VelocityRead[ClampCoord(c + int2(0, 1))].x;
+
+    float curl = 0.5 * ((vR - vL) - (vT - vB));
+    _VorticityWrite[id.xy] = curl;
+}
+
+// =========================================================================
+// カーネル5：渦度閉じ込めの適用
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_ApplyVorticity(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    if (_ObstacleRead[id.xy] > 0.5)
+    {
+        _VelocityWrite[id.xy] = _VelocityRead[id.xy];
+        return;
+    }
+
+    int2 c = int2(id.xy);
+    float wL = abs(_VorticityRead[ClampCoord(c + int2(-1, 0))]);
+    float wR = abs(_VorticityRead[ClampCoord(c + int2(1, 0))]);
+    float wB = abs(_VorticityRead[ClampCoord(c + int2(0, -1))]);
+    float wT = abs(_VorticityRead[ClampCoord(c + int2(0, 1))]);
+    float wC = _VorticityRead[c];
+
+    float2 grad = 0.5 * float2(wR - wL, wT - wB);
+    float len = length(grad) + 1e-5;
+    float2 normal = grad / len;
+
+    float2 force = float2(normal.y, -normal.x) * wC * _VorticityStrength;
+    float2 vel = _VelocityRead[c] + force * _DeltaTime;
+
+    _VelocityWrite[id.xy] = ClampVelocity(vel);
+}
+
+// =========================================================================
+// カーネル6：速度場のセミラグランジュ移流
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_AdvectVelocity(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    if (_ObstacleRead[id.xy] > 0.5)
+    {
+        _VelocityWrite[id.xy] = _VelocityRead[id.xy];
+        return;
+    }
+
+    float2 vel = _VelocityRead[id.xy];
+    float2 backCell = (float2(id.xy) + 0.5) - (vel * _DeltaTime / _CellSize);
+    float2 backUV = backCell / (float)_Resolution;
+
+    float2 advectedVel = _VelocityRead.SampleLevel(sampler_LinearClamp, backUV, 0);
+    float damping = 1.0 / (1.0 + _VelocityDissipation * _DeltaTime);
+
+    _VelocityWrite[id.xy] = ClampVelocity(advectedVel * damping);
+}
+
+// =========================================================================
+// カーネル7：発散の計算（遮蔽物境界条件付き）
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_ComputeDivergence(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    if (_ObstacleRead[id.xy] > 0.5)
+    {
+        _DivergenceWrite[id.xy] = 0.0;
+        return;
+    }
+
+    int2 c = int2(id.xy);
+    float2 vL = _VelocityRead[ClampCoord(c + int2(-1, 0))];
+    float2 vR = _VelocityRead[ClampCoord(c + int2(1, 0))];
+    float2 vB = _VelocityRead[ClampCoord(c + int2(0, -1))];
+    float2 vT = _VelocityRead[ClampCoord(c + int2(0, 1))];
+
+    float div = 0.5 * ((vR.x - vL.x) + (vT.y - vB.y));
+    _DivergenceWrite[id.xy] = div;
+}
+
+// =========================================================================
+// カーネル8：ヤコビ反復による圧力計算（ノイマン境界条件付き）
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_JacobiPressure(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    if (_ObstacleRead[id.xy] > 0.5)
+    {
+        _PressureWrite[id.xy] = 0.0;
+        return;
+    }
+
+    int2 c = int2(id.xy);
+    int2 cL = ClampCoord(c + int2(-1, 0));
+    int2 cR = ClampCoord(c + int2(1, 0));
+    int2 cB = ClampCoord(c + int2(0, -1));
+    int2 cT = ClampCoord(c + int2(0, 1));
+
+    float pC = _PressureRead[c];
+    float pL = _ObstacleRead[cL] > 0.5 ? pC : _PressureRead[cL];
+    float pR = _ObstacleRead[cR] > 0.5 ? pC : _PressureRead[cR];
+    float pB = _ObstacleRead[cB] > 0.5 ? pC : _PressureRead[cB];
+    float pT = _ObstacleRead[cT] > 0.5 ? pC : _PressureRead[cT];
+
+    float div = _DivergenceRead[c];
+    _PressureWrite[id.xy] = (pL + pR + pB + pT - div) * 0.25;
+}
+
+// =========================================================================
+// カーネル9：圧力勾配の減算（非圧縮性投影）
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_SubtractGradient(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    if (_ObstacleRead[id.xy] > 0.5)
+    {
+        _VelocityWrite[id.xy] = _VelocityRead[id.xy];
+        return;
+    }
+
+    int2 c = int2(id.xy);
+    int2 cL = ClampCoord(c + int2(-1, 0));
+    int2 cR = ClampCoord(c + int2(1, 0));
+    int2 cB = ClampCoord(c + int2(0, -1));
+    int2 cT = ClampCoord(c + int2(0, 1));
+
+    float pC = _PressureRead[c];
+    float pL = _ObstacleRead[cL] > 0.5 ? pC : _PressureRead[cL];
+    float pR = _ObstacleRead[cR] > 0.5 ? pC : _PressureRead[cR];
+    float pB = _ObstacleRead[cB] > 0.5 ? pC : _PressureRead[cB];
+    float pT = _ObstacleRead[cT] > 0.5 ? pC : _PressureRead[cT];
+
+    float2 grad = 0.5 * float2(pR - pL, pT - pB);
+    float2 vel = _VelocityRead[c] - grad;
+
+    _VelocityWrite[id.xy] = ClampVelocity(vel);
+}
+
+// =========================================================================
+// カーネル10：霧密度の移流・微小拡散・自然な空間濃淡への復元
+// =========================================================================
+[numthreads(8, 8, 1)]
+void CS_AdvectDensity(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Resolution || (int)id.y >= _Resolution)
+    {
+        return;
+    }
+
+    if (_ObstacleRead[id.xy] > 0.5)
+    {
+        _DensityWrite[id.xy] = 0.0;
+        return;
+    }
+
+    float2 vel = _VelocityRead[id.xy];
+    float2 backCell = (float2(id.xy) + 0.5) - (vel * _DeltaTime / _CellSize);
+    float2 backUV = backCell / (float)_Resolution;
+
+    float advectedDensity = _DensityRead.SampleLevel(sampler_LinearClamp, backUV, 0);
+
+    // 周囲の非遮蔽セルとの微小拡散で、かき分け境界を霧らしく柔らかく馴染ませる
+    if (_DensityDiffusion > 0.001)
+    {
+        int2 c = int2(id.xy);
+        int2 cL = ClampCoord(c + int2(-1, 0));
+        int2 cR = ClampCoord(c + int2(1, 0));
+        int2 cB = ClampCoord(c + int2(0, -1));
+        int2 cT = ClampCoord(c + int2(0, 1));
+
+        float sum = 0.0;
+        float weightSum = 0.0;
+
+        if (_ObstacleRead[cL] < 0.5) { sum += _DensityRead[cL]; weightSum += 1.0; }
+        if (_ObstacleRead[cR] < 0.5) { sum += _DensityRead[cR]; weightSum += 1.0; }
+        if (_ObstacleRead[cB] < 0.5) { sum += _DensityRead[cB]; weightSum += 1.0; }
+        if (_ObstacleRead[cT] < 0.5) { sum += _DensityRead[cT]; weightSum += 1.0; }
+
+        if (weightSum > 0.5)
+        {
+            float neighborAvg = sum / weightSum;
+            advectedDensity = lerp(advectedDensity, neighborAvg, saturate(_DensityDiffusion * _DeltaTime));
+        }
+    }
+
+    // 押し寄せられた場所（発散が負＝流れが集まる場所）でわずかに密度を盛り上げる
+    int2 c = int2(id.xy);
+    float2 vL = _VelocityRead[ClampCoord(c + int2(-1, 0))];
+    float2 vR = _VelocityRead[ClampCoord(c + int2(1, 0))];
+    float2 vB = _VelocityRead[ClampCoord(c + int2(0, -1))];
+    float2 vT = _VelocityRead[ClampCoord(c + int2(0, 1))];
+    float convergence = max(0.0, -0.5 * ((vR.x - vL.x) + (vT.y - vB.y)));
+    advectedDensity += convergence * 0.12 * _DeltaTime;
+
+    // ワールド座標ベースの自然な濃淡ターゲットへじわじわ復元
+    float2 worldXZ = GetCellWorldXZ(id.xy);
+    float targetDensity = SampleAmbientTargetDensity(worldXZ);
+    float recoveredDensity = lerp(advectedDensity, targetDensity, saturate(_DensityRecoveryRate * _DeltaTime));
+
+    _DensityWrite[id.xy] = clamp(recoveredDensity, 0.0, MAX_FOG_DENSITY);
+}

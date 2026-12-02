@@ -32573,14 +32573,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8479432366437369415}
     - target: {fileID: 5947179703237631140, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
-      propertyPath: m_leftFieldRail
-      value:
-      objectReference: {fileID: 7100000000000000003}
-    - target: {fileID: 5947179703237631140, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
-      propertyPath: m_rightFieldRail
-      value:
-      objectReference: {fileID: 7100000000000000004}
-    - target: {fileID: 5947179703237631140, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
       propertyPath: m_brokenTargets.Array.size
       value: 2
       objectReference: {fileID: 0}
@@ -36099,25 +36091,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8bd802d219ef604eaf73e266e667b7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetPoint
---- !u!114 &7100000000000000003 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7100000000000000005, guid: b8f516307cc3f4643844562784d5fe1b, type: 3}
-  m_PrefabInstance: {fileID: 6428691895413049198}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d17dc73968f348e4dbc7cb46ce0fbc28, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
---- !u!114 &7100000000000000004 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7100000000000000006, guid: b8f516307cc3f4643844562784d5fe1b, type: 3}
-  m_PrefabInstance: {fileID: 6428691895413049198}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d17dc73968f348e4dbc7cb46ce0fbc28, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo

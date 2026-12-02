@@ -19,16 +19,12 @@ public sealed class CameraSettingsApplier : MonoBehaviour
     private GameSettingsChangedEvent m_settingsChangedEvent;
 
     // 現在のゲーム設定を保持するセーブデータ
+    [SerializeField, Header("セーブデータ")]
     private SaveDataController m_saveDataController;
 
     // セーブ設定を反映するカメラParameterAsset
     [SerializeField, Header("カメラ設定反映対象")]
     private PlayerCameraParameterAsset m_cameraParameterAsset;
-
-    private void Awake()
-    {
-        m_saveDataController = SaveDataController.Instance;
-    }
 
     // --------------------------------------------------------
     // Unity Event

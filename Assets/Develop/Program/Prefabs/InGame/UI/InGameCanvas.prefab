@@ -2409,10 +2409,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: PauseWindow
       objectReference: {fileID: 0}
-    - target: {fileID: 7175064016619054194, guid: 46e33a8ed3a52c44bb44bc1a0902def3, type: 3}
-      propertyPath: m_pauseWindowManager
-      value: 
-      objectReference: {fileID: 1502668378143114661}
     - target: {fileID: 8908499256317640014, guid: 46e33a8ed3a52c44bb44bc1a0902def3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
