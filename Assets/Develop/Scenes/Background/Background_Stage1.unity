@@ -5491,6 +5491,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5698581550402635626, guid: 3a4ea6bdd6d870641a0df3e8aeb400ed, type: 3}
+      propertyPath: m_id1
+      value: 
+      objectReference: {fileID: 9026554838821548715, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
+    - target: {fileID: 5698581550402635626, guid: 3a4ea6bdd6d870641a0df3e8aeb400ed, type: 3}
+      propertyPath: m_seInGameGroup
+      value: 
+      objectReference: {fileID: -5850100002554657451, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
     - target: {fileID: 7742270930571159048, guid: 3a4ea6bdd6d870641a0df3e8aeb400ed, type: 3}
       propertyPath: m_Name
       value: GameSystems
