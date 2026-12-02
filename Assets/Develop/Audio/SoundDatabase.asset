@@ -681,7 +681,7 @@ MonoBehaviour:
   - m_id: 23
     m_clip: {fileID: 8300000, guid: 11081efd024c1704593bd3e07d301a12, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -716,7 +716,7 @@ MonoBehaviour:
   - m_id: 24
     m_clip: {fileID: 8300000, guid: c3bf57482c8e2e84a99f5e791be9a5d2, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -751,7 +751,7 @@ MonoBehaviour:
   - m_id: 25
     m_clip: {fileID: 8300000, guid: 4a0d8ca332b6e434eadfe7907ff7efc8, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -786,7 +786,7 @@ MonoBehaviour:
   - m_id: 26
     m_clip: {fileID: 8300000, guid: 68a5945a021d1df499e1155a745a182b, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -821,7 +821,7 @@ MonoBehaviour:
   - m_id: 27
     m_clip: {fileID: 8300000, guid: 92a05bd8be09b634591721a14cc7519b, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -856,7 +856,7 @@ MonoBehaviour:
   - m_id: 28
     m_clip: {fileID: 8300000, guid: e3cf1595261f00748978cbe65c0babb3, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -891,7 +891,7 @@ MonoBehaviour:
   - m_id: 29
     m_clip: {fileID: 8300000, guid: 0410cc58783e9f14a9b6a76a5f8df15c, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -926,7 +926,7 @@ MonoBehaviour:
   - m_id: 30
     m_clip: {fileID: 8300000, guid: 48c8934fb027a894a973169f3efc2dfc, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -961,7 +961,7 @@ MonoBehaviour:
   - m_id: 31
     m_clip: {fileID: 8300000, guid: 0969d742ffd1d1f439e53648dd5c7177, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -996,7 +996,7 @@ MonoBehaviour:
   - m_id: 32
     m_clip: {fileID: 8300000, guid: 07d5bd70671ee524f8d37f385f0e90e1, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1031,7 +1031,7 @@ MonoBehaviour:
   - m_id: 33
     m_clip: {fileID: 8300000, guid: a4728fc98f6d96a41a7c4f77a698daca, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1066,7 +1066,7 @@ MonoBehaviour:
   - m_id: 34
     m_clip: {fileID: 8300000, guid: daba43fd8a1ff194197327c271e27b48, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1101,7 +1101,7 @@ MonoBehaviour:
   - m_id: 35
     m_clip: {fileID: 8300000, guid: fc7926dd48c55b64c85fc25871f99bd4, type: 3}
     m_category: 4
-    m_volume: 0.39999995
+    m_volume: 0.8249999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1136,7 +1136,7 @@ MonoBehaviour:
   - m_id: 36
     m_clip: {fileID: 8300000, guid: 1683aaa2a1f58e648abe917f9766b7d3, type: 3}
     m_category: 4
-    m_volume: 0.39999995
+    m_volume: 0.8249999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1171,7 +1171,7 @@ MonoBehaviour:
   - m_id: 37
     m_clip: {fileID: 8300000, guid: 7cc37c3cf837b6f4abfbcee8ffbd50c8, type: 3}
     m_category: 4
-    m_volume: 0.41999996
+    m_volume: 0.8449999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1206,7 +1206,7 @@ MonoBehaviour:
   - m_id: 38
     m_clip: {fileID: 8300000, guid: cf530c82f85714f4481b2989402d0a2f, type: 3}
     m_category: 4
-    m_volume: 0.41999996
+    m_volume: 0.8449999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1241,7 +1241,7 @@ MonoBehaviour:
   - m_id: 39
     m_clip: {fileID: 8300000, guid: 3e00df4ee657f0f43bc8515f81dfc41c, type: 3}
     m_category: 4
-    m_volume: 0.41999996
+    m_volume: 0.8449999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1276,7 +1276,7 @@ MonoBehaviour:
   - m_id: 40
     m_clip: {fileID: 8300000, guid: 3a7e734e41e0cd9479a8f2beca153303, type: 3}
     m_category: 4
-    m_volume: 0.39999995
+    m_volume: 0.8249999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1311,7 +1311,7 @@ MonoBehaviour:
   - m_id: 41
     m_clip: {fileID: 8300000, guid: a8c5fc9c85a53c04b88f0c29b7803977, type: 3}
     m_category: 4
-    m_volume: 0.35999992
+    m_volume: 0.78499997
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1346,7 +1346,7 @@ MonoBehaviour:
   - m_id: 42
     m_clip: {fileID: 8300000, guid: 241c2263504d5a1489832d366548368e, type: 3}
     m_category: 4
-    m_volume: 0.43999997
+    m_volume: 0.8649999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1381,7 +1381,7 @@ MonoBehaviour:
   - m_id: 43
     m_clip: {fileID: 8300000, guid: 5d0f9a5980df36943bd0db7268844334, type: 3}
     m_category: 4
-    m_volume: 0.23999988
+    m_volume: 0.66499996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1416,7 +1416,7 @@ MonoBehaviour:
   - m_id: 44
     m_clip: {fileID: 8300000, guid: 6aa70aaf9a61abd418bf25fb37c3c8ec, type: 3}
     m_category: 4
-    m_volume: 0.23999988
+    m_volume: 0.66499996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1451,7 +1451,7 @@ MonoBehaviour:
   - m_id: 45
     m_clip: {fileID: 8300000, guid: a773c9d6d2d4c874091ea58cfb596e08, type: 3}
     m_category: 4
-    m_volume: 0.23999988
+    m_volume: 0.66499996
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1486,7 +1486,7 @@ MonoBehaviour:
   - m_id: 46
     m_clip: {fileID: 8300000, guid: 1a074e064f78a7e48ba10e2e45887d4d, type: 3}
     m_category: 4
-    m_volume: 0.52
+    m_volume: 0.94499993
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1521,7 +1521,7 @@ MonoBehaviour:
   - m_id: 47
     m_clip: {fileID: 8300000, guid: 044debf05558dba4d852cf6b32a4b82a, type: 3}
     m_category: 4
-    m_volume: 0.52
+    m_volume: 0.94499993
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1556,7 +1556,7 @@ MonoBehaviour:
   - m_id: 48
     m_clip: {fileID: 8300000, guid: 1bacdb152fa808f42a15cee09ac71441, type: 3}
     m_category: 4
-    m_volume: 0.52
+    m_volume: 0.94499993
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1591,7 +1591,7 @@ MonoBehaviour:
   - m_id: 49
     m_clip: {fileID: 8300000, guid: 073578f698f41f746a635d604254f1db, type: 3}
     m_category: 4
-    m_volume: 0.45999998
+    m_volume: 0.885
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1626,7 +1626,7 @@ MonoBehaviour:
   - m_id: 50
     m_clip: {fileID: 8300000, guid: adb8007ddefd3ff4387d267e8274cafc, type: 3}
     m_category: 4
-    m_volume: 0.45999998
+    m_volume: 0.885
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1661,7 +1661,7 @@ MonoBehaviour:
   - m_id: 51
     m_clip: {fileID: 8300000, guid: b04d2e6d84f75b2408c7bb9dbdeb8b04, type: 3}
     m_category: 4
-    m_volume: 0.45999998
+    m_volume: 0.885
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1696,7 +1696,7 @@ MonoBehaviour:
   - m_id: 52
     m_clip: {fileID: 8300000, guid: 0646938b4c62367419d70b3cfc1859b5, type: 3}
     m_category: 4
-    m_volume: 0.2999999
+    m_volume: 0.725
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1731,7 +1731,7 @@ MonoBehaviour:
   - m_id: 53
     m_clip: {fileID: 8300000, guid: 85a6938df7496644facf848803626cdf, type: 3}
     m_category: 4
-    m_volume: 0.2999999
+    m_volume: 0.725
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1766,7 +1766,7 @@ MonoBehaviour:
   - m_id: 54
     m_clip: {fileID: 8300000, guid: e504d3b91d856e8468bb3ad56f24448a, type: 3}
     m_category: 4
-    m_volume: 0.2999999
+    m_volume: 0.725
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1801,7 +1801,7 @@ MonoBehaviour:
   - m_id: 55
     m_clip: {fileID: 8300000, guid: ea1d66da2272eb84d8ecdf1f2fcebf8f, type: 3}
     m_category: 4
-    m_volume: 0.17999989
+    m_volume: 0.6049999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1836,7 +1836,7 @@ MonoBehaviour:
   - m_id: 56
     m_clip: {fileID: 8300000, guid: 4c1141aca69144e48aa4466daa78086f, type: 3}
     m_category: 4
-    m_volume: 0.21999988
+    m_volume: 0.64499986
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1871,7 +1871,7 @@ MonoBehaviour:
   - m_id: 57
     m_clip: {fileID: 8300000, guid: 75e65d2ba72aa3446a0bd3f323c232e8, type: 3}
     m_category: 4
-    m_volume: 0.25999987
+    m_volume: 0.68499994
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1906,7 +1906,7 @@ MonoBehaviour:
   - m_id: 58
     m_clip: {fileID: 8300000, guid: 0cfca8c6a80aa654698b5c4620af0ef5, type: 3}
     m_category: 4
-    m_volume: 0.27999988
+    m_volume: 0.70500004
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -1941,7 +1941,7 @@ MonoBehaviour:
   - m_id: 59
     m_clip: {fileID: 8300000, guid: 999bb518376a6c648b920ca3a2806e2f, type: 3}
     m_category: 4
-    m_volume: 0.27999988
+    m_volume: 0.70500004
     m_pitch: 0.989
     m_loop: 0
     m_is3D: 0
@@ -1976,7 +1976,7 @@ MonoBehaviour:
   - m_id: 60
     m_clip: {fileID: 8300000, guid: 606d41fa8b9554c449ac55490b4b56fb, type: 3}
     m_category: 4
-    m_volume: 0.27999988
+    m_volume: 0.70500004
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2011,7 +2011,7 @@ MonoBehaviour:
   - m_id: 61
     m_clip: {fileID: 8300000, guid: 5f964ac367a5ba746af68c4e9a7cfc3a, type: 3}
     m_category: 4
-    m_volume: 0.3399999
+    m_volume: 0.765
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2046,7 +2046,7 @@ MonoBehaviour:
   - m_id: 62
     m_clip: {fileID: 8300000, guid: 295c5ee6573666c4c898ab3501c26ce3, type: 3}
     m_category: 4
-    m_volume: 0.27999988
+    m_volume: 0.725
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2081,7 +2081,7 @@ MonoBehaviour:
   - m_id: 63
     m_clip: {fileID: 8300000, guid: e88f239ab7dfd424dbf043652e280738, type: 3}
     m_category: 4
-    m_volume: 0.27999988
+    m_volume: 0.725
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2116,7 +2116,7 @@ MonoBehaviour:
   - m_id: 64
     m_clip: {fileID: 8300000, guid: 1f321e6349732b24cbcdf0da681b789e, type: 3}
     m_category: 4
-    m_volume: 0.27999988
+    m_volume: 0.725
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2151,7 +2151,7 @@ MonoBehaviour:
   - m_id: 65
     m_clip: {fileID: 8300000, guid: 6ceea63da6fb9894bb5d41fbcdbe7b6f, type: 3}
     m_category: 4
-    m_volume: 0.41999996
+    m_volume: 0.8449999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2186,7 +2186,7 @@ MonoBehaviour:
   - m_id: 66
     m_clip: {fileID: 8300000, guid: 22f549c131a284c4f97e55762cd91c71, type: 3}
     m_category: 4
-    m_volume: 0.43999997
+    m_volume: 0.8649999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2221,7 +2221,7 @@ MonoBehaviour:
   - m_id: 67
     m_clip: {fileID: 8300000, guid: cacc6b83852d0f24da9da013f5ce23df, type: 3}
     m_category: 4
-    m_volume: 0.39999995
+    m_volume: 0.8249999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -2256,7 +2256,7 @@ MonoBehaviour:
   - m_id: 68
     m_clip: {fileID: 8300000, guid: 6c99383c79c006347b1eefc2ff8d775b, type: 3}
     m_category: 4
-    m_volume: 0.41999996
+    m_volume: 0.8449999
     m_pitch: 1
     m_loop: 0
     m_is3D: 0
@@ -3306,11 +3306,11 @@ MonoBehaviour:
   - m_id: 98
     m_clip: {fileID: 8300000, guid: 2751e1e6dada1bf418dcb92c6be799e9, type: 3}
     m_category: 1
-    m_volume: 0.5
+    m_volume: 0.7062688
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 10
+    m_minDistance: 50
     m_maxDistance: 300
     m_rolloffMode: 1
     m_spread: 45
@@ -3341,11 +3341,11 @@ MonoBehaviour:
   - m_id: 99
     m_clip: {fileID: 8300000, guid: 9f4a3a7fb66662a42b02f5f5d556fdd9, type: 3}
     m_category: 1
-    m_volume: 0.41999996
+    m_volume: 0.5932657
     m_pitch: 1
     m_loop: 0
     m_is3D: 1
-    m_minDistance: 30
+    m_minDistance: 50
     m_maxDistance: 300
     m_rolloffMode: 1
     m_spread: 45

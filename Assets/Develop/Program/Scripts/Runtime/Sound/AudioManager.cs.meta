@@ -1,18 +1,2 @@
 fileFormatVersion: 2
 guid: f89946938e733f14f83981303bf26499
-MonoImporter:
-  externalObjects: {}
-  serializedVersion: 2
-  defaultReferences:
-  - m_database: {fileID: 11400000, guid: 43e92f041b2396c4f8154bcf9836d48d, type: 2}
-  - m_nodePrefab: {fileID: 1649518430635763053, guid: 61567741aa71cd1418583b403826a96d, type: 3}
-  - m_audioMixer: {fileID: 24100000, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  - m_bgmGroup: {fileID: -3855542694805339255, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  - m_seInGameGroup: {fileID: 9026554838821548715, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  - m_seSystemGroup: {fileID: 9026554838821548715, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  - m_voiceGroup: {fileID: 9026554838821548715, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  executionOrder: 0
-  icon: {instanceID: 0}
-  userData: 
-  assetBundleName: 
-  assetBundleVariant: 

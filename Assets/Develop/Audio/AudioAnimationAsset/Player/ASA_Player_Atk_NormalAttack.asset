@@ -12,11 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aef8bf3d454023f4382ad5dfddb57236, type: 3}
   m_Name: ASA_Player_Atk_NormalAttack
   m_EditorClassIdentifier: Assembly-CSharp::AudioSequentialAsset
-  m_hasStartAudio: 1
   m_startAudioID: 49
   m_loopAudioID: 50
-  m_hasEndAudio: 1
   m_endAudioID: 51
+  m_hasMigratedAudioIdLists: 1
+  m_hasStartAudio: 1
+  m_startAudioIDs: 31000000
+  m_loopAudioIDs: 32000000
+  m_hasEndAudio: 1
+  m_endAudioIDs: 33000000
   m_spatialMode: 0
   m_scheduleLeadSeconds: 0.09
   m_endCrossfadeSeconds: 0.06

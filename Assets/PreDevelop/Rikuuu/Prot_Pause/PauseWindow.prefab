@@ -2818,8 +2818,10 @@ MonoBehaviour:
   m_onFadeOutCompleted:
     m_PersistentCalls:
       m_Calls: []
-  m_pauseChangedEvent: {fileID: 0}
+  m_pauseChangedEvent: {fileID: 11400000, guid: 6262d3c2684004e48a4b553e32e332f5, type: 2}
   m_pauseWindowManager: {fileID: 0}
+  m_pauseSnapshot: {fileID: -2414907479047462366, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
+  m_defaultSnapshot: {fileID: -7918357221249678108, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
 --- !u!114 &3562104658770863250
 MonoBehaviour:
   m_ObjectHideFlags: 0

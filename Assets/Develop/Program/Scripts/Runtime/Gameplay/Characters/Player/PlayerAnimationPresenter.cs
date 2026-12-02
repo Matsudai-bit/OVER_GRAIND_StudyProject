@@ -86,15 +86,16 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
             new(
                 "IsGrounded",
                 AnimatorControllerParameterType.Bool);
-        public static readonly AnimatorParameterDefinition HealthValue =
-            new(
-                "HealthValue",
-                AnimatorControllerParameterType.Int);
 
         public static readonly AnimatorParameterDefinition IsBraking =
             new(
                 "IsBraking",
                 AnimatorControllerParameterType.Bool);
+
+        public static readonly AnimatorParameterDefinition HealthValue =
+            new(
+                "HealthValue",
+                AnimatorControllerParameterType.Int);
 
 
 
@@ -220,6 +221,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
             VerticalSpeed,
             HorizonalSpeed,
             IsGrounded,
+            IsBraking,
             JumpStart,
             IsJumping,
             JumpType,
@@ -243,8 +245,8 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
             HitStart,
             IsHitting,
             HitType,
-            HealthValue,
-            IsBraking
+            HealthValue
+
         };
     }
 
@@ -761,6 +763,8 @@ status.HealthValue);
             status.HasCondition(
                 PlayerConditionFlags.GROUNDED));
 
+        // PlayerMotor由来のブレーキ状態をAnimatorへ同期します。
+        // ブレーキ中のみtrue、それ以外はfalseです。
         SetBool(
             AnimatorParameters.IsBraking,
             status.IsBraking);
