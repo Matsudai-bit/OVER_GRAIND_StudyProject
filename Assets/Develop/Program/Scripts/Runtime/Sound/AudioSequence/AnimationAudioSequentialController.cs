@@ -58,6 +58,19 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
     // 現在実行中のシーケンス間クロスフェード
     private Coroutine m_crossFadeCoroutine;
 
+    // クロスフェード中の遷移元・遷移先
+    // 次の遷移が始まった場合に、前の遷移を安全に完了させるため保持します。
+    private List<AudioSequentialHandle> m_crossFadeFromHandles;
+    private List<AudioSequentialHandle> m_crossFadeToHandles;
+
+    // END完了後に別シーケンスのLOOPへ移る遷移
+    private Coroutine m_endThenPlayLoopCoroutine;
+
+    // END完了待ち中の遷移元
+    private AudioSequentialAsset m_endTransitionSourceAsset;
+    private int m_endTransitionSourceChannel;
+    private List<AudioSequentialHandle> m_endTransitionSourceHandles;
+
     private void Awake()
     {
         if (m_audioPlayer == null)
@@ -251,55 +264,90 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
             return false;
         }
 
-        if (m_crossFadeCoroutine != null)
-        {
-            StopCoroutine(
-                m_crossFadeCoroutine);
+        return StartCrossFade(
+            fromHandles,
+            toHandles,
+            duration,
+            AudioSettings.dspTime);
+    }
 
-            m_crossFadeCoroutine = null;
+    /// <summary>
+    /// 遷移先を通常のSTART段階から開始し、
+    /// 現在のシーケンスから直接クロスフェードします。
+    /// </summary>
+    /// <param name="fromAsset">フェードアウトするAsset。</param>
+    /// <param name="fromChannel">フェードアウトするチャンネル。</param>
+    /// <param name="toAsset">STARTから開始する遷移先Asset。</param>
+    /// <param name="toChannel">遷移先チャンネル。</param>
+    /// <param name="duration">クロスフェード時間（秒）。</param>
+    /// <returns>
+    /// true：クロスフェードを開始しました。
+    /// false：遷移元が未再生、または遷移先の開始に失敗しました。
+    /// </returns>
+    public bool CrossFadeToStart(
+        AudioSequentialAsset fromAsset,
+        int fromChannel,
+        AudioSequentialAsset toAsset,
+        int toChannel,
+        float duration)
+    {
+        if (fromAsset == null ||
+            toAsset == null)
+        {
+            return false;
         }
 
-        List<AudioSequentialHandle> fromSnapshot =
-            new List<AudioSequentialHandle>(
-                fromHandles);
+        PlaybackKey fromKey =
+            new PlaybackKey(
+                fromAsset,
+                fromChannel);
 
-        List<AudioSequentialHandle> toSnapshot =
-            new List<AudioSequentialHandle>(
-                toHandles);
-
-        SetHandleVolumes(
-            fromSnapshot,
-            1.0f);
-
-        SetHandleVolumes(
-            toSnapshot,
-            0.0f);
-
-        float crossFadeDuration =
-            Mathf.Max(
-                0.0f,
-                duration);
-
-        if (crossFadeDuration <= 0.0f)
+        if (!TryGetActiveHandles(
+                fromKey,
+                out List<AudioSequentialHandle> fromHandles))
         {
-            SetHandleVolumes(
-                toSnapshot,
-                1.0f);
-
-            StopHandlesImmediate(
-                fromSnapshot);
-
-            return true;
+            return false;
         }
 
-        m_crossFadeCoroutine =
-            StartCoroutine(
-                CrossFadeRoutine(
-                    fromSnapshot,
-                    toSnapshot,
-                    crossFadeDuration));
+        PlaybackKey toKey =
+            new PlaybackKey(
+                toAsset,
+                toChannel);
 
-        return true;
+        List<AudioSequentialHandle> toHandles;
+
+        double fadeStartDspTime =
+            AudioSettings.dspTime;
+
+        if (!TryGetActiveHandles(
+                toKey,
+                out toHandles))
+        {
+            AudioSequentialHandle toHandle =
+                Play(
+                    toAsset,
+                    toChannel);
+
+            if (toHandle == null ||
+                !TryGetActiveHandles(
+                    toKey,
+                    out toHandles))
+            {
+                return false;
+            }
+
+            // STARTはScheduleLeadSeconds後に始まるため、
+            // 実際の再生開始時刻から音量補間を開始します。
+            fadeStartDspTime =
+                AudioSettings.dspTime +
+                toAsset.ScheduleLeadSeconds;
+        }
+
+        return StartCrossFade(
+            fromHandles,
+            toHandles,
+            duration,
+            fadeStartDspTime);
     }
 
     /// <summary>
@@ -347,6 +395,9 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
 
         List<AudioSequentialHandle> toHandles;
 
+        double fadeStartDspTime =
+            AudioSettings.dspTime;
+
         if (!TryGetActiveHandles(
                 toKey,
                 out toHandles))
@@ -364,60 +415,225 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
             {
                 return false;
             }
+
+            fadeStartDspTime =
+                AudioSettings.dspTime +
+                toAsset.ScheduleLeadSeconds;
         }
 
-        if (m_crossFadeCoroutine != null)
+        return StartCrossFade(
+            fromHandles,
+            toHandles,
+            duration,
+            fadeStartDspTime);
+    }
+
+    /// <summary>
+    /// 遷移元を通常のEND段階へ移行させながら、
+    /// 遷移先のLOOPへクロスフェードします。
+    /// </summary>
+    /// <param name="fromAsset">ENDへ移行してフェードアウトするAsset。</param>
+    /// <param name="fromChannel">遷移元チャンネル。</param>
+    /// <param name="toAsset">LOOPからフェードインするAsset。</param>
+    /// <param name="toChannel">遷移先チャンネル。</param>
+    /// <param name="duration">シーケンス間クロスフェード時間（秒）。</param>
+    /// <returns>
+    /// true：クロスフェードを開始しました。
+    /// false：遷移元が未再生、または遷移先を開始できませんでした。
+    /// </returns>
+    public bool CrossFadeEndToLoop(
+        AudioSequentialAsset fromAsset,
+        int fromChannel,
+        AudioSequentialAsset toAsset,
+        int toChannel,
+        float duration)
+    {
+        if (fromAsset == null ||
+            toAsset == null)
         {
-            StopCoroutine(
-                m_crossFadeCoroutine);
-
-            m_crossFadeCoroutine = null;
+            return false;
         }
 
-        List<AudioSequentialHandle> fromSnapshot =
+        PlaybackKey fromKey =
+            new PlaybackKey(
+                fromAsset,
+                fromChannel);
+
+        if (!TryGetActiveHandles(
+                fromKey,
+                out List<AudioSequentialHandle> fromHandles))
+        {
+            return false;
+        }
+
+        // Brake開始時などの直前クロスフェードを確定し、
+        // 遷移元を通常音量へ戻してからENDへ移行します。
+        CompleteActiveCrossFade();
+
+        CancelEndThenPlayLoopInternal(
+            stopSourceImmediately: false);
+
+        PlaybackKey toKey =
+            new PlaybackKey(
+                toAsset,
+                toChannel);
+
+        List<AudioSequentialHandle> toHandles;
+
+        double fadeStartDspTime =
+            AudioSettings.dspTime;
+
+        if (!TryGetActiveHandles(
+                toKey,
+                out toHandles))
+        {
+            AudioSequentialHandle toHandle =
+                PlayFromLoop(
+                    toAsset,
+                    toChannel,
+                    0.0f);
+
+            if (toHandle == null ||
+                !TryGetActiveHandles(
+                    toKey,
+                    out toHandles))
+            {
+                return false;
+            }
+
+            fadeStartDspTime =
+                AudioSettings.dspTime +
+                toAsset.ScheduleLeadSeconds;
+        }
+
+        // Sequence内部ではLOOP -> ENDを行い、
+        // Controller側ではSequence全体を1 -> 0へ落とします。
+        foreach (AudioSequentialHandle handle in
+                 fromHandles)
+        {
+            if (handle != null &&
+                handle.IsActive &&
+                !handle.IsStopping)
+            {
+                handle.Stop();
+            }
+        }
+
+        return StartCrossFade(
+            fromHandles,
+            toHandles,
+            duration,
+            fadeStartDspTime);
+    }
+
+    /// <summary>
+    /// 指定シーケンスを通常のENDへ遷移させ、
+    /// ENDの再生完了後に別シーケンスのLOOPから再生します。
+    /// </summary>
+    /// <param name="fromAsset">ENDまで再生する遷移元Asset。</param>
+    /// <param name="fromChannel">遷移元チャンネル。</param>
+    /// <param name="toAsset">END完了後にLOOPから再生するAsset。</param>
+    /// <param name="toChannel">遷移先チャンネル。</param>
+    /// <returns>
+    /// true：END待ち遷移を開始しました。
+    /// false：設定不足または遷移元が再生されていません。
+    /// </returns>
+    public bool EndThenPlayLoop(
+        AudioSequentialAsset fromAsset,
+        int fromChannel,
+        AudioSequentialAsset toAsset,
+        int toChannel)
+    {
+        if (fromAsset == null ||
+            toAsset == null)
+        {
+            return false;
+        }
+
+        PlaybackKey fromKey =
+            new PlaybackKey(
+                fromAsset,
+                fromChannel);
+
+        if (!TryGetActiveHandles(
+                fromKey,
+                out List<AudioSequentialHandle> fromHandles))
+        {
+            return false;
+        }
+
+        // 直前のクロスフェードを遷移先側へ確定し、
+        // Brakeシーケンスを通常音量にしてからENDへ移します。
+        CompleteActiveCrossFade();
+
+        CancelEndThenPlayLoopInternal(
+            stopSourceImmediately: false);
+
+        List<AudioSequentialHandle> sourceSnapshot =
             new List<AudioSequentialHandle>(
                 fromHandles);
 
-        List<AudioSequentialHandle> toSnapshot =
-            new List<AudioSequentialHandle>(
-                toHandles);
+        m_endTransitionSourceAsset =
+            fromAsset;
 
-        SetHandleVolumes(
-            fromSnapshot,
-            1.0f);
+        m_endTransitionSourceChannel =
+            fromChannel;
 
-        SetHandleVolumes(
-            toSnapshot,
-            0.0f);
+        m_endTransitionSourceHandles =
+            sourceSnapshot;
 
-        float crossFadeDuration =
-            Mathf.Max(
-                0.0f,
-                duration);
+        m_endThenPlayLoopCoroutine =
+            StartCoroutine(
+                EndThenPlayLoopRoutine(
+                    sourceSnapshot,
+                    toAsset,
+                    toChannel));
 
-        double fadeStartDspTime =
-            AudioSettings.dspTime +
-            toAsset.ScheduleLeadSeconds;
-
-        if (crossFadeDuration <= 0.0f)
+        foreach (AudioSequentialHandle handle in
+                 sourceSnapshot)
         {
-            SetHandleVolumes(
-                toSnapshot,
-                1.0f);
-
-            StopHandlesImmediate(
-                fromSnapshot);
-
-            return true;
+            if (handle != null &&
+                handle.IsActive)
+            {
+                handle.Stop();
+            }
         }
 
-        m_crossFadeCoroutine =
-            StartCoroutine(
-                CrossFadeRoutine(
-                    fromSnapshot,
-                    toSnapshot,
-                    crossFadeDuration,
-                    fadeStartDspTime));
+        return true;
+    }
+
+    /// <summary>
+    /// 指定シーケンスを遷移元とする
+    /// END完了後LOOP再生の予約を解除します。
+    /// </summary>
+    /// <param name="fromAsset">予約中の遷移元Asset。</param>
+    /// <param name="fromChannel">遷移元チャンネル。</param>
+    /// <param name="stopSourceImmediately">
+    /// true：現在再生中の遷移元も即時停止します。
+    /// false：予約だけ解除し、END音は継続します。
+    /// </param>
+    /// <returns>
+    /// true：対象の予約を解除しました。
+    /// false：一致する予約がありません。
+    /// </returns>
+    public bool CancelEndThenPlayLoop(
+        AudioSequentialAsset fromAsset,
+        int fromChannel,
+        bool stopSourceImmediately = false)
+    {
+        if (fromAsset == null ||
+            m_endThenPlayLoopCoroutine == null ||
+            !ReferenceEquals(
+                m_endTransitionSourceAsset,
+                fromAsset) ||
+            m_endTransitionSourceChannel !=
+                fromChannel)
+        {
+            return false;
+        }
+
+        CancelEndThenPlayLoopInternal(
+            stopSourceImmediately);
 
         return true;
     }
@@ -454,6 +670,8 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
             return false;
         }
 
+        // 遷移先を停止する場合、以前のフェードがその音量を上書きしないよう確定します。
+        CompleteCrossFadeIfIncoming(handles);
         m_activeHandles.Remove(key);
         return StopHandles(handles, false);
     }
@@ -490,8 +708,9 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
             return false;
         }
 
-        m_activeHandles.Remove(
-            key);
+        // END再生を省略しても、古いクロスフェードが後から作用しないようにします。
+        CompleteCrossFadeIfIncoming(handles);
+        m_activeHandles.Remove(key);
 
         return StopHandles(
             handles,
@@ -541,8 +760,257 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
     /// </summary>
     public void StopAllImmediate()
     {
+        CancelEndThenPlayLoopInternal(
+            stopSourceImmediately: false);
+
+        // フェードアウト中の旧ハンドルは辞書から取り外されているため、
+        // クロスフェードの管理情報からも確実に停止します。
+        if (m_crossFadeCoroutine != null)
+        {
+            StopCoroutine(m_crossFadeCoroutine);
+        }
+
+        List<AudioSequentialHandle> fromHandles = m_crossFadeFromHandles;
+        List<AudioSequentialHandle> toHandles = m_crossFadeToHandles;
+        ClearCrossFadeState();
+
+        StopHandlesImmediate(fromHandles);
+        StopHandlesImmediate(toHandles);
+
         List<PlaybackKey> keys = new List<PlaybackKey>(m_activeHandles.Keys);
         StopKeys(keys, true);
+    }
+
+    /// <summary>
+    /// 2つのシーケンス間のクロスフェードを開始します。
+    /// 新しい遷移を開始する前に、実行中の遷移があれば遷移先へ確定します。
+    /// </summary>
+    /// <param name="fromHandles">フェードアウト対象。</param>
+    /// <param name="toHandles">フェードイン対象。</param>
+    /// <param name="duration">クロスフェード時間。</param>
+    /// <param name="fadeStartDspTime">音量補間を開始するDSP時刻。</param>
+    /// <returns>
+    /// true：クロスフェードを開始または即時完了しました。
+    /// false：有効な対象がありません。
+    /// </returns>
+    private bool StartCrossFade(
+        List<AudioSequentialHandle> fromHandles,
+        List<AudioSequentialHandle> toHandles,
+        float duration,
+        double fadeStartDspTime)
+    {
+        if (!HasActiveHandles(fromHandles) || !HasActiveHandles(toHandles) ||
+            ReferenceEquals(fromHandles, toHandles))
+        {
+            return false;
+        }
+
+        // 前回の遷移を確定してから、新たな遷移の対象を取得します。
+        // ここで遷移元が停止済みになった場合は、新しい音だけを通常音量で残します。
+        CompleteActiveCrossFade();
+
+        // 新しい音声遷移を優先し、
+        // 以前予約したEND完了後のLOOP復帰は無効化します。
+        CancelEndThenPlayLoopInternal(
+            stopSourceImmediately: false);
+
+        if (!HasActiveHandles(toHandles))
+        {
+            return false;
+        }
+
+        if (!HasActiveHandles(fromHandles))
+        {
+            SetHandleVolumes(toHandles, 1.0f);
+            return true;
+        }
+
+        // コルーチンで共有リストを参照しないよう、実際の再生ハンドルを固定します。
+        List<AudioSequentialHandle> fromSnapshot =
+            new List<AudioSequentialHandle>(fromHandles);
+        List<AudioSequentialHandle> toSnapshot =
+            new List<AudioSequentialHandle>(toHandles);
+
+        // ここが今回の不具合の修正点です。
+        // フェードアウトする音は「再生中のAction」ではなくなったので、
+        // IsPlaying / 重複防止が古い音を拾わないよう登録を解除します。
+        // 実際の音声はfromSnapshotでフェード終了まで保持します。
+        DetachOutgoingHandles(fromSnapshot);
+
+        SetHandleVolumes(fromSnapshot, 1.0f);
+        SetHandleVolumes(toSnapshot, 0.0f);
+
+        float crossFadeDuration = Mathf.Max(0.0f, duration);
+        if (crossFadeDuration <= 0.0f)
+        {
+            SetHandleVolumes(toSnapshot, 1.0f);
+            StopHandlesImmediate(fromSnapshot);
+            return true;
+        }
+
+        m_crossFadeFromHandles = fromSnapshot;
+        m_crossFadeToHandles = toSnapshot;
+        m_crossFadeCoroutine = StartCoroutine(
+            CrossFadeRoutine(fromSnapshot, toSnapshot, crossFadeDuration, fadeStartDspTime));
+
+        return true;
+    }
+
+    /// <summary>
+    /// フェードアウト開始時点で旧ハンドルの論理的な再生管理を解除します。
+    /// 音声自体は停止せず、クロスフェード完了までスナップショットで保持します。
+    /// </summary>
+    /// <param name="outgoingHandles">今回フェードアウトさせるハンドル。</param>
+    private void DetachOutgoingHandles(List<AudioSequentialHandle> outgoingHandles)
+    {
+        if (outgoingHandles == null || outgoingHandles.Count == 0)
+        {
+            return;
+        }
+
+        List<PlaybackKey> emptyKeys = new List<PlaybackKey>();
+        foreach (KeyValuePair<PlaybackKey, List<AudioSequentialHandle>> pair in m_activeHandles)
+        {
+            foreach (AudioSequentialHandle handle in outgoingHandles)
+            {
+                if (handle == null || !pair.Value.Remove(handle))
+                {
+                    continue;
+                }
+
+                // 旧音声は以後クロスフェード側が寿命を管理します。
+                handle.Finished -= OnPlaybackFinished;
+            }
+
+            if (pair.Value.Count == 0)
+            {
+                emptyKeys.Add(pair.Key);
+            }
+        }
+
+        foreach (PlaybackKey key in emptyKeys)
+        {
+            m_activeHandles.Remove(key);
+        }
+    }
+
+    /// <summary>
+    /// 停止する音声が進行中クロスフェードの遷移先なら、先に補間を確定します。
+    /// </summary>
+    /// <param name="handles">停止対象のハンドル一覧。</param>
+    private void CompleteCrossFadeIfIncoming(List<AudioSequentialHandle> handles)
+    {
+        if (handles == null || m_crossFadeToHandles == null)
+        {
+            return;
+        }
+
+        foreach (AudioSequentialHandle handle in handles)
+        {
+            if (handle != null && m_crossFadeToHandles.Contains(handle))
+            {
+                CompleteActiveCrossFade();
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// END完了まで待機し、その後に遷移先をLOOPから開始します。
+    /// </summary>
+    private IEnumerator EndThenPlayLoopRoutine(
+        List<AudioSequentialHandle> sourceHandles,
+        AudioSequentialAsset toAsset,
+        int toChannel)
+    {
+        while (HasActiveHandles(
+                   sourceHandles))
+        {
+            yield return null;
+        }
+
+        ClearEndThenPlayLoopState();
+
+        PlaybackKey toKey =
+            new PlaybackKey(
+                toAsset,
+                toChannel);
+
+        if (TryGetActiveHandles(
+                toKey,
+                out _))
+        {
+            yield break;
+        }
+
+        PlayFromLoop(
+            toAsset,
+            toChannel);
+    }
+
+    /// <summary>
+    /// END完了後LOOP再生の予約を解除します。
+    /// </summary>
+    private void CancelEndThenPlayLoopInternal(
+        bool stopSourceImmediately)
+    {
+        if (m_endThenPlayLoopCoroutine != null)
+        {
+            StopCoroutine(
+                m_endThenPlayLoopCoroutine);
+        }
+
+        if (stopSourceImmediately)
+        {
+            StopHandlesImmediate(
+                m_endTransitionSourceHandles);
+        }
+
+        ClearEndThenPlayLoopState();
+    }
+
+    /// <summary>
+    /// END完了後LOOP再生の管理情報を初期化します。
+    /// </summary>
+    private void ClearEndThenPlayLoopState()
+    {
+        m_endThenPlayLoopCoroutine = null;
+        m_endTransitionSourceAsset = null;
+        m_endTransitionSourceChannel = 0;
+        m_endTransitionSourceHandles = null;
+    }
+
+    /// <summary>
+    /// 実行中のクロスフェードを遷移先側へ確定します。
+    /// </summary>
+    private void CompleteActiveCrossFade()
+    {
+        if (m_crossFadeCoroutine != null)
+        {
+            StopCoroutine(
+                m_crossFadeCoroutine);
+
+            m_crossFadeCoroutine = null;
+        }
+
+        SetHandleVolumes(
+            m_crossFadeToHandles,
+            1.0f);
+
+        StopHandlesImmediate(
+            m_crossFadeFromHandles);
+
+        ClearCrossFadeState();
+    }
+
+    /// <summary>
+    /// クロスフェード管理情報を初期化します。
+    /// </summary>
+    private void ClearCrossFadeState()
+    {
+        m_crossFadeCoroutine = null;
+        m_crossFadeFromHandles = null;
+        m_crossFadeToHandles = null;
     }
 
     /// <summary>
@@ -571,7 +1039,7 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
                  registeredHandles)
         {
             if (handle != null &&
-                handle.IsActive)
+                handle.IsActive && !handle.IsStopping)
             {
                 hasActiveHandle = true;
                 break;
@@ -619,7 +1087,7 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
                 StopHandlesImmediate(
                     fromHandles);
 
-                m_crossFadeCoroutine = null;
+                ClearCrossFadeState();
                 yield break;
             }
 
@@ -653,7 +1121,7 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
         StopHandlesImmediate(
             fromHandles);
 
-        m_crossFadeCoroutine = null;
+        ClearCrossFadeState();
     }
 
     /// <summary>
@@ -740,7 +1208,7 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
 
             foreach (AudioSequentialHandle handle in pair.Value)
             {
-                if (handle != null && handle.IsActive)
+                if (handle != null && handle.IsActive && !handle.IsStopping)
                 {
                     return true;
                 }
@@ -762,6 +1230,7 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
                 continue;
             }
 
+            CompleteCrossFadeIfIncoming(handles);
             m_activeHandles.Remove(key);
             StopHandles(handles, immediate);
         }
@@ -826,14 +1295,6 @@ public sealed class AnimationAudioSequentialController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (m_crossFadeCoroutine != null)
-        {
-            StopCoroutine(
-                m_crossFadeCoroutine);
-
-            m_crossFadeCoroutine = null;
-        }
-
         StopAllImmediate();
     }
 }

@@ -31,6 +31,15 @@ public sealed class AudioSequentialHandle
     private Coroutine m_endTransitionCoroutine;
     private PlaybackState m_state = PlaybackState.IDLE;
 
+    // Controller側から適用するシーケンス全体の音量倍率。
+    // START/LOOP/END内部の補間とは独立して管理します。
+    private float m_sequenceVolumeMultiplier = 1.0f;
+
+    // Sequence内部で使用する各段階の相対音量。
+    private float m_startStageVolumeMultiplier = 1.0f;
+    private float m_loopStageVolumeMultiplier = 1.0f;
+    private float m_endStageVolumeMultiplier = 1.0f;
+
     /// <summary>シーケンス全体が終了した際に通知します。</summary>
     public event Action<AudioSequentialHandle> Finished;
 
@@ -76,6 +85,8 @@ public sealed class AudioSequentialHandle
         {
             return false;
         }
+
+        ResetVolumeMultipliers();
 
         IReadOnlyList<AudioID> loopIDs = m_asset.LoopAudioIDs;
         if (!HasValidIds(loopIDs))
@@ -161,6 +172,12 @@ public sealed class AudioSequentialHandle
             return false;
         }
 
+        ResetVolumeMultipliers();
+
+        m_sequenceVolumeMultiplier =
+            Mathf.Clamp01(
+                initialVolumeMultiplier);
+
         IReadOnlyList<AudioID> loopIDs =
             m_asset.LoopAudioIDs;
 
@@ -184,8 +201,8 @@ public sealed class AudioSequentialHandle
                 m_loopHandles,
                 loopDspTime,
                 true,
-                Mathf.Clamp01(
-                    initialVolumeMultiplier)))
+                GetCombinedVolumeMultiplier(
+                    m_loopStageVolumeMultiplier)))
         {
             FinishSequence();
             return false;
@@ -214,11 +231,21 @@ public sealed class AudioSequentialHandle
         }
 
         double endDspTime = AudioSettings.dspTime + m_asset.ScheduleLeadSeconds;
-        float crossfade = m_asset.EndCrossfadeSeconds;
-        float initialVolume = crossfade > 0.0f ? 0.0f : 1.0f;
+        float crossfade =
+            m_asset.EndCrossfadeSeconds;
 
-        if (!PlayStageScheduled(m_asset.EndAudioIDs, m_endHandles, endDspTime,
-                false, initialVolume))
+        m_endStageVolumeMultiplier =
+            crossfade > 0.0f
+                ? 0.0f
+                : 1.0f;
+
+        if (!PlayStageScheduled(
+                m_asset.EndAudioIDs,
+                m_endHandles,
+                endDspTime,
+                false,
+                GetCombinedVolumeMultiplier(
+                    m_endStageVolumeMultiplier)))
         {
             Debug.LogWarning("[AudioSequentialHandle] ENDの予約に失敗したため即時停止します。");
             StopImmediate();
@@ -239,28 +266,18 @@ public sealed class AudioSequentialHandle
     }
 
     /// <summary>
-    /// 現在のシーケンス全体へ相対音量倍率を適用します。
-    /// 予約済みのSTART・LOOP・ENDにも反映されます。
+    /// シーケンス全体へ外側の音量倍率を適用します。
+    /// START/LOOP/END内部の補間倍率とは乗算して反映します。
     /// </summary>
-    /// <param name="multiplier">元音量に対する倍率（0～1）。</param>
+    /// <param name="multiplier">シーケンス全体の倍率（0～1）。</param>
     public void SetVolumeMultiplier(
         float multiplier)
     {
-        float clampedMultiplier =
+        m_sequenceVolumeMultiplier =
             Mathf.Clamp01(
                 multiplier);
 
-        SetVolumes(
-            m_startHandles,
-            clampedMultiplier);
-
-        SetVolumes(
-            m_loopHandles,
-            clampedMultiplier);
-
-        SetVolumes(
-            m_endHandles,
-            clampedMultiplier);
+        ApplyCurrentVolumes();
     }
 
     /// <summary>現在有効な全レイヤーの追従先Transformを変更します。</summary>
@@ -350,10 +367,21 @@ public sealed class AudioSequentialHandle
         {
             while (m_state == PlaybackState.ENDING && HasActiveHandle(m_endHandles))
             {
-                float progress = Mathf.Clamp01((float)((AudioSettings.dspTime - endDspTime) / duration));
-                SetVolumes(m_endHandles, progress);
-                SetVolumes(m_startHandles, 1.0f - progress);
-                SetVolumes(m_loopHandles, 1.0f - progress);
+                float progress =
+                    Mathf.Clamp01(
+                        (float)(
+                            (AudioSettings.dspTime -
+                             endDspTime) /
+                            duration));
+
+                SetEndStageVolumeMultiplier(
+                    progress);
+
+                SetStartStageVolumeMultiplier(
+                    1.0f - progress);
+
+                SetLoopStageVolumeMultiplier(
+                    1.0f - progress);
 
                 if (progress >= 1.0f) break;
                 yield return null;
@@ -362,8 +390,10 @@ public sealed class AudioSequentialHandle
 
         if (m_state != PlaybackState.ENDING) yield break;
 
-        // すべてのENDレイヤーを元の音量に戻した後、旧段階の音声を解放します。
-        SetVolumes(m_endHandles, 1.0f);
+        // END段階を最大まで上げた後、旧段階の音声を解放します。
+        SetEndStageVolumeMultiplier(
+            1.0f);
+
         StopStage(m_startHandles, OnStartFinished);
         StopStage(m_loopHandles, OnLoopFinished);
         m_endTransitionCoroutine = null;
@@ -380,13 +410,112 @@ public sealed class AudioSequentialHandle
         return false;
     }
 
-    /// <summary>有効な全音声の相対音量を変更します。</summary>
-    private static void SetVolumes(List<AudioPlayHandle> handles, float multiplier)
+    /// <summary>
+    /// Sequence全体倍率と各段階倍率を現在の再生へ反映します。
+    /// </summary>
+    private void ApplyCurrentVolumes()
     {
+        ApplyVolumes(
+            m_startHandles,
+            m_startStageVolumeMultiplier);
+
+        ApplyVolumes(
+            m_loopHandles,
+            m_loopStageVolumeMultiplier);
+
+        ApplyVolumes(
+            m_endHandles,
+            m_endStageVolumeMultiplier);
+    }
+
+    /// <summary>
+    /// START段階の内部音量倍率を更新します。
+    /// </summary>
+    private void SetStartStageVolumeMultiplier(
+        float multiplier)
+    {
+        m_startStageVolumeMultiplier =
+            Mathf.Clamp01(
+                multiplier);
+
+        ApplyVolumes(
+            m_startHandles,
+            m_startStageVolumeMultiplier);
+    }
+
+    /// <summary>
+    /// LOOP段階の内部音量倍率を更新します。
+    /// </summary>
+    private void SetLoopStageVolumeMultiplier(
+        float multiplier)
+    {
+        m_loopStageVolumeMultiplier =
+            Mathf.Clamp01(
+                multiplier);
+
+        ApplyVolumes(
+            m_loopHandles,
+            m_loopStageVolumeMultiplier);
+    }
+
+    /// <summary>
+    /// END段階の内部音量倍率を更新します。
+    /// </summary>
+    private void SetEndStageVolumeMultiplier(
+        float multiplier)
+    {
+        m_endStageVolumeMultiplier =
+            Mathf.Clamp01(
+                multiplier);
+
+        ApplyVolumes(
+            m_endHandles,
+            m_endStageVolumeMultiplier);
+    }
+
+    /// <summary>
+    /// 指定段階へ「段階倍率 × Sequence全体倍率」を適用します。
+    /// </summary>
+    private void ApplyVolumes(
+        List<AudioPlayHandle> handles,
+        float stageMultiplier)
+    {
+        float combinedMultiplier =
+            GetCombinedVolumeMultiplier(
+                stageMultiplier);
+
         foreach (AudioPlayHandle handle in handles)
         {
-            if (handle != null && handle.IsActive) handle.SetVolumeMultiplier(multiplier);
+            if (handle != null &&
+                handle.IsActive)
+            {
+                handle.SetVolumeMultiplier(
+                    combinedMultiplier);
+            }
         }
+    }
+
+    /// <summary>
+    /// Sequence全体倍率と段階倍率を乗算します。
+    /// </summary>
+    private float GetCombinedVolumeMultiplier(
+        float stageMultiplier)
+    {
+        return Mathf.Clamp01(
+            m_sequenceVolumeMultiplier *
+            Mathf.Clamp01(
+                stageMultiplier));
+    }
+
+    /// <summary>
+    /// Sequence再生開始時の音量倍率を初期値へ戻します。
+    /// </summary>
+    private void ResetVolumeMultipliers()
+    {
+        m_sequenceVolumeMultiplier = 1.0f;
+        m_startStageVolumeMultiplier = 1.0f;
+        m_loopStageVolumeMultiplier = 1.0f;
+        m_endStageVolumeMultiplier = 1.0f;
     }
 
     /// <summary>すべての音声の追従先を一括変更します。</summary>

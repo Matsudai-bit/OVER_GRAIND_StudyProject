@@ -22,7 +22,7 @@ public enum PlayerAudioActionID
 
     // PlayerBoostChargingState
     BOOST_CHARGING_MOVE = 5,
-    BOOST_CHARGING_STAY = 13,
+    BOOST_CHARGING_STAY = 15,
 
     // PlayerVRunningState
     V_RUNNING = 6,
@@ -40,5 +40,7 @@ public enum PlayerAudioActionID
     HIT_INACTIVE = 10,
     // 攻撃ヒット有効（ダメージ与えれた）
     HIT_ACTIVE = 11,
-        HIT_DAMAGE = 12
+        HIT_DAMAGE = 12,
+    GROUND_LANDING = 16,
+    MOVE_BRAKE = 17
 }

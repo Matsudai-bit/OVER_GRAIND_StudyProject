@@ -29,10 +29,19 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
         m_isWaitingForMovingCharge = false;
         m_moveParameters = Owner.VBoostMovementParameterAsset.CreateStableBoostParameters();
 
-        if (Owner.IsBoostSuspended)
-            Owner.IsBoostSuspended = false;
+        bool isResumingSuspendedBoost =
+            Owner.IsBoostSuspended &&
+            !m_isDashHandoff;
 
-        StartBoost(m_isDashHandoff, m_inheritedLoopEffect);
+        if (Owner.IsBoostSuspended)
+        {
+            Owner.IsBoostSuspended = false;
+        }
+
+        StartBoost(
+            m_isDashHandoff,
+            m_inheritedLoopEffect,
+            isResumingSuspendedBoost);
     }
 
     /// <summary>再チャージ入力を確認し、通常ブースト移動を行います。</summary>
@@ -52,9 +61,18 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
                 Owner.Motor.HorizontalDirection) &&
             Owner.InputReader.ConsumeVBoostHoldStarted())
         {
-            PlayerAudioActionUtility.StopSequential(
-                Owner, PlayerAudioActionID.V_RUNNING, true);
-            Machine.ChangeState<PlayerDynamicChargeState>();
+            if (!TryCrossFadeBoostAudioTo(
+                    PlayerAudioActionID.BOOST_CHARGING_MOVE))
+            {
+                PlayerAudioActionUtility.StopSequential(
+                    Owner,
+                    PlayerAudioActionID.V_RUNNING,
+                    true);
+            }
+
+            Machine.ChangeState<
+                PlayerDynamicChargeState>();
+
             return;
         }
 

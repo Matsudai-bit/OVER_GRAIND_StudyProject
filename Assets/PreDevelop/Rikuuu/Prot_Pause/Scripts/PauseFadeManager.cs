@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 
 using System.Collections;
+using UnityEngine.Audio;
 
 /// <summary>
 /// ポーズ画面の表示演出と入力の有効状態を管理します。
@@ -79,6 +80,11 @@ public class PauseFadeManager : MonoBehaviour, IUIInputControllable
     // InGameUIController と同じものを指定する
     [SerializeField]
     private UIWindowManager m_pauseWindowManager;
+
+    [SerializeField]
+    private AudioMixerSnapshot m_pauseSnapshot;
+    [SerializeField]
+    private AudioMixerSnapshot m_defaultSnapshot;
 
     // フェードの進行状態
     private bool m_isFadingIn;
@@ -222,6 +228,7 @@ public class PauseFadeManager : MonoBehaviour, IUIInputControllable
     {
         AudioManager.Instance.PauseInGameAudio();
         Time.timeScale = 0.0f;
+        m_pauseSnapshot.TransitionTo(0.1f);
     }
 
     /// <summary>
@@ -231,6 +238,7 @@ public class PauseFadeManager : MonoBehaviour, IUIInputControllable
     {
         Time.timeScale = 1.0f;
         AudioManager.Instance.ResumeInGameAudio();
+        m_defaultSnapshot.TransitionTo(0.1f);
 
     }
 

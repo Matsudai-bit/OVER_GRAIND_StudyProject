@@ -22,7 +22,7 @@ MonoBehaviour:
   m_hasEndAudio: 1
   m_endAudioIDs: 27000000
   m_spatialMode: 0
-  m_scheduleLeadSeconds: 0.02
+  m_scheduleLeadSeconds: 0.05
   m_endCrossfadeSeconds: 0.06
   m_sequenceCrossfadeSeconds: 0.25
   m_stopOnAnimationEnd: 1

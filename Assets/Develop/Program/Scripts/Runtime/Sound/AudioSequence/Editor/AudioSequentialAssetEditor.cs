@@ -19,6 +19,7 @@ public sealed class AudioSequentialAssetEditor : Editor
     private static readonly Color LOOP_COLOR = new Color(0.15f, 0.53f, 0.40f, 1.0f);
     private static readonly Color END_COLOR = new Color(0.64f, 0.39f, 0.20f, 1.0f);
     private static readonly Color OPTION_COLOR = new Color(0.36f, 0.35f, 0.53f, 1.0f);
+    private static readonly Color TRANSITION_COLOR = new Color(0.23f, 0.47f, 0.58f, 1.0f);
 
     private SerializedProperty m_hasStartAudio;
     private SerializedProperty m_startAudioIDs;
@@ -28,6 +29,7 @@ public sealed class AudioSequentialAssetEditor : Editor
     private SerializedProperty m_spatialMode;
     private SerializedProperty m_scheduleLeadSeconds;
     private SerializedProperty m_endCrossfadeSeconds;
+    private SerializedProperty m_sequenceCrossfadeSeconds;
     private SerializedProperty m_stopOnAnimationEnd;
     private SerializedProperty m_preventDuplicatePlayback;
 
@@ -50,6 +52,7 @@ public sealed class AudioSequentialAssetEditor : Editor
         m_spatialMode = serializedObject.FindProperty("m_spatialMode");
         m_scheduleLeadSeconds = serializedObject.FindProperty("m_scheduleLeadSeconds");
         m_endCrossfadeSeconds = serializedObject.FindProperty("m_endCrossfadeSeconds");
+        m_sequenceCrossfadeSeconds = serializedObject.FindProperty("m_sequenceCrossfadeSeconds");
         m_stopOnAnimationEnd = serializedObject.FindProperty("m_stopOnAnimationEnd");
         m_preventDuplicatePlayback = serializedObject.FindProperty("m_preventDuplicatePlayback");
 
@@ -92,6 +95,9 @@ public sealed class AudioSequentialAssetEditor : Editor
 
         GUILayout.Space(SPACER_HEIGHT);
         DrawOptions();
+
+        GUILayout.Space(SPACER_HEIGHT);
+        DrawSequenceTransitionOptions();
 
         GUILayout.Space(SPACER_HEIGHT);
         DrawValidation();
@@ -204,13 +210,78 @@ public sealed class AudioSequentialAssetEditor : Editor
         EditorGUILayout.PropertyField(m_scheduleLeadSeconds,
             new GUIContent("DSP予約の先読み時間（秒）", "START/ENDを予約再生する際の先読み秒数です。"));
         EditorGUILayout.PropertyField(m_endCrossfadeSeconds,
-            new GUIContent("ENDクロスフェード（秒）", "Stop()からENDへの切り替え時のフェード時間です。"));
+            new GUIContent("ENDクロスフェード（秒）", "Stop()で現在のSTART/LOOPから同一アセットのEND音へ移行する時間です。"));
 
         EditorGUILayout.Space(SECTION_MARGIN);
         EditorGUILayout.PropertyField(m_stopOnAnimationEnd,
-            new GUIContent("Timeline終了時に停止する", "対応するControllerがDirector停止を検知した際の挙動です。"));
+            new GUIContent("Timeline終了時に停止する", "対応するControllerがDirector停止を検知した際にStop()を呼びます。別シーケンスへの遷移時にもENDが鳴る原因になり得ます。"));
         EditorGUILayout.PropertyField(m_preventDuplicatePlayback,
             new GUIContent("同じCueの多重再生を防ぐ", "AudioEmitterから同一Cueを再生した場合の重複防止です。"));
+        EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>
+    /// 別のAudioSequentialAssetへ移行する場合のクロスフェード設定と使用例を表示します。
+    /// END音への切り替えとは異なる操作であることを明示します。
+    /// </summary>
+    private void DrawSequenceTransitionOptions()
+    {
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+        Rect headerRect = GUILayoutUtility.GetRect(
+            1.0f, SECTION_HEADER_HEIGHT, GUILayout.ExpandWidth(true));
+        EditorGUI.DrawRect(headerRect, TRANSITION_COLOR);
+        EditorGUI.LabelField(headerRect, "05  別シーケンスへの遷移", m_headerStyle);
+
+        EditorGUILayout.Space(SECTION_MARGIN);
+        EditorGUILayout.LabelField(
+            "ブースト移動 → 通常移動のように、別の音声セットへ切り替える際の設定です。",
+            EditorStyles.wordWrappedMiniLabel);
+        EditorGUILayout.Space(SECTION_MARGIN);
+
+        if (m_sequenceCrossfadeSeconds != null)
+        {
+            EditorGUILayout.PropertyField(m_sequenceCrossfadeSeconds,
+                new GUIContent(
+                    "シーケンス間のクロスフェード（秒）",
+                    "別のAudioSequentialAssetへ直接遷移する際に旧音声をフェードアウトする時間です。STOP時のENDクロスフェードとは別の設定です。"));
+
+            if (m_sequenceCrossfadeSeconds.floatValue <= 0.0f)
+            {
+                EditorGUILayout.HelpBox(
+                    "0秒ではシーケンス間の切り替えが瞬時になり、音がぶつ切りに聞こえる可能性があります。",
+                    MessageType.Warning);
+            }
+        }
+        else
+        {
+            EditorGUILayout.HelpBox(
+                "AudioSequentialAssetに m_sequenceCrossfadeSeconds が見つかりません。現在のAudioSequentialAsset.csを確認してください。",
+                MessageType.Error);
+        }
+
+        EditorGUILayout.Space(SECTION_MARGIN);
+        EditorGUILayout.HelpBox(
+            "【ブースト → 停止】\n" +
+            "Stop() → 同じアセットのEND音を再生（ENDクロスフェードを使用）。\n\n" +
+            "【ブースト → 通常移動 → 停止】\n" +
+            "別シーケンスへ直接遷移 → ブーストのEND音は再生しない。\n" +
+            "通常移動のStop() → 通常移動のEND音を再生。",
+            MessageType.Info);
+
+        if (m_stopOnAnimationEnd != null && m_stopOnAnimationEnd.boolValue)
+        {
+            EditorGUILayout.HelpBox(
+                "「Timeline終了時に停止する」が有効です。Director停止でStop()が呼ばれる構成では、" +
+                "シーケンス遷移中にも旧音声のENDが鳴る場合があります。" +
+                "遷移先を再生する前の自動停止処理を確認してください。",
+                MessageType.Warning);
+        }
+
+        EditorGUILayout.LabelField(
+            "※ この値は設定用です。別シーケンスへの遷移処理側でSequenceCrossfadeSecondsを参照する必要があります。",
+            EditorStyles.wordWrappedMiniLabel);
+
         EditorGUILayout.EndVertical();
     }
 

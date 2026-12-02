@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: PlayerAnimationPresenterParameter
   m_EditorClassIdentifier: 
   m_moveSpeedDampTime: 0.1
-  m_brakeAnimationMinimumSpeed: 5
-  m_brakeAnimationDecelerationThreshold: 8
+  m_brakeAnimationMinimumSpeed: 0
+  m_brakeAnimationDecelerationThreshold: 0
   m_brakeAnimationDirectionDotThreshold: -0.95

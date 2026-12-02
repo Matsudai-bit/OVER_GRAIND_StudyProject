@@ -130,11 +130,29 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
         m_activeHandles.Add(
             handle);
 
+#if UNITY_EDITOR
+        if (AudioManager.IsPlaybackDiagnosticsEnabled)
+        {
+            Debug.Log(
+                $"[AudioTrace:SEQUENCE_BEGIN] Handle={handle.GetHashCode()}, " +
+                $"FromLoop={startFromLoop}, " +
+                $"InitialMultiplier={initialVolumeMultiplier:F3}, " +
+                $"ActiveHandleCount={m_activeHandles.Count}", this);
+        }
+#endif
         bool hasStarted =
             startFromLoop
                 ? handle.BeginFromLoop(
                     initialVolumeMultiplier)
                 : handle.Begin();
+#if UNITY_EDITOR
+        if (AudioManager.IsPlaybackDiagnosticsEnabled)
+        {
+            Debug.Log(
+                $"[AudioTrace:SEQUENCE_BEGIN_RESULT] Handle={handle.GetHashCode()}, " +
+                $"Succeeded={hasStarted}, IsActive={handle.IsActive}", this);
+        }
+#endif
 
         if (!hasStarted)
         {
@@ -220,6 +238,14 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     /// </summary>
     public void Stop(AudioSequentialHandle handle)
     {
+#if UNITY_EDITOR
+        if (AudioManager.IsPlaybackDiagnosticsEnabled)
+        {
+            Debug.LogWarning(
+                $"[AudioTrace:SEQUENCE_STOP] Handle={handle?.GetHashCode()}\n" +
+                $"CallStack:\n{System.Environment.StackTrace}", this);
+        }
+#endif
         if (handle != null && m_activeHandles.Contains(handle))
         {
             handle.Stop();
@@ -231,6 +257,14 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     /// </summary>
     public void StopAllImmediate()
     {
+#if UNITY_EDITOR
+        if (AudioManager.IsPlaybackDiagnosticsEnabled && m_activeHandles.Count > 0)
+        {
+            Debug.LogWarning(
+                $"[AudioTrace:SEQUENCE_STOP_ALL] GameObject={name}, Count={m_activeHandles.Count}\n" +
+                $"CallStack:\n{System.Environment.StackTrace}", this);
+        }
+#endif
         AudioSequentialHandle[] handles = m_activeHandles.ToArray();
         m_activeHandles.Clear();
 
