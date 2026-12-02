@@ -71,7 +71,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
         public static readonly AnimatorParameterDefinition MoveSpeed =
             new(
                 "MoveSpeed",
-                AnimatorControllerParameterType.Float); 
+                AnimatorControllerParameterType.Float);
         public static readonly AnimatorParameterDefinition VerticalSpeed =
             new(
                 "VerticalSpeed",
@@ -85,11 +85,16 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
         public static readonly AnimatorParameterDefinition IsGrounded =
             new(
                 "IsGrounded",
-                AnimatorControllerParameterType.Bool);    
+                AnimatorControllerParameterType.Bool);
         public static readonly AnimatorParameterDefinition HealthValue =
             new(
                 "HealthValue",
                 AnimatorControllerParameterType.Int);
+
+        public static readonly AnimatorParameterDefinition IsBraking =
+            new(
+                "IsBraking",
+                AnimatorControllerParameterType.Bool);
 
 
 
@@ -170,7 +175,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
                 "IsMoveCharging",
                 AnimatorControllerParameterType.Bool);
 
-        public static readonly AnimatorParameterDefinition IsChargeAttacking=
+        public static readonly AnimatorParameterDefinition IsChargeAttacking =
             new(
                 "IsChargeAttacking",
                 AnimatorControllerParameterType.Bool);
@@ -238,8 +243,8 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
             HitStart,
             IsHitting,
             HitType,
-            HealthValue
-
+            HealthValue,
+            IsBraking
         };
     }
 
@@ -301,7 +306,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
     // State制御パラメータ
     // ============================================================
 
-  
+
 
     /// <summary>
     /// 指定したジャンプ種別でジャンプアニメーションを開始します。
@@ -755,6 +760,10 @@ status.HealthValue);
             AnimatorParameters.IsGrounded,
             status.HasCondition(
                 PlayerConditionFlags.GROUNDED));
+
+        SetBool(
+            AnimatorParameters.IsBraking,
+            status.IsBraking);
     }
 
     // ============================================================

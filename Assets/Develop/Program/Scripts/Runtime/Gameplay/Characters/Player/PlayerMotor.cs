@@ -119,6 +119,9 @@ public sealed class PlayerMotor : MonoBehaviour
     // 現在使用している最大移動速度
     private float m_currentMaxMoveSpeed;
 
+    // 現在、逆入力によるブレーキ処理中か
+    private bool m_isBraking;
+
     // 初期化済みかどうか
     private bool m_isInitialized;
 
@@ -314,6 +317,12 @@ public sealed class PlayerMotor : MonoBehaviour
     /// 現在使用している最大移動速度を取得します。
     /// </summary>
     public float MaxMoveSpeed => m_currentMaxMoveSpeed;
+
+    /// <summary>
+    /// 現在、逆入力によるブレーキ処理中か取得します。
+    /// </summary>
+    public bool IsBraking =>
+        m_isBraking;
 
     /// <summary>
     /// 初期化済みかどうかを取得します。
@@ -760,6 +769,7 @@ public sealed class PlayerMotor : MonoBehaviour
         m_verticalVelocityBeforePhysics = initialVelocity.y;
         initialVelocity.y = 0.0f;
         m_horizontalSpeedBeforePhysics = initialVelocity.magnitude;
+        m_isBraking = false;
 
         m_isInitialized = true;
 
@@ -792,6 +802,10 @@ public sealed class PlayerMotor : MonoBehaviour
         {
             return;
         }
+
+        // この物理更新で逆入力ブレーキが成立するまで
+        // ブレーキ状態を解除しておきます。
+        m_isBraking = false;
 
         Vector2 normalizedInput =
             Vector2.ClampMagnitude(
@@ -844,6 +858,10 @@ public sealed class PlayerMotor : MonoBehaviour
                     Vector3.zero,
                     brakeAcceleration *
                     deltaTime);
+
+            // 逆入力ブレーキ処理を実行している間だけ
+            // Motorのブレーキ状態を有効にします。
+            m_isBraking = true;
 
             ApplyHorizontalVelocity(
                 brakingVelocity,
@@ -929,6 +947,9 @@ public sealed class PlayerMotor : MonoBehaviour
         {
             return;
         }
+
+        // 空中移動では地上の逆入力ブレーキ状態を継続しません。
+        m_isBraking = false;
 
         Vector2 normalizedInput =
             Vector2.ClampMagnitude(
