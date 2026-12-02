@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2947851203752892158}
   - component: {fileID: 3012124911066559614}
   - component: {fileID: 300332407802032064}
+  - component: {fileID: 3097483447610028666}
   m_Layer: 0
   m_Name: Missile_Explosion
   m_TagString: Untagged
@@ -4882,6 +4883,53 @@ ParentConstraint:
   m_Active: 0
   m_IsLocked: 0
   m_Sources: []
+--- !u!114 &3097483447610028666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 145208032785046821}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a21c22db96c99d64ca7d0eedc1ecca17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RumbleSource
+  m_rumbleAsset: {fileID: 11400000, guid: 5a7596c6ec0c21c449254ad67f41b8da, type: 2}
+  m_playOnEnable: 1
+  m_stopOnDisable: 0
+  m_volume: 1
+  m_spatialPreset: {fileID: 0}
+  m_overridePreset: 0
+  m_spatialSettings:
+    m_spatialBlend: 0
+    m_rolloffMode: 0
+    m_minDistance: 2
+    m_maxDistance: 30
+    m_customRolloffCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
 --- !u!1 &235390413874403543
 GameObject:
   m_ObjectHideFlags: 0

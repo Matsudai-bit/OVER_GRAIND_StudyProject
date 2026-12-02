@@ -1,208 +1,603 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// 再生中の振動を個別に停止するためのハンドル。
+/// 3D音響（AudioSource）と同様の距離減衰設定。
 /// </summary>
-public readonly struct RumbleHandle
+[Serializable]
+public struct Rumble3DSettings
 {
-    private readonly int m_id;
+    [Tooltip("0.0 = 2D（距離を無視）, 1.0 = 3D（距離で減衰）")]
+    [Range(0f, 1f)]
+    [SerializeField] private float m_spatialBlend;
 
-    /// <summary>有効なハンドルかどうか。</summary>
-    public bool IsValid => m_id != 0;
+    [Tooltip("距離による減衰カーブの種類")]
+    [SerializeField] private AudioRolloffMode m_rolloffMode;
 
-    internal RumbleHandle(int id) => m_id = id;
+    [Tooltip("この距離以内は最大強度で振動します")]
+    [Min(0.01f)]
+    [SerializeField] private float m_minDistance;
 
-    /// <summary>このハンドルに対応する振動を停止します。</summary>
-    public void Stop()
+    [Tooltip("この距離以上になると振動が0になります")]
+    [Min(0.01f)]
+    [SerializeField] private float m_maxDistance;
+
+    [Tooltip("RolloffModeがCustomのときに使用する減衰カーブ（横軸0=距離0, 横軸1=MaxDistance）")]
+    [SerializeField] private AnimationCurve m_customRolloffCurve;
+
+    public float SpatialBlend => m_spatialBlend;
+    public AudioRolloffMode RolloffMode => m_rolloffMode;
+    public float MinDistance => m_minDistance;
+    public float MaxDistance => m_maxDistance;
+
+    /// <summary>距離減衰なし（2D）のデフォルト設定。</summary>
+    public static Rumble3DSettings Default2D => new Rumble3DSettings
     {
-        if (IsValid)
+        m_spatialBlend = 0f,
+        m_rolloffMode = AudioRolloffMode.Logarithmic,
+        m_minDistance = 1f,
+        m_maxDistance = 30f,
+        m_customRolloffCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f)
+    };
+
+    /// <summary>3D距離減衰ありのデフォルト設定。</summary>
+    public static Rumble3DSettings Default3D => new Rumble3DSettings
+    {
+        m_spatialBlend = 1f,
+        m_rolloffMode = AudioRolloffMode.Linear,
+        m_minDistance = 8f,
+        m_maxDistance = 40f,
+        m_customRolloffCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f)
+    };
+
+    public void Validate()
+    {
+        m_minDistance = Mathf.Max(0.01f, m_minDistance);
+        m_maxDistance = Mathf.Max(m_minDistance, m_maxDistance);
+        if (m_customRolloffCurve == null || m_customRolloffCurve.length == 0)
         {
-            RumbleManager.Stop(m_id);
+            m_customRolloffCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
         }
+    }
+
+    /// <summary>
+    /// 指定された距離における減衰倍率（0.0 ~ 1.0）を計算します。
+    /// </summary>
+    public float EvaluateAttenuation(float distance)
+    {
+        if (m_spatialBlend <= 0f) return 1f;
+
+        float safeMin = Mathf.Max(0.01f, m_minDistance);
+        float safeMax = Mathf.Max(safeMin, m_maxDistance);
+        float attenuation3D;
+
+        if (m_rolloffMode == AudioRolloffMode.Custom && m_customRolloffCurve != null)
+        {
+            float normalizedDist = Mathf.Clamp01(distance / safeMax);
+            attenuation3D = Mathf.Clamp01(m_customRolloffCurve.Evaluate(normalizedDist));
+        }
+        else if (distance <= safeMin)
+        {
+            attenuation3D = 1f;
+        }
+        else if (distance >= safeMax)
+        {
+            attenuation3D = 0f;
+        }
+        else if (m_rolloffMode == AudioRolloffMode.Linear)
+        {
+            attenuation3D = 1f - Mathf.InverseLerp(safeMin, safeMax, distance);
+        }
+        else
+        {
+            float minRatio = safeMin / safeMax;
+            float currentRatio = safeMin / distance;
+            attenuation3D = Mathf.Clamp01((currentRatio - minRatio) / (1f - minRatio));
+        }
+
+        return Mathf.Lerp(1f, attenuation3D, m_spatialBlend);
     }
 }
 
 /// <summary>
-/// コントローラー振動を一括管理するマネージャー。
-/// シーンに配置しなくても初回呼び出し時に自動生成されます。
+/// 全コントローラー振動の再生およびRumbleNodeプールを管理します。
 /// </summary>
 public class RumbleManager : MonoBehaviour
 {
-    private class ActiveRumble
-    {
-        public int Id;
-        public GamepadRumbleAsset Asset;
-        public float ElapsedTime;
-        public float StrengthScale;
-    }
+    private const int DEFAULT_POOL_COUNT = 10;
 
-    private static RumbleManager s_instance;
-    private static bool s_isQuitting;
+    public static RumbleManager Instance { get; private set; }
 
-    private readonly List<ActiveRumble> m_activeRumbles = new List<ActiveRumble>();
-    private int m_nextId = 1;
+    [Header("Rumble Resources")]
+    [SerializeField] private RumbleDatabase m_database;
+
+    [Header("ポーズ中も再生する振動カテゴリ")]
+    [SerializeField] private bool m_keepSystemRumblePlayingDuringPause = true;
+
+    [Header("強度設定（0?1）")]
+    [Range(0f, 1f)][SerializeField] private float m_masterStrength = 1f;
+    [Range(0f, 1f)][SerializeField] private float m_inGameStrength = 1f;
+    [Range(0f, 1f)][SerializeField] private float m_systemStrength = 1f;
+
+    private bool m_isInGameRumblePaused;
+    private bool m_wasRumbling;
+    private int m_nextPlayId = 1;
     private int m_lastPlayedId = -1;
 
-    /// <summary>
-    /// 全体の振動強度倍率（0.0 ~ 1.0）。オプション画面の振動設定などに使用します。
-    /// </summary>
-    public static float MasterStrength { get; set; } = 1f;
+    public bool IsInGameRumblePaused => m_isInGameRumblePaused;
+    public float MasterStrength => m_masterStrength;
 
-    private static RumbleManager Instance
+    private readonly List<RumbleNode> m_pool = new List<RumbleNode>();
+    private readonly List<RumbleNode> m_activeNodes = new List<RumbleNode>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticFields()
     {
-        get
-        {
-            if (s_isQuitting) return null;
-
-            if (s_instance == null)
-            {
-                s_instance = FindFirstObjectByType<RumbleManager>();
-                if (s_instance == null)
-                {
-                    var obj = new GameObject(nameof(RumbleManager));
-                    s_instance = obj.AddComponent<RumbleManager>();
-                }
-            }
-            return s_instance;
-        }
+        Instance = null;
     }
 
     private void Awake()
     {
-        if (s_instance == null)
-        {
-            s_instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else if (s_instance != this)
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+        InitializePool();
+    }
+
+    private void OnDisable()
+    {
+        if (Instance == this)
+        {
+            ResumeInGameRumble();
+            StopMotorSafe();
         }
     }
 
-    /// <summary>
-    /// 振動を再生します。
-    /// </summary>
-    /// <param name="asset">振動データアセット</param>
-    /// <param name="strengthScale">個別の強度倍率（距離減衰などに使用。通常は1.0）</param>
-    /// <returns>個別停止用のハンドル</returns>
-    public static RumbleHandle Play(GamepadRumbleAsset asset, float strengthScale = 1f)
+    private void OnDestroy()
     {
-        if (asset == null || Instance == null) return default;
-        return Instance.PlayInternal(asset, Mathf.Clamp01(strengthScale));
+        if (Instance != this) return;
+
+        ResumeInGameRumble();
+        StopMotorSafe();
+        Instance = null;
     }
 
-    /// <summary>
-    /// 指定IDの振動を停止します（RumbleHandle経由で呼ばれます）。
-    /// </summary>
-    internal static void Stop(int id)
+    private void OnApplicationQuit()
     {
-        if (s_instance == null) return;
-        s_instance.m_activeRumbles.RemoveAll(r => r.Id == id);
+        StopMotorSafe();
     }
 
-    /// <summary>
-    /// 再生中のすべての振動を即座に強制停止します。
-    /// </summary>
-    public static void StopAll()
+    public void PauseInGameRumble()
     {
-        if (s_instance == null) return;
-        s_instance.m_activeRumbles.Clear();
-        SetMotorSpeedsSafe(0f, 0f);
-    }
+        if (m_isInGameRumblePaused) return;
 
-    private RumbleHandle PlayInternal(GamepadRumbleAsset asset, float strengthScale)
-    {
-        int id = m_nextId++;
-        m_activeRumbles.Add(new ActiveRumble
+        foreach (RumbleNode node in m_activeNodes)
         {
-            Id = id,
-            Asset = asset,
-            ElapsedTime = 0f,
-            StrengthScale = strengthScale
-        });
-        return new RumbleHandle(id);
+            if (node == null) continue;
+            node.SetIgnorePause(ShouldIgnorePause(node.Category));
+        }
+
+        m_isInGameRumblePaused = true;
+    }
+
+    public void ResumeInGameRumble()
+    {
+        if (!m_isInGameRumblePaused) return;
+        m_isInGameRumblePaused = false;
+    }
+
+    /// <summary>
+    /// 外部スクリプトから実行時に振動データを追加・上書き登録します。
+    /// </summary>
+    public void RegisterRumble(
+        string id,
+        GamepadRumbleAsset asset,
+        RumbleCategory category = RumbleCategory.InGame,
+        float baseStrength = 1f,
+        Rumble3DSettings? spatialSettings = null)
+    {
+        if (m_database == null)
+        {
+            m_database = ScriptableObject.CreateInstance<RumbleDatabase>();
+        }
+
+        m_database.Register(id, asset, category, baseStrength, spatialSettings);
+    }
+
+    // --- 文字列ID指定での再生メソッド ---
+
+    public RumblePlayHandle Play2D(string id) => Play2D(id, null);
+
+    public RumblePlayHandle Play2D(string id, bool? loopOverride)
+    {
+        return PlayInternal(id, node => node.Play2D(), loopOverride);
+    }
+
+    public RumblePlayHandle Play2D(string id, bool? loopOverride, float initialStrengthMultiplier)
+    {
+        return PlayInternal(id, node => node.Play2D(), loopOverride, initialStrengthMultiplier);
+    }
+
+    public RumblePlayHandle Play3DAtPosition(string id, Vector3 position) => Play3DAtPosition(id, position, null);
+
+    public RumblePlayHandle Play3DAtPosition(string id, Vector3 position, bool? loopOverride)
+    {
+        return PlayInternal(id, node => node.Play3DAtPosition(position), loopOverride);
+    }
+
+    public RumblePlayHandle Play3DFollowing(string id, Transform target) => Play3DFollowing(id, target, null);
+
+    public RumblePlayHandle Play3DFollowing(string id, Transform target, bool? loopOverride)
+    {
+        if (target == null)
+        {
+            Debug.LogWarning("RumbleManager: 追従先Transformが設定されていません。");
+            return null;
+        }
+
+        return PlayInternal(id, node => node.Play3DFollowing(target), loopOverride);
+    }
+
+    /// <summary>
+    /// UnityEventから文字列IDで2D振動を再生します。
+    /// </summary>
+    public void Play2DFromEvent(string rumbleId)
+    {
+        if (string.IsNullOrEmpty(rumbleId)) return;
+        Play2D(rumbleId);
+    }
+
+    // --- 既存の enum（RumbleID）指定での互換メソッド ---
+
+    public RumblePlayHandle Play2D(RumbleID id) => Play2D(id, null);
+
+    public RumblePlayHandle Play2D(RumbleID id, bool? loopOverride)
+    {
+        if (id == RumbleID.None) return null;
+        return Play2D(id.ToString(), loopOverride);
+    }
+
+    public RumblePlayHandle Play2D(RumbleID id, bool? loopOverride, float initialStrengthMultiplier)
+    {
+        if (id == RumbleID.None) return null;
+        return Play2D(id.ToString(), loopOverride, initialStrengthMultiplier);
+    }
+
+    public RumblePlayHandle Play3DAtPosition(RumbleID id, Vector3 position) => Play3DAtPosition(id, position, null);
+
+    public RumblePlayHandle Play3DAtPosition(RumbleID id, Vector3 position, bool? loopOverride)
+    {
+        if (id == RumbleID.None) return null;
+        return Play3DAtPosition(id.ToString(), position, loopOverride);
+    }
+
+    public RumblePlayHandle Play3DFollowing(RumbleID id, Transform target) => Play3DFollowing(id, target, null);
+
+    public RumblePlayHandle Play3DFollowing(RumbleID id, Transform target, bool? loopOverride)
+    {
+        if (id == RumbleID.None) return null;
+        return Play3DFollowing(id.ToString(), target, loopOverride);
+    }
+
+    public void Play2DFromEvent(int rumbleId)
+    {
+        if (!Enum.IsDefined(typeof(RumbleID), rumbleId))
+        {
+            Debug.LogWarning($"[RumbleManager] 存在しないRumbleIDです: {rumbleId}", this);
+            return;
+        }
+
+        Play2D((RumbleID)rumbleId);
+    }
+
+    // --- Asset直接指定での再生メソッド（RumbleSource用） ---
+
+    public RumblePlayHandle PlayAttached(
+        GamepadRumbleAsset asset,
+        Transform target,
+        Rumble3DSettings spatialSettings,
+        float strengthMultiplier = 1f,
+        RumbleCategory category = RumbleCategory.InGame)
+    {
+        if (asset == null) return null;
+
+        RumbleDatabase.RumbleData tempData = new RumbleDatabase.RumbleData
+        {
+            m_asset = asset,
+            m_category = category,
+            m_baseStrength = 1f,
+            m_spatialSettings = spatialSettings
+        };
+
+        RumbleNode node = GetAvailableNode();
+        node.Setup(m_nextPlayId++, tempData, ReturnNodeToPool);
+        node.SetIgnorePause(ShouldIgnorePause(category));
+        node.SetStrengthMultiplier(strengthMultiplier);
+
+        RumblePlayHandle handle = new RumblePlayHandle(node);
+        node.SetPlaybackFinishedCallback(handle.NotifyFinished);
+
+        if (target != null)
+        {
+            node.Play3DFollowing(target);
+        }
+        else
+        {
+            node.Play2D();
+        }
+
+        return handle;
+    }
+
+    public void Stop3DFollowing(Transform target)
+    {
+        if (target == null) return;
+
+        for (int i = m_activeNodes.Count - 1; i >= 0; i--)
+        {
+            RumbleNode node = m_activeNodes[i];
+            if (node != null && node.FollowTarget == target)
+            {
+                node.StopAndReturnToPool();
+            }
+        }
+    }
+
+    public void StopAllInGameRumbles()
+    {
+        for (int i = m_activeNodes.Count - 1; i >= 0; i--)
+        {
+            RumbleNode node = m_activeNodes[i];
+            if (node != null && node.Category == RumbleCategory.InGame)
+            {
+                node.StopAndReturnToPool();
+            }
+        }
+    }
+
+    public void StopAll()
+    {
+        for (int i = m_activeNodes.Count - 1; i >= 0; i--)
+        {
+            m_activeNodes[i]?.StopAndReturnToPool();
+        }
+        StopMotorSafe();
+    }
+
+    public void SetMasterStrength(float strength0to1)
+    {
+        m_masterStrength = Mathf.Clamp01(strength0to1);
+    }
+
+    public void SetStrength(RumbleCategory category, float strength0to1)
+    {
+        float value = Mathf.Clamp01(strength0to1);
+        switch (category)
+        {
+            case RumbleCategory.InGame:
+                m_inGameStrength = value;
+                break;
+            case RumbleCategory.System:
+                m_systemStrength = value;
+                break;
+        }
+    }
+
+    public void SetInGameRumbleStrength(float strength) => SetStrength(RumbleCategory.InGame, strength);
+    public void SetSystemRumbleStrength(float strength) => SetStrength(RumbleCategory.System, strength);
+
+    private RumblePlayHandle PlayInternal(
+        string id,
+        Action<RumbleNode> playAction,
+        bool? loopOverride,
+        float initialStrengthMultiplier = 1.0f)
+    {
+        if (string.IsNullOrEmpty(id)) return null;
+
+        if (m_database == null)
+        {
+            Debug.LogError("RumbleManager: RumbleDatabaseが未設定です。");
+            return null;
+        }
+
+        RumbleDatabase.RumbleData data = m_database.GetRumbleData(id);
+        if (data == null || data.m_asset == null)
+        {
+            Debug.LogWarning($"RumbleManager: 振動ID \"{id}\" が見つからないか、GamepadRumbleAssetがありません。");
+            return null;
+        }
+
+        RumbleNode node = GetAvailableNode();
+        node.Setup(m_nextPlayId++, data, ReturnNodeToPool);
+        node.SetIgnorePause(ShouldIgnorePause(data.m_category));
+        if (loopOverride.HasValue) node.SetLoop(loopOverride.Value);
+        node.SetStrengthMultiplier(initialStrengthMultiplier);
+
+        RumblePlayHandle handle = new RumblePlayHandle(node);
+        node.SetPlaybackFinishedCallback(handle.NotifyFinished);
+        playAction(node);
+        return handle;
     }
 
     private void Update()
     {
-        if (m_activeRumbles.Count == 0)
+        if (m_activeNodes.Count == 0)
         {
-            SetMotorSpeedsSafe(0f, 0f);
+            StopMotorIfNeeded();
             m_lastPlayedId = -1;
             return;
         }
 
-        // ヒットストップ（Time.timeScale = 0）中でも振動できるよう unscaledDeltaTime を使用
         float dt = Time.unscaledDeltaTime;
+        bool hasListener = RumbleListener.TryGetPosition(out Vector3 listenerPos);
 
-        // 1. 時間経過の更新と、終了した振動の削除
-        for (int i = m_activeRumbles.Count - 1; i >= 0; i--)
+        for (int i = m_activeNodes.Count - 1; i >= 0; i--)
         {
-            var r = m_activeRumbles[i];
-            r.ElapsedTime += dt;
+            RumbleNode node = m_activeNodes[i];
 
-            if (r.Asset.Duration <= 0f)
+            if (m_isInGameRumblePaused && !node.IgnorePause)
             {
-                if (!r.Asset.IsLoop)
-                {
-                    m_activeRumbles.RemoveAt(i);
-                }
                 continue;
             }
 
-            if (r.ElapsedTime >= r.Asset.Duration)
+            node.ElapsedTime += dt;
+
+            if (node.Asset.Duration <= 0f)
             {
-                if (r.Asset.IsLoop)
+                if (!node.IsLoop)
                 {
-                    r.ElapsedTime %= r.Asset.Duration;
+                    node.StopAndReturnToPool();
+                    continue;
+                }
+            }
+            else if (node.ElapsedTime >= node.Asset.Duration)
+            {
+                if (node.IsLoop)
+                {
+                    node.ElapsedTime %= node.Asset.Duration;
                 }
                 else
                 {
-                    m_activeRumbles.RemoveAt(i);
+                    node.StopAndReturnToPool();
+                    continue;
                 }
+            }
+
+            if (node.IsSpatial && hasListener)
+            {
+                if (node.FollowTarget != null)
+                {
+                    node.WorldPosition = node.FollowTarget.position;
+                }
+                float distance = Vector3.Distance(listenerPos, node.WorldPosition);
+                node.CurrentAttenuation = node.SpatialSettings.EvaluateAttenuation(distance);
+            }
+            else
+            {
+                node.CurrentAttenuation = 1f;
             }
         }
 
-        if (m_activeRumbles.Count == 0)
+        RumbleNode highest = null;
+        for (int i = 0; i < m_activeNodes.Count; i++)
         {
-            SetMotorSpeedsSafe(0f, 0f);
+            RumbleNode candidate = m_activeNodes[i];
+            if (m_isInGameRumblePaused && !candidate.IgnorePause) continue;
+            if (candidate.CurrentAttenuation <= 0.0001f) continue;
+
+            if (highest == null || candidate.Asset.Priority >= highest.Asset.Priority)
+            {
+                highest = candidate;
+            }
+        }
+
+        if (highest == null)
+        {
+            StopMotorIfNeeded();
             m_lastPlayedId = -1;
             return;
         }
 
-        // 2. 最も優先度が高い振動を選出（同じ優先度なら後から再生された方を優先）
-        ActiveRumble highest = m_activeRumbles[0];
-        for (int i = 1; i < m_activeRumbles.Count; i++)
+        if (m_lastPlayedId != -1 && m_lastPlayedId != highest.PlayId)
         {
-            if (m_activeRumbles[i].Asset.Priority >= highest.Asset.Priority)
+            for (int i = m_activeNodes.Count - 1; i >= 0; i--)
             {
-                highest = m_activeRumbles[i];
+                RumbleNode node = m_activeNodes[i];
+                if (node.PlayId == highest.PlayId) continue;
+                if (m_isInGameRumblePaused && !node.IgnorePause) continue;
+                if (!node.Asset.CanResumeAfterInterrupt)
+                {
+                    node.StopAndReturnToPool();
+                }
             }
         }
+        m_lastPlayedId = highest.PlayId;
 
-        // 3. 別の振動に割り込まれた場合、復帰不可（CanResumeAfterInterrupt == false）の振動を破棄
-        if (m_lastPlayedId != -1 && m_lastPlayedId != highest.Id)
-        {
-            m_activeRumbles.RemoveAll(r => r.Id != highest.Id && !r.Asset.CanResumeAfterInterrupt);
-        }
-        m_lastPlayedId = highest.Id;
-
-        // 4. 減衰カーブを評価してモーターへ出力
         float t = highest.Asset.Duration > 0f
             ? Mathf.Clamp01(highest.ElapsedTime / highest.Asset.Duration)
             : 1f;
         float curveValue = highest.Asset.DampingCurve != null
             ? highest.Asset.DampingCurve.Evaluate(t)
             : 1f;
-        float scale = curveValue * highest.StrengthScale * MasterStrength;
+
+        float categoryStrength = GetCategoryStrength(highest.Category);
+        float scale = curveValue * highest.CurrentAttenuation * highest.BaseStrength * highest.StrengthMultiplier * categoryStrength * m_masterStrength;
 
         float low = Mathf.Clamp01(highest.Asset.LowFrequencyStrength * scale);
         float high = Mathf.Clamp01(highest.Asset.HighFrequencyStrength * scale);
 
+        m_wasRumbling = true;
         SetMotorSpeedsSafe(low, high);
+    }
+
+    private bool ShouldIgnorePause(RumbleCategory category)
+    {
+        return category switch
+        {
+            RumbleCategory.System => m_keepSystemRumblePlayingDuringPause,
+            _ => false,
+        };
+    }
+
+    private float GetCategoryStrength(RumbleCategory category)
+    {
+        return category switch
+        {
+            RumbleCategory.InGame => m_inGameStrength,
+            RumbleCategory.System => m_systemStrength,
+            _ => 1f,
+        };
+    }
+
+    private void InitializePool()
+    {
+        for (int i = 0; i < DEFAULT_POOL_COUNT; i++)
+        {
+            m_pool.Add(new RumbleNode());
+        }
+    }
+
+    private RumbleNode GetAvailableNode()
+    {
+        foreach (RumbleNode node in m_pool)
+        {
+            if (!node.IsActive)
+            {
+                m_activeNodes.Add(node);
+                return node;
+            }
+        }
+
+        RumbleNode created = new RumbleNode();
+        m_pool.Add(created);
+        m_activeNodes.Add(created);
+        return created;
+    }
+
+    private void ReturnNodeToPool(RumbleNode node)
+    {
+        m_activeNodes.Remove(node);
+    }
+
+    private void StopMotorIfNeeded()
+    {
+        if (m_wasRumbling)
+        {
+            StopMotorSafe();
+        }
+    }
+
+    private void StopMotorSafe()
+    {
+        m_wasRumbling = false;
+        SetMotorSpeedsSafe(0f, 0f);
     }
 
     private static void SetMotorSpeedsSafe(float low, float high)
@@ -211,16 +606,5 @@ public class RumbleManager : MonoBehaviour
         {
             Gamepad.current.SetMotorSpeeds(low, high);
         }
-    }
-
-    private void OnDisable()
-    {
-        SetMotorSpeedsSafe(0f, 0f);
-    }
-
-    private void OnApplicationQuit()
-    {
-        s_isQuitting = true;
-        SetMotorSpeedsSafe(0f, 0f);
     }
 }

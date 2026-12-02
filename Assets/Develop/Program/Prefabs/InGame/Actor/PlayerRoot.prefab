@@ -93,6 +93,7 @@ GameObject:
   - component: {fileID: 2881031088874332113}
   - component: {fileID: 790158014293187126}
   - component: {fileID: 1787836806285476073}
+  - component: {fileID: 5501781684933593055}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -334,6 +335,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 9943594e-7250-439d-b2f9-bdb9d1f4f475
     m_ActionName: InGame_System/New action
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 4e780135-44a4-473e-9217-834aff268e29
+    m_ActionName: 'QTE/AttackCommand2[/XInputControllerWindows/rightShoulder,/XInputControllerWindows/rightTrigger,/Keyboard/w]'
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -828,6 +833,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimationAudioSequentialEventReceiver
   m_audioController: {fileID: 5163995539221699533}
+--- !u!114 &5501781684933593055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415096441624393917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edd783791853c6242be05138e66af810, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RumbleListener
 --- !u!1 &1140236127434773408
 GameObject:
   m_ObjectHideFlags: 0
@@ -888,7 +905,7 @@ Transform:
   m_GameObject: {fileID: 2118012191811038402}
   serializedVersion: 2
   m_LocalRotation: {x: 0.668268, y: 0.034904074, z: 0.74289715, w: 0.017420061}
-  m_LocalPosition: {x: -0.32622433, y: 9.174346, z: -2.3501434}
+  m_LocalPosition: {x: -0.32622528, y: 9.174346, z: -2.3501434}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1570,7 +1587,7 @@ Transform:
   m_GameObject: {fileID: 7001509233001807382}
   serializedVersion: 2
   m_LocalRotation: {x: 0.18759868, y: 0.6754228, z: 0.20316218, w: 0.6836197}
-  m_LocalPosition: {x: 0.19809437, y: 8.541314, z: -2.3338318}
+  m_LocalPosition: {x: 0.19809341, y: 8.541314, z: -2.3338165}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1776,8 +1793,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7634725366974383490}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.077284485, y: -0.007830405, z: 0.000607003, w: 0.99697816}
-  m_LocalPosition: {x: 13.28162, y: 1.7618792, z: -149.94246}
+  m_LocalRotation: {x: 0.024510657, y: 0.9454745, z: -0.07324193, w: 0.31640625}
+  m_LocalPosition: {x: -110.279625, y: 1.741879, z: 69.40639}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1815,7 +1832,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 2000
   field of view: 60.000004
   orthographic: 0
   orthographic size: 5
@@ -2195,8 +2212,8 @@ GameObject:
   - component: {fileID: 1812006397312950562}
   - component: {fileID: 3632387017047789862}
   - component: {fileID: 7072488265624140057}
-  - component: {fileID: 1163282603766494091}
   - component: {fileID: 6842484610000000002}
+  - component: {fileID: 1163282603766494091}
   - component: {fileID: 1994846380004905968}
   - component: {fileID: 3948827051236997928}
   m_Layer: 0
@@ -2356,6 +2373,29 @@ MonoBehaviour:
     Time: 0
     Smoothing: 0
     IgnoreY: 0
+--- !u!114 &6842484610000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8690278387845699989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a7e39fd7c384913a1a5292b8b7d1248, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerLockOnCamera
+  m_parameterAsset: {fileID: 11400000, guid: f2a0000000000000000000000000000e, type: 2}
+  m_screenMargin: 0.12
+  m_pitch: 8
+  m_bodyPadding: 0.2
+  m_minimumDistance: 5
+  m_collisionLayerMask:
+    serializedVersion: 2
+    m_Bits: 0
+  m_collisionRadius: 0.3
+  m_collisionPadding: 0.05
+  m_collisionOriginHeight: 1
 --- !u!114 &1163282603766494091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2408,29 +2448,6 @@ MonoBehaviour:
         DecelTime: 0
   PlayerIndex: -1
   AutoEnableInputs: 0
---- !u!114 &6842484610000000002
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8690278387845699989}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9a7e39fd7c384913a1a5292b8b7d1248, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerLockOnCamera
-  m_parameterAsset: {fileID: 11400000, guid: f2a0000000000000000000000000000e, type: 2}
-  m_screenMargin: 0.12
-  m_pitch: 8
-  m_bodyPadding: 0.2
-  m_minimumDistance: 5
-  m_collisionLayerMask:
-    serializedVersion: 2
-    m_Bits: 0
-  m_collisionRadius: 0.3
-  m_collisionPadding: 0.05
-  m_collisionOriginHeight: 1
 --- !u!95 &1994846380004905968
 Animator:
   serializedVersion: 7

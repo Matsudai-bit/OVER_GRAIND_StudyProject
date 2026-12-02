@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1547765153182482655}
   - component: {fileID: 3513694196002560267}
   - component: {fileID: 111936988322196367}
+  - component: {fileID: 2333611635180712061}
   m_Layer: 0
   m_Name: PostExposure
   m_TagString: Untagged
@@ -72,3 +73,50 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2333611635180712061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7535071691912668495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a21c22db96c99d64ca7d0eedc1ecca17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RumbleSource
+  m_rumbleAsset: {fileID: 11400000, guid: a03f616eb13f4b24b8dc019f6fa9faac, type: 2}
+  m_playOnEnable: 1
+  m_stopOnDisable: 1
+  m_volume: 1
+  m_spatialPreset: {fileID: 0}
+  m_overridePreset: 0
+  m_spatialSettings:
+    m_spatialBlend: 1
+    m_rolloffMode: 0
+    m_minDistance: 2
+    m_maxDistance: 30
+    m_customRolloffCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4

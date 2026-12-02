@@ -151,7 +151,8 @@ MonoBehaviour:
   m_missileAudioSequentialAsset: {fileID: 11400000, guid: b08b536bd0852b34b95d64e686d6521b, type: 2}
   m_explosionAudioOneShotAsset: {fileID: 11400000, guid: d4416fdfd552d59489942242c5cb1394, type: 2}
   m_sequentialAudioPlayer: {fileID: -7565175862658770409}
-  m_explosionRumbleAsset: {fileID: 11400000, guid: c64170804bdf0184998b56e7b450173e, type: 2}
+  m_flightRumbleId: Explosion
+  m_explosionRumbleId: Explosion
 --- !u!114 &-7654990865585477179
 MonoBehaviour:
   m_ObjectHideFlags: 0
