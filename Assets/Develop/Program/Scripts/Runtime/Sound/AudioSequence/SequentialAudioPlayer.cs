@@ -33,6 +33,41 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     }
 
     /// <summary>
+    /// STARTを飛ばし、LOOP段階から音声セットを再生します。
+    /// 他の継続音からのクロスフェード開始に使用します。
+    /// </summary>
+    /// <param name="asset">再生する音声セット。</param>
+    /// <param name="emissionPoint">音声発生位置。省略時は既定位置。</param>
+    /// <param name="initialVolumeMultiplier">開始音量倍率（0～1）。</param>
+    /// <returns>停止に使用するハンドル。失敗した場合はnull。</returns>
+    public AudioSequentialHandle PlayFromLoop(
+        AudioSequentialAsset asset,
+        Transform emissionPoint = null,
+        float initialVolumeMultiplier = 1.0f)
+    {
+        if (asset == null)
+        {
+            Debug.LogWarning(
+                "[SequentialAudioPlayer] AudioSequentialAssetが未設定です。",
+                this);
+
+            return null;
+        }
+
+        Transform source =
+            emissionPoint != null
+                ? emissionPoint
+                : GetDefaultEmissionPoint();
+
+        return StartSequence(
+            new AudioSequentialHandle(
+                asset,
+                source),
+            true,
+            initialVolumeMultiplier);
+    }
+
+    /// <summary>
     /// 指定ワールド座標でシーケンスを固定位置3D再生します。
     /// AssetのSpatialModeはこの再生に限り上書きします。
     /// </summary>
@@ -78,17 +113,37 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     /// <summary>
     /// 再生ハンドルを登録し、一連の再生を開始します。
     /// </summary>
-    private AudioSequentialHandle StartSequence(AudioSequentialHandle handle)
+    private AudioSequentialHandle StartSequence(
+        AudioSequentialHandle handle,
+        bool startFromLoop = false,
+        float initialVolumeMultiplier = 1.0f)
     {
-        if (handle == null) return null;
+        if (handle == null)
+        {
+            return null;
+        }
 
         // 再生終了時に管理対象から自動的に除外します。
-        handle.Finished += OnPlaybackFinished;
-        m_activeHandles.Add(handle);
-        if (!handle.Begin())
+        handle.Finished +=
+            OnPlaybackFinished;
+
+        m_activeHandles.Add(
+            handle);
+
+        bool hasStarted =
+            startFromLoop
+                ? handle.BeginFromLoop(
+                    initialVolumeMultiplier)
+                : handle.Begin();
+
+        if (!hasStarted)
         {
-            handle.Finished -= OnPlaybackFinished;
-            m_activeHandles.Remove(handle);
+            handle.Finished -=
+                OnPlaybackFinished;
+
+            m_activeHandles.Remove(
+                handle);
+
             return null;
         }
 

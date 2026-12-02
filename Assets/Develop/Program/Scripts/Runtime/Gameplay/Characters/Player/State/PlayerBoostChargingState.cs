@@ -489,15 +489,15 @@ public abstract class PlayerBoostChargingState
         {
             m_speedLogElapsedTime = 0.0f;
 
-            Debug.Log(
-                $"[PlayerBoostChargingState] " +
-                $"チャージ={ChargeRate:P1} " +
-                $"実速度={Owner.Motor.HorizontalSpeed:F2} " +
-                $"固定速度={m_chargeSpeed:F2} " +
-                $"開始時速度倍率={m_parameterAsset.ChargeMoveSpeedRate:F2} " +
-                $"設定={m_parameterAsset.name} " +
-                $"曲がりやすさ={currentDriftTurnSpeed:F1}deg/s",
-                Owner);
+            //Debug.Log(
+            //    $"[PlayerBoostChargingState] " +
+            //    $"チャージ={ChargeRate:P1} " +
+            //    $"実速度={Owner.Motor.HorizontalSpeed:F2} " +
+            //    $"固定速度={m_chargeSpeed:F2} " +
+            //    $"開始時速度倍率={m_parameterAsset.ChargeMoveSpeedRate:F2} " +
+            //    $"設定={m_parameterAsset.name} " +
+            //    $"曲がりやすさ={currentDriftTurnSpeed:F1}deg/s",
+            //    Owner);
         }
     }
 

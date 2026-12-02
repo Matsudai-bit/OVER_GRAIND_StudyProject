@@ -57,6 +57,45 @@ public static class PlayerAudioActionUtility
     }
 
     /// <summary>
+    /// ActionID間で、遷移先のSTARTを飛ばしてLOOPへ
+    /// 直接クロスフェードします。
+    /// </summary>
+    /// <param name="owner">Player StateMachine。</param>
+    /// <param name="fromActionID">遷移元ActionID。</param>
+    /// <param name="toActionID">遷移先ActionID。</param>
+    /// <returns>
+    /// true：クロスフェードを開始しました。
+    /// false：必要なAssetまたは再生中音声がありません。
+    /// </returns>
+    public static bool CrossFadeSequentialToLoop(
+        PlayerStateMachineComponent owner,
+        PlayerAudioActionID fromActionID,
+        PlayerAudioActionID toActionID)
+    {
+        if (owner == null ||
+            owner.AudioSequentialController == null ||
+            !owner.TryGetAudioSequentialAsset(
+                fromActionID,
+                out AudioSequentialAsset fromAsset) ||
+            !owner.TryGetAudioSequentialAsset(
+                toActionID,
+                out AudioSequentialAsset toAsset))
+        {
+            return false;
+        }
+
+        return owner.AudioSequentialController
+            .CrossFadeToLoop(
+                fromAsset,
+                GetChannel(
+                    fromActionID),
+                toAsset,
+                GetChannel(
+                    toActionID),
+                fromAsset.SequenceCrossfadeSeconds);
+    }
+
+    /// <summary>
     /// ActionIDに対応するシーケンス音声を停止します。
     /// </summary>
     /// <param name="owner">Player StateMachine。</param>

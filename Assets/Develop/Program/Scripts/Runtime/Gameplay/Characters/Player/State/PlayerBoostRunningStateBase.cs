@@ -8,6 +8,14 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
     private EffectHandle m_loopEffect;
     private bool m_isHandingOff;
 
+    // Vブースト音から通常歩行LOOPへ
+    // クロスフェード中か
+    private bool m_isCrossFadingToWalking;
+
+    // 完全停止としてVブーストENDを
+    // 再生する必要があるか
+    private bool m_shouldPlayBoostEndAudio;
+
     /// <summary>通常ブースト移動中に入力がなくなった場合だけ停止します。</summary>
     protected abstract bool StopsWithoutMoveInput { get; }
 
@@ -20,6 +28,9 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
     protected void StartBoost(bool isHandoff = false, EffectHandle loopEffect = default)
     {
         m_isHandingOff = false;
+        m_isCrossFadingToWalking = false;
+        m_shouldPlayBoostEndAudio = false;
+
         float duration = Mathf.Max(
             Owner.VBoostMovementParameterAsset.StableBoostDuration,
             MIN_BOOST_DURATION);
@@ -71,7 +82,33 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
         if (Owner.SuspendedBoostGaugeRate <= 0.0f)
         {
             Owner.InputReader.ConsumeVBoostInput();
-            Machine.ChangeState<PlayerWalkingState>();
+
+            // 入力が無い場合は通常歩行を挟まず停止し、
+            // VブーストENDを再生します。
+            if (StopsWithoutMoveInput &&
+                !Owner.InputReader.HasMoveInput)
+            {
+                m_shouldPlayBoostEndAudio =
+                    true;
+
+                Machine.ChangeState<
+                    PlayerIdlingState>();
+
+                return;
+            }
+
+            // 通常歩行へ移る場合はwalk_Inを再生せず、
+            // boost_Loopからwalk_Loopへ直接クロスフェードします。
+            m_isCrossFadingToWalking =
+                PlayerAudioActionUtility
+                    .CrossFadeSequentialToLoop(
+                        Owner,
+                        PlayerAudioActionID.V_RUNNING,
+                        PlayerAudioActionID.WALKING);
+
+            Machine.ChangeState<
+                PlayerWalkingState>();
+
             return;
         }
 
@@ -115,10 +152,34 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
         m_loopEffect.Stop();
         Owner.EffectEmitter.Play(EffectId.PLAYER_MOVE_VBOOST_O);
 
-        if (Owner.IsBoostSuspended) return;
+        // 通常歩行への遷移ではController側が
+        // boost_Loopをフェードアウトして停止するため、
+        // State終了時にはV_RUNNINGを停止しません。
+        if (m_isCrossFadingToWalking)
+        {
+            Owner.VGaugePlaceModel.SetGaugeRate(
+                0.0f);
+
+            return;
+        }
+
+        if (Owner.IsBoostSuspended ||
+            m_shouldPlayBoostEndAudio)
+        {
+            PlayerAudioActionUtility.StopSequential(
+                Owner,
+                PlayerAudioActionID.V_RUNNING,
+                false);
+
+            return;
+        }
 
         PlayerAudioActionUtility.StopSequential(
-            Owner, PlayerAudioActionID.V_RUNNING);
-        Owner.VGaugePlaceModel.SetGaugeRate(0.0f);
+            Owner,
+            PlayerAudioActionID.V_RUNNING,
+            true);
+
+        Owner.VGaugePlaceModel.SetGaugeRate(
+            0.0f);
     }
 }
