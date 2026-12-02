@@ -25,9 +25,9 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BlurStrength: 0.0000002449751
+    - _BlurStrength: 0.00002435088
     - _DitherStrength: 1
-    - _MaskContrast: 2.5000205
+    - _MaskContrast: 2.5020292
     - _MaskRadius: 0.2
     - _SampleCount: 15
     m_Colors:
