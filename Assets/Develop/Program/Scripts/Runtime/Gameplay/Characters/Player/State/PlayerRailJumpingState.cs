@@ -52,6 +52,10 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
     // State遷移要求済みか
     private bool m_isTransitionPending;
 
+    // 次の継続音へクロスフェード中で、
+    // RAIL_JUMPINGの停止をController側へ任せているか
+    private bool m_isAudioTransitionHandled;
+
     private PlayerJumpApexTracker m_apex;
     private bool m_hasTransferredToAirborne;
     private bool m_isAirborneContinuationActive;
@@ -119,7 +123,10 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
     /// </summary>
     protected override void OnStartState()
     {
-        m_apex = new PlayerJumpApexTracker(Owner.transform.position.y);
+        m_isAudioTransitionHandled = false;
+
+        m_apex = new PlayerJumpApexTracker(
+            Owner.transform.position.y);
         m_airAttack = new PlayerAirAttackingState(Owner);
         PlayerRailJumpParameters parameters = Owner.RailJumpParameters;
         SplineGrindController grindController = Owner.GrindController;
@@ -266,9 +273,12 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
         StopAirAttack(
             resumeRailJumpAudio: false);
 
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.RAIL_JUMPING);
+        if (!m_isAudioTransitionHandled)
+        {
+            PlayerAudioActionUtility.StopSequential(
+                Owner,
+                PlayerAudioActionID.RAIL_JUMPING);
+        }
 
         // Rail Collision IgnoreはGuardが分離確認後に復元する。
 
@@ -442,14 +452,10 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
 
         m_hasStartedAttackWhileHeld = true;
 
-        // レールジャンプ音から攻撃音へ切り替えるため、
-        // レールジャンプ側の終了音は鳴らしません。
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.RAIL_JUMPING,
-            true);
-
-        m_airAttack.StartAttack();
+        // レールジャンプ音から攻撃音へ
+        // START付きでクロスフェードします。
+        m_airAttack.StartAttack(
+            PlayerAudioActionID.RAIL_JUMPING);
     }
 
     /// <summary>
@@ -528,8 +534,16 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
 
         m_isTransitionPending = true;
 
-        Owner.RequestRailStateChange<PlayerGrindingState>(
-            hitRail);
+        m_isAudioTransitionHandled =
+            PlayerAudioActionUtility
+                .CrossFadeSequential(
+                    Owner,
+                    PlayerAudioActionID.RAIL_JUMPING,
+                    PlayerAudioActionID.RAIL_GRINDING);
+
+        Owner.RequestRailStateChange<
+            PlayerGrindingState>(
+                hitRail);
 
         return true;
     }
@@ -553,7 +567,15 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
             return;
         }
 
-        Owner.RequestRailStateChange<PlayerWalkingState>();
+        m_isAudioTransitionHandled =
+            PlayerAudioActionUtility
+                .CrossFadeSequentialToLoop(
+                    Owner,
+                    PlayerAudioActionID.RAIL_JUMPING,
+                    PlayerAudioActionID.WALKING);
+
+        Owner.RequestRailStateChange<
+            PlayerWalkingState>();
     }
 
     /// <summary>
@@ -750,11 +772,19 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
 
         m_isTransitionPending = true;
 
-        Owner.RequestRailStateChange<PlayerGrindingState>(
-            m_sourceRail,
-            m_path.PositionT,
-            m_path.Direction,
-            m_path.Speed);
+        m_isAudioTransitionHandled =
+            PlayerAudioActionUtility
+                .CrossFadeSequential(
+                    Owner,
+                    PlayerAudioActionID.RAIL_JUMPING,
+                    PlayerAudioActionID.RAIL_GRINDING);
+
+        Owner.RequestRailStateChange<
+            PlayerGrindingState>(
+                m_sourceRail,
+                m_path.PositionT,
+                m_path.Direction,
+                m_path.Speed);
     }
 
     /// <summary>
@@ -787,14 +817,18 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
             m_hitEffectHandle.Stop();
         }
 
-        m_airAttack.StopAttack();
-
         if (resumeRailJumpAudio &&
             !m_isTransitionPending)
         {
-            PlayerAudioActionUtility.PlaySequential(
-                Owner,
-                PlayerAudioActionID.RAIL_JUMPING);
+            // 攻撃音からrailJump_Loopへ
+            // STARTを飛ばしてクロスフェード復帰します。
+            m_airAttack.StopAttack(
+                PlayerAudioActionID.RAIL_JUMPING,
+                true);
+        }
+        else
+        {
+            m_airAttack.StopAttack();
         }
 
         Owner.AnimationPresenter.ResumeAirborneAnimation(
