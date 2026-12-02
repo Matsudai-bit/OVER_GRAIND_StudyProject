@@ -15,9 +15,8 @@ public sealed class PlayerContinuousAttack
     private PlayerAirAttackAttachment m_airAttachment;
     private PlayerAirAttackPose m_airPose;
 
-    /// <summary>命中時の滞空または弱点への吸着が継続しているか取得します。</summary>
-    public bool IsAirHitStopping => m_isAirAttack &&
-        (m_airHitStopTimer > 0.0f || (m_airAttachment?.IsHoldingWeakPoint ?? false));
+    /// <summary>Gets whether an air attack hit stop is still active.</summary>
+    public bool IsAirHitStopping => m_isAirAttack && m_airHitStopTimer > 0.0f;
 
     /// <summary>攻撃の所有者と空中攻撃かどうかを保持します。</summary>
     public PlayerContinuousAttack(PlayerStateMachineComponent owner, bool isAirAttack)
@@ -30,10 +29,6 @@ public sealed class PlayerContinuousAttack
     public void StartAttack()
     {
         m_remainingSpeed = m_owner.Motor.HorizontalSpeed;
-        // レールの傾斜や離脱時の衝突で、攻撃用の速度まで失わないようにします。
-        if (m_isAirAttack && m_owner.GrindController != null)
-            m_remainingSpeed = Mathf.Max(m_remainingSpeed,
-                m_owner.GrindController.ConsumeAirAttackCarrySpeed(SPEED_DECAY_PER_SECOND));
         m_initialSpeed = Mathf.Max(m_remainingSpeed, SPEED_EPSILON);
         // 対象がいない場合、空中ではジャンプの慣性方向を引き継ぎます。
         m_direction = m_isAirAttack
@@ -45,7 +40,7 @@ public sealed class PlayerContinuousAttack
             m_owner.Motor.AlignFacingToDirection(attackDirection);
             m_direction = attackDirection;
             // 入力を離して減速中でも進行方向を補正し、水平速度の大きさと垂直速度は維持します。
-            Vector3 velocity = attackDirection * m_owner.Motor.HorizontalSpeed;
+            Vector3 velocity = attackDirection * m_remainingSpeed;
             velocity.y = m_owner.Motor.VerticalVelocity;
             m_owner.Motor.SetWorldVelocity(velocity);
             if (m_isAirAttack && m_owner.TryGetComponent(out m_airPose))

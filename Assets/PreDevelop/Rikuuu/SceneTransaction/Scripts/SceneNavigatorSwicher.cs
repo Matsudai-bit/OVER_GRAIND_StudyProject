@@ -30,6 +30,8 @@ public class SceneNavigatorSwitcher : MonoBehaviour
     [Header("対象")]
     [SerializeField] private SceneNavigator m_sceneNavigator;
 
+    [Header("セーブデータ")]
+    [SerializeField]  SaveDataController m_saveDataController;
 
     [Header("初回判定のキー(用途ごとに変える)")]
     [SerializeField] private string m_visitKey = "Story";
@@ -50,10 +52,6 @@ public class SceneNavigatorSwitcher : MonoBehaviour
 
     [Tooltip("ON の間は、強制モードでも訪問済みの記録を書き込みません。")]
     [SerializeField] private bool m_debugSkipSave = true;
-
-    private void Awake()
-    {
-    }
 
     /// <summary>
     /// 初回かどうかで引数を切り替えて、シーン遷移を実行します。
@@ -110,7 +108,7 @@ public class SceneNavigatorSwitcher : MonoBehaviour
             }            
         }
 
-        return SaveDataController.Instance.Progress.HasWatchedOpening;
+        return m_saveDataController.Progress.HasWatchedOpening;
     }
 
     /// <summary>
@@ -126,8 +124,8 @@ public class SceneNavigatorSwitcher : MonoBehaviour
                 return;
             }
         }
-        SaveDataController.Instance.Progress.MarkOpeningWatched();
-        SaveDataController.Instance.Save();
+        m_saveDataController.Progress.MarkOpeningWatched();
+        m_saveDataController.Save();
 
         //FirstVisitFlag.MarkVisited(m_visitKey);
     }

@@ -24,32 +24,6 @@ struct ManualElement
 
 public class ManualContainerButton : MonoBehaviour
 {
-    [Header("定数設定")]
-    // 通常時文字サイズ
-    [SerializeField]
-    float DEFAULT_FONT_SIZE = 28;
-    // 選択時文字サイズ
-    [SerializeField]
-    float ON_CURSOR_FONT_SIZE = 32;
-
-    [Header("ラベル設定")]
-    // ラベルテキストコンポーネント
-    [SerializeField]
-    private TextMeshProUGUI m_label;
-    // ラベルに表示する文字のフォント
-    [SerializeField]
-    private TMP_FontAsset m_labelFont;
-
-    // ラベルに表示する内容
-    [SerializeField]
-    private string m_labelText = "null";
-    // ラベルの文字色（通常）
-    [SerializeField]
-    private Color m_defaultLabelColor = new Color32(180, 175, 165, 255);
-    // ラベルの文字色（カーソル時）
-    [SerializeField]
-    private Color m_onCursorLabelColor = new Color32(255, 255, 255, 255);
-
     [SerializeField, Header("入力画像Manager")]
     private InputCommandSpriteManager m_spriteManager;
 
@@ -59,30 +33,24 @@ public class ManualContainerButton : MonoBehaviour
     // ビデオプレイヤー
     [SerializeField]
     private VideoPlayer m_videoPlayer;
+
     [Space]
 
-    [Header("キー説明文設定")]
     // 説明文文章
     [SerializeField]
     private ManualElement[] m_elements;
     // 説明文を生成する親オブジェクト
     [SerializeField]
     private GameObject m_parentObject;
+
+    [Space]
+
     // キー画像Prefab
     [SerializeField]
     private Image m_image;
     // テキストPrefab
     [SerializeField]
     private TextMeshProUGUI m_text;
-    [Space]
-
-    [Header("説明文設定")]
-    // 表示する文字列
-    [SerializeField]
-    private string m_tooltip = "null";
-    // テキストコンポーネント
-    [SerializeField]
-    private TextMeshProUGUI m_tipText;
 
     public void OnCursor()
     {
@@ -119,22 +87,7 @@ public class ManualContainerButton : MonoBehaviour
                     break;
             }
 
-            // 文字の置き換え
-            m_tipText.text = m_tooltip;
         }
-
-        // 文字色の設定
-        m_label.color = m_onCursorLabelColor;
-        // 文字サイズの設定
-        m_label.fontSize = ON_CURSOR_FONT_SIZE;
-    }
-
-    public void OnCursorExit()
-    {
-        // 文字色の設定
-        m_label.color = m_defaultLabelColor;
-        // 文字サイズの設定
-        m_label.fontSize = DEFAULT_FONT_SIZE;
     }
 
     private void ClearChildren(Transform parent)

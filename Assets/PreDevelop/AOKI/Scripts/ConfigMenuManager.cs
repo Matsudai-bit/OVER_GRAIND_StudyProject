@@ -5,8 +5,9 @@ using UnityEngine;
 /// </summary>
 public class ConfigMenuManager : MonoBehaviour
 {
+    [Header("セーブデータ管理")]
     /// <summary>セーブデータ管理クラスの参照</summary>
-    
+    [SerializeField]
     private SaveDataController m_saveDataController;
 
     [Header("設定項目のUIパーツ (選択式 / int型)")]
@@ -40,11 +41,6 @@ public class ConfigMenuManager : MonoBehaviour
     /// <summary>カメラを反転させるかどうか</summary>
     [SerializeField]
     private bool m_isCameraReverse = false;
-
-    private void Awake()
-    {
-        m_saveDataController = SaveDataController.Instance;
-    }
 
     private void Start()
     {
