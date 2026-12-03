@@ -262,7 +262,7 @@ GameObject:
   - component: {fileID: 3586167641423655691}
   - component: {fileID: 906050770870547629}
   m_Layer: 5
-  m_Name: Stage3Place
+  m_Name: EndingPlace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -315,7 +315,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 729f62027139e9e448efd6b09f3dd1f0, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d852b37b9b4cdda48a83323bd94751c8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1349,11 +1349,11 @@ MonoBehaviour:
     stageNumber: 2
     stageSectorNumber: {fileID: 21300000, guid: bb2b517494d41ab45a3a6914b0d89345, type: 3}
     hideImage: {fileID: 2702862628018994799}
-    stageNameJa: ??????
+    stageNameJa: "\u8CAF\u6C34\u6C60"
     stageNameEng: ?????????
     rank: '-'
     bestTime: 0
-    canPlay: 1
+    canPlay: 0
     isCleared: 0
     onClickAction:
       m_PersistentCalls:
@@ -1372,8 +1372,8 @@ MonoBehaviour:
           m_CallState: 2
     isHalfSize: 0
   - stagePoint: {fileID: 906050770870547629}
-    stageNumber: 3
-    stageSectorNumber: {fileID: 21300000, guid: 8341baa778ec6ac46bf3b2f40adfb2ae, type: 3}
+    stageNumber: ED
+    stageSectorNumber: {fileID: 21300000, guid: 2015a2721f0151c4aaf2b4f90aa5cd30, type: 3}
     hideImage: {fileID: 2742572011635391933}
     stageNameJa: ??????
     stageNameEng: ?????????
@@ -1396,7 +1396,7 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
-    isHalfSize: 0
+    isHalfSize: 1
   m_stageNumber: {fileID: 8324443855971833053}
   m_sectorNumber: {fileID: 9196365129114561930}
   m_stageNameJa: {fileID: 1661799644603556569}
@@ -2562,6 +2562,12 @@ MonoBehaviour:
   m_rippleDuration: 0.4
   m_rippleStagger: 0.08
   m_pressFadeTime: 0.15
+  m_pressGlowColor: {r: 6, g: 4, b: 1, a: 1}
+  m_pressGlowMaxAlpha: 0.6
+  m_pressFrameGlowColor: {r: 16, g: 10, b: 2, a: 1}
+  m_pressFrameGlowMaxAlpha: 1
+  m_pressRippleMaxAlpha: 1
+  m_pressRippleExpand: 28
   m_period: 1.7
   m_startPhase: 0
   m_useUnscaledTime: 1
