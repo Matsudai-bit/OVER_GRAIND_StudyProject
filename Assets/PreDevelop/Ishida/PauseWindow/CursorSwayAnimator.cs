@@ -11,33 +11,35 @@ public class CursorSwayAnimator : MonoBehaviour
     [SerializeField] 
     private float m_hoverDuration = 0.5f;
 
-    // RectTransform
-    private RectTransform m_cursorTransform;
-
-    // Tween
     private Tween m_cursorTween;
 
-    private void Start()
+    public void MoveCursor(UnityEngine.UI.Image cursor, Vector3 targetPosition)
     {
-        // RectTransformの取得
-        m_cursorTransform = GetComponent<RectTransform>();
-    }
+        if (cursor == null)
+        {
+            return;
+        }
 
-    public void MoveCursor()
-    {
+        // 現在のRectTransformを取得
+        RectTransform cursorRect = cursor.rectTransform;
+
         // Tween が無い場合
         if (m_cursorTween == null || !m_cursorTween.IsActive())
         {
             // 新規作成を行う
-            StartHoverAnimation(m_cursorTransform);
+            StartHoverAnimation(cursorRect);
         }
-
         // Tweenがあって停止中の場合
         else if (!m_cursorTween.IsPlaying())
         {
             // 停止した位置から再開
             m_cursorTween.Play();
         }
+
+        // Y座標を目標へ
+        Vector3 newPosition = cursorRect.position;
+        newPosition.y = targetPosition.y;
+        cursorRect.position = newPosition;
     }
 
     private void StartHoverAnimation(RectTransform cursorRect)
@@ -57,7 +59,7 @@ public class CursorSwayAnimator : MonoBehaviour
     }
 
     // 一時停止
-    public void Stop()
+    public void Stop(UnityEngine.UI.Image cursor)
     {
         if (m_cursorTween != null && m_cursorTween.IsActive())
         {

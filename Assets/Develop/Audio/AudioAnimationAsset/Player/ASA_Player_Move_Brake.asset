@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aef8bf3d454023f4382ad5dfddb57236, type: 3}
+  m_Name: ASA_Player_Move_Brake
+  m_EditorClassIdentifier: Assembly-CSharp::AudioSequentialAsset
+  m_startAudioID: 0
+  m_loopAudioID: 0
+  m_endAudioID: 0
+  m_hasMigratedAudioIdLists: 1
+  m_hasStartAudio: 1
+  m_startAudioIDs: 2b000000
+  m_loopAudioIDs: 2c000000
+  m_hasEndAudio: 1
+  m_endAudioIDs: 2d000000
+  m_spatialMode: 0
+  m_scheduleLeadSeconds: 0.05
+  m_endCrossfadeSeconds: 0.06
+  m_sequenceCrossfadeSeconds: 0.25
+  m_stopOnAnimationEnd: 1
+  m_preventDuplicatePlayback: 1

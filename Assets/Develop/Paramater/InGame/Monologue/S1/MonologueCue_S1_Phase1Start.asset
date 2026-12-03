@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97bfd3679ed5fcc42b8bb99a180458d4, type: 3}
+  m_Name: MonologueCue_S1_Phase1Start
+  m_EditorClassIdentifier: Assembly-CSharp::MonologueCueAsset
+  m_cueType: 3
+  m_duration: 0
+  m_pages:
+  - m_text: "\u3059\u3063\u3052\u3047\u30C7\u30AB\u30D6\u30C4\u3058\u3083\u306D\u3047\u304B\u2026\u2026\uFF01\u65E9\u304F\u524A\u308A\u3066\u3047\u306A\uFF01"
+    m_displayDuration: 2
+  - m_text: "\u3093\uFF1F <b>\u8DB3\u5143</b>\u306E<b><color=#FFCC44>\u30C1\u30E5\u30FC\u30D6</color>\u2026\u2026</b>\u3042\u305D\u3053\u306A\u3089\u524A\u308C\u305D\u3046\u3060\u306A\uFF01"
+    m_displayDuration: 5

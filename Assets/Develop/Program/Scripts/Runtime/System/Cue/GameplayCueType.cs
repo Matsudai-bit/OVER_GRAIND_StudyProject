@@ -1,10 +1,11 @@
-/// <summary>
-/// �Q�[���v���CCue�̎�ނł��B
+﻿/// <summary>
+/// ゲームプレイCueの種類です。
 /// </summary>
 public enum GameplayCueType
 {
     HINT,
     DIALOGUE,
     WARNING,
-    NOTIFICATION
+    NOTIFICATION,
+    MONOLOGUE
 }

@@ -470,34 +470,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840751}
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 157910598960223800, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     - target: {fileID: 492527221700836253, guid: 94646f396a76e67408296ae184b13435, type: 3}
       propertyPath: m_LocalPosition.x
       value: 499.84766
@@ -542,118 +514,6 @@ PrefabInstance:
       propertyPath: m_window
       value: 
       objectReference: {fileID: 8171717922486840749}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840751}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 1441119121362318121, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840750}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 2521042456146655267, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840750}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 3080877278221147010, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840750}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 3670675607399247984, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     - target: {fileID: 4933938298500185862, guid: 94646f396a76e67408296ae184b13435, type: 3}
       propertyPath: m_Name
       value: MenuOverraySceneRoot
@@ -666,62 +526,6 @@ PrefabInstance:
       propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 0}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840750}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 6313607181628821927, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840751}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 6524659708830997887, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     - target: {fileID: 8481102797266912055, guid: 94646f396a76e67408296ae184b13435, type: 3}
       propertyPath: m_onCursorAction.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
@@ -729,34 +533,6 @@ PrefabInstance:
     - target: {fileID: 8481102797266912055, guid: 94646f396a76e67408296ae184b13435, type: 3}
       propertyPath: m_onCursorExitAction.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.size
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Target
-      value: 
-      objectReference: {fileID: 8171717922486840751}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_MethodName
-      value: Play2D
-      objectReference: {fileID: 0}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_TargetAssemblyTypeName
-      value: AudioEventPlayer, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 8488560882151554587, guid: 94646f396a76e67408296ae184b13435, type: 3}
-      propertyPath: m_action.m_PersistentCalls.m_Calls.Array.data[3].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -774,28 +550,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8c37a3d1bff40241ac1e57f8f33876d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIWindow
---- !u!114 &8171717922486840750 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6753483584948488253, guid: 94646f396a76e67408296ae184b13435, type: 3}
-  m_PrefabInstance: {fileID: 8171717922486840748}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e79e227b59338854697e34f113e60ed4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AudioEventPlayer
---- !u!114 &8171717922486840751 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6209058684019578422, guid: 94646f396a76e67408296ae184b13435, type: 3}
-  m_PrefabInstance: {fileID: 8171717922486840748}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e79e227b59338854697e34f113e60ed4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AudioEventPlayer
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
