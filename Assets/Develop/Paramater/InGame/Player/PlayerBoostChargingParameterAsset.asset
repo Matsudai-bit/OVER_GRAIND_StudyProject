@@ -12,8 +12,41 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ba3dd19eb68a4d4281394b8de31908c, type: 3}
   m_Name: PlayerBoostChargingParameterAsset
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBoostChargingParameterAsset
-  m_movingStartChargeTime: 5
-  m_stationaryStartChargeTime: 4
+  m_rankSettings:
+  - m_requiredCharge: 100
+    m_initialBoostMaxSpeed: 25
+    m_stableBoostMaxSpeed: 20
+    m_hitsPerSecond: 40
+    m_effectCount: 1
+    m_uiColor: {r: 1, g: 1, b: 1, a: 1}
+    m_uiSprite: {fileID: 0}
+    m_effectPrefab: {fileID: 0}
+  - m_requiredCharge: 100
+    m_initialBoostMaxSpeed: 25
+    m_stableBoostMaxSpeed: 20
+    m_hitsPerSecond: 50
+    m_effectCount: 1
+    m_uiColor: {r: 1, g: 0.97351444, b: 0, a: 1}
+    m_uiSprite: {fileID: 0}
+    m_effectPrefab: {fileID: 0}
+  - m_requiredCharge: 90
+    m_initialBoostMaxSpeed: 30
+    m_stableBoostMaxSpeed: 30
+    m_hitsPerSecond: 60
+    m_effectCount: 1
+    m_uiColor: {r: 1, g: 0.52949154, b: 0, a: 1}
+    m_uiSprite: {fileID: 0}
+    m_effectPrefab: {fileID: 0}
+  - m_requiredCharge: 80
+    m_initialBoostMaxSpeed: 45
+    m_stableBoostMaxSpeed: 45
+    m_hitsPerSecond: 65
+    m_effectCount: 1
+    m_uiColor: {r: 1, g: 0.28782457, b: 0, a: 1}
+    m_uiSprite: {fileID: 0}
+    m_effectPrefab: {fileID: 0}
+  m_movingChargeAmountPerSecond: 54
+  m_stationaryChargeAmountPerSecond: 67.5
   m_minBoostChargeRate: 0.1
   m_chargeMoveSpeedRate: 0.75
   m_minMovingChargeStartSpeed: 5

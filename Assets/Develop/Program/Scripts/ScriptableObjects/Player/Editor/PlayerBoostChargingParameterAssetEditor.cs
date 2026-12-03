@@ -17,11 +17,32 @@ public sealed class PlayerBoostChargingParameterAssetEditor : Editor
         serializedObject.Update();
 
         EditorGUILayout.LabelField("チャージ基本設定", EditorStyles.boldLabel);
-        DrawParameter("m_movingStartChargeTime", "移動中開始：最大チャージ時間", "移動中にチャージを開始した場合の最大時間（秒）。");
-        DrawParameter("m_stationaryStartChargeTime", "停止中開始：最大チャージ時間", "停止中にチャージを開始した場合の最大時間（秒）。");
-        DrawParameter("m_minBoostChargeRate", "ダッシュに必要な最低チャージ割合", "この割合以上でチャージを離すとブーストダッシュへ移行します。");
+        DrawParameter("m_movingChargeAmountPerSecond", "移動中：1秒あたりの蓄積量", "1秒間に全ゲージへ蓄積するチャージ量。例：54なら必要量100のゲージは約1.85秒で満タンになります。");
+        DrawParameter("m_stationaryChargeAmountPerSecond", "停止中：1秒あたりの蓄積量", "停止中に1秒間で蓄積するチャージ量。各ゲージの必要量で割ると充填率/秒になります。");
+        DrawParameter("m_minBoostChargeRate", "ダッシュ最低割合", "全3本の必要量の合計に対する割合。この割合以上で解放するとダッシュします。");
         DrawParameter("m_chargeMoveSpeedRate", "チャージ中の開始時速度倍率", "チャージ開始時の実速度に掛ける倍率。チャージ終了までこの速度を維持します。");
         DrawParameter("m_minMovingChargeStartSpeed", "移動中チャージの最低開始速度", "現在の水平速度がこの値以上の場合のみ、移動中チャージを開始できます。停止中チャージには使用しません。");
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("ブーストランク", EditorStyles.boldLabel);
+        SerializedProperty ranks = serializedObject.FindProperty("m_rankSettings");
+        for (int index = 0; index < 4; index++)
+        {
+            SerializedProperty rank = ranks.GetArrayElementAtIndex(index);
+            EditorGUILayout.LabelField(index == 0 ? "ランク0（ブーストなし）" : $"ランク{index}", EditorStyles.boldLabel);
+            if (index > 0)
+                EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_requiredCharge"),
+                    new GUIContent("ゲージ必要量", "このランクのゲージ1本を満たすためのチャージ量。内部充填率は0～1です。"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_initialBoostMaxSpeed"), new GUIContent("初速ダッシュ最高速度"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_stableBoostMaxSpeed"), new GUIContent("通常ブースト最高速度"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_hitsPerSecond"), new GUIContent("地上攻撃Hit/秒"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_effectCount"), new GUIContent("エフェクト発生数（将来用）"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_uiColor"), new GUIContent("UI色（将来用）"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_uiSprite"), new GUIContent("UI画像（将来用）"));
+            EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_effectPrefab"), new GUIContent("エフェクト（将来用）"));
+            EditorGUILayout.Space();
+        }
+        EditorGUILayout.HelpBox("ゲージはランク1→2→3の順に蓄積し、解放後は3→2→1の順に消費します。必要量100・90・80なら合計270です。", MessageType.Info);
 
         EditorGUILayout.Space();
         EditorGUILayout.LabelField("入力判定", EditorStyles.boldLabel);
@@ -78,6 +99,9 @@ public sealed class PlayerBoostChargingParameterAssetEditor : Editor
         EditorGUILayout.LabelField("計算値プレビュー", EditorStyles.boldLabel);
         using (new EditorGUI.DisabledScope(true))
         {
+            EditorGUILayout.FloatField("3本の必要量合計", parameterAsset.TotalRequiredCharge);
+            EditorGUILayout.FloatField("移動中：全ゲージ満タンまで（秒）", parameterAsset.MovingStartChargeTime);
+            EditorGUILayout.FloatField("停止中：全ゲージ満タンまで（秒）", parameterAsset.StationaryStartChargeTime);
             EditorGUILayout.FloatField(
                 "移動中開始：最低チャージ時間（秒）",
                 parameterAsset.MovingStartChargeTime * parameterAsset.MinBoostChargeRate);

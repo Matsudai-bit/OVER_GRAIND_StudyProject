@@ -6,6 +6,7 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
     private readonly bool m_isDashHandoff;
     private readonly EffectHandle m_inheritedLoopEffect;
     private PlayerMoveParameters m_moveParameters;
+    private PlayerBoostRank m_appliedRank;
     private Vector3 m_movingChargeStartDirection;
     private bool m_isWaitingForMovingCharge;
 
@@ -27,7 +28,9 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
     protected override void OnStartState()
     {
         m_isWaitingForMovingCharge = false;
-        m_moveParameters = Owner.VBoostMovementParameterAsset.CreateStableBoostParameters();
+        m_appliedRank = Owner.CurrentBoostRank;
+        m_moveParameters = Owner.BoostChargingParameterAsset.CreateStableBoostParameters(
+            m_appliedRank, Owner.VBoostMovementParameterAsset);
 
         if (Owner.IsBoostSuspended)
             Owner.IsBoostSuspended = false;
@@ -38,6 +41,12 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
     /// <summary>再チャージ入力を確認し、通常ブースト移動を行います。</summary>
     protected override void UpdateBoostMovement()
     {
+        if (m_appliedRank != Owner.CurrentBoostRank)
+        {
+            m_appliedRank = Owner.CurrentBoostRank;
+            m_moveParameters = Owner.BoostChargingParameterAsset.CreateStableBoostParameters(
+                m_appliedRank, Owner.VBoostMovementParameterAsset);
+        }
         UpdateMovingChargeStartDirection();
 
         if (Owner.Monitor.IsGrounded &&

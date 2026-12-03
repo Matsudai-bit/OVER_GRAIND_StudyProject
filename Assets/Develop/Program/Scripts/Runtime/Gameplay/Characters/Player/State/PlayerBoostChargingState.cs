@@ -68,9 +68,7 @@ public abstract class PlayerBoostChargingState
     /// 現在のチャージ割合を取得します。
     /// </summary>
     protected float ChargeRate =>
-        Mathf.Clamp01(
-            m_chargeTime /
-            m_currentMaxChargeTime);
+        Owner.VGaugePlaceModel.ChargingRate;
 
     /// <summary>
     /// 状態開始時に呼ばれます。
@@ -160,6 +158,7 @@ public abstract class PlayerBoostChargingState
         m_chargeTime =
             m_currentMaxChargeTime *
             inheritedChargeRate;
+        Owner.VGaugePlaceModel.SetChargingRate(inheritedChargeRate);
 
         m_chargeSpeed =
             currentSpeedAtChargeStart *
@@ -430,6 +429,8 @@ public abstract class PlayerBoostChargingState
         // --------------------------------------------------------
 
         m_chargeTime += Time.fixedDeltaTime;
+        Owner.VGaugePlaceModel.AddChargingAmount(Time.fixedDeltaTime *
+            m_parameterAsset.GetChargeAmountPerSecond(m_startedFromStationary));
 
         if (m_chargeTime >= m_currentMaxChargeTime)
         {
@@ -605,6 +606,7 @@ public abstract class PlayerBoostChargingState
     /// </summary>
     protected override void OnExitState()
     {
+        Owner.VGaugePlaceModel.EndCharging();
         // チャージ継続音を終了音へ遷移させます。
         PlayerAudioActionUtility.StopSequential(
             Owner,
@@ -675,6 +677,7 @@ public abstract class PlayerBoostChargingState
 
             Owner.CarriedBoostGaugeRate =
                 ChargeRate;
+            Owner.SuspendedBoostGaugeRate = ChargeRate;
 
             Machine.ChangeState<PlayerBoostDashingState>();
             return;

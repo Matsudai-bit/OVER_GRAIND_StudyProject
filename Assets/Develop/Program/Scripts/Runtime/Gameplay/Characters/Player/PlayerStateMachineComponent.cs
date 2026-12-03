@@ -72,6 +72,10 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
     /// <summary>Vゲージの値を管理するモデルを取得します。</summary>
     public VGaugePlaceModel VGaugePlaceModel => m_vGaugePlaceModel;
 
+    /// <summary>Current boost rank based on charge or remaining gauge.</summary>
+    public PlayerBoostRank CurrentBoostRank =>
+        m_vGaugePlaceModel != null ? m_vGaugePlaceModel.CurrentBoostRank : PlayerBoostRank.NONE;
+
     /// <summary>毎フレーム更新する速度モデルを取得します。</summary>
     public SpeedPlaceModel SpeedPlaceModel => m_speedPlaceModel;
 
@@ -541,6 +545,7 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
         m_playerCamera = playerCamera;
         m_modelTransform = modelTransform;
         m_vGaugePlaceModel = vGaugePlaceModel;
+        m_vGaugePlaceModel.ConfigureBoostRanks(boostChargingParameterAsset);
         m_speedPlaceModel = speedPlaceModel;
         m_vGaugePlaceModel.ResetGauge();
         m_speedPlaceModel.ResetSpeed();

@@ -150,9 +150,13 @@ public sealed class PlayerGrindingState
 
         if (m_charge != null && !Owner.GrindController.IsCollisionExiting)
         {
-            CompleteChargeDash(travelDirection);
-            Owner.RequestRailStateChange<PlayerBoostDashingState>();
-            return;
+            if (m_charge.ChargeRate >= Owner.BoostChargingParameterAsset.MinBoostChargeRate)
+            {
+                CompleteChargeDash(travelDirection);
+                Owner.RequestRailStateChange<PlayerBoostDashingState>();
+                return;
+            }
+            DiscardIncompleteRailCharge();
         }
 
         // 障害物との衝突によるレール離脱
@@ -205,6 +209,7 @@ public sealed class PlayerGrindingState
     {
         if (m_charge != null)
             Owner.VGaugePlaceModel.SetGaugeRate(0.0f);
+        Owner.VGaugePlaceModel.EndCharging();
         m_isRailDashActive = false;
         m_charge = null;
         RestorePlayerCapsuleCollider();
@@ -223,6 +228,7 @@ public sealed class PlayerGrindingState
         if (m_charge == null) return;
 
         Owner.GrindController.SetGrindSpeed(m_charge.StartSpeed);
+        Owner.VGaugePlaceModel.EndCharging();
         m_charge = null;
         Owner.IsBoostSuspended = false;
         Owner.CarriedBoostGaugeRate = 0.0f;
@@ -250,17 +256,24 @@ public sealed class PlayerGrindingState
             input.ConsumeVBoostStarted();
             Owner.IsBoostSuspended = false;
             m_isRailDashActive = false;
-            m_charge = new PlayerRailGrindCharge(parameters, controller.CurrentSpeed);
+            m_charge = new PlayerRailGrindCharge(parameters, controller.CurrentSpeed, Owner.BoostChargingParameterAsset);
+            Owner.VGaugePlaceModel.SetChargingRate(0.0f);
         }
 
         if (m_charge == null) return;
         if (!input.IsVBoostHeld)
         {
             input.ConsumeVBoostReleased();
+            if (m_charge.ChargeRate < Owner.BoostChargingParameterAsset.MinBoostChargeRate)
+            {
+                DiscardIncompleteRailCharge();
+                return;
+            }
             m_speedBeforeCharge = m_charge.StartSpeed;
-            controller.SetGrindSpeed(parameters.DashGrindSpeed);
+            controller.SetGrindSpeed(GetRailDashSpeed(m_charge.ChargeRate));
             Owner.CarriedBoostGaugeRate = m_charge.ChargeRate;
             Owner.SuspendedBoostGaugeRate = m_charge.ChargeRate;
+            Owner.VGaugePlaceModel.EndCharging();
             Owner.SetBoostGaugeDepletionRate(1.0f / parameters.DashDuration);
             Owner.VGaugePlaceModel.SetGaugeRate(m_charge.ChargeRate);
             Owner.IsBoostSuspended = true;
@@ -270,17 +283,42 @@ public sealed class PlayerGrindingState
         }
 
         m_charge.UpdateCharge(controller, Time.fixedDeltaTime);
+        Owner.VGaugePlaceModel.SetChargingRate(m_charge.ChargeRate);
         Owner.VGaugePlaceModel.SetGaugeRate(m_charge.ChargeRate);
     }
 
-    /// <summary>レールダッシュの残量を消費し、終了時に開始前の速度へ戻します。</summary>
+    /// <summary>Discard a rail charge that is below the shared boost threshold.</summary>
+    private void DiscardIncompleteRailCharge()
+    {
+        Owner.GrindController.SetGrindSpeed(m_charge.StartSpeed);
+        Owner.CarriedBoostGaugeRate = 0.0f;
+        Owner.SuspendedBoostGaugeRate = 0.0f;
+        Owner.VGaugePlaceModel.SetChargingRate(0.0f);
+        Owner.VGaugePlaceModel.EndCharging();
+        Owner.VGaugePlaceModel.SetGaugeRate(0.0f);
+        m_charge = null;
+    }
+
+    /// <summary>Get the initial boost speed for the current rail charge rank.</summary>
+    private float GetRailDashSpeed(float rate)
+    {
+        PlayerBoostRank rank = Owner.BoostChargingParameterAsset.GetBoostRank(rate);
+        return Owner.BoostChargingParameterAsset.CreateInitialBoostParameters(
+            rank, Owner.VBoostMovementParameterAsset).MaxMoveSpeed;
+    }
+
+    /// <summary>Consume the rail dash gauge and update rank-based speed.</summary>
     private void UpdateRailDashGauge()
     {
         if (!m_isRailDashActive || !Owner.GrindController.IsGrinding) return;
 
         // 残量はPlayerStateMachineComponentの物理更新で消費します。
         Owner.CarriedBoostGaugeRate = Owner.SuspendedBoostGaugeRate;
-        if (Owner.SuspendedBoostGaugeRate > 0.0f) return;
+        if (Owner.SuspendedBoostGaugeRate > 0.0f)
+        {
+            Owner.GrindController.SetGrindSpeed(GetRailDashSpeed(Owner.SuspendedBoostGaugeRate));
+            return;
+        }
 
         m_isRailDashActive = false;
         Owner.GrindController.SetGrindSpeed(m_speedBeforeCharge);
@@ -292,6 +330,8 @@ public sealed class PlayerGrindingState
     {
         Owner.BoostDashDirection = direction;
         Owner.CarriedBoostGaugeRate = m_charge.ChargeRate;
+        Owner.SuspendedBoostGaugeRate = m_charge.ChargeRate;
+        Owner.VGaugePlaceModel.EndCharging();
         Owner.IsBoostSuspended = false;
         Owner.InputReader.ConsumeVBoostReleased();
         m_charge = null;

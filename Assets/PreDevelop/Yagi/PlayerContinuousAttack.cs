@@ -97,7 +97,7 @@ public sealed class PlayerContinuousAttack
         // 地上攻撃はブースト残量に応じた頻度を引き継ぎ、空中攻撃は従来の頻度を使用します。
         float baseHitsPerSecond = m_isAirAttack
             ? m_owner.AttackController.BaseHitsPerSecond
-            : m_owner.AttackController.GetHitsPerSecond(m_owner.SuspendedBoostGaugeRate);
+            : m_owner.BoostChargingParameterAsset.GetHitsPerSecond(m_owner.CurrentBoostRank);
         float hitsPerSecond = baseHitsPerSecond *
             Mathf.Clamp01(m_remainingSpeed / m_initialSpeed);
         float interval = 1.0f / Mathf.Max(hitsPerSecond, 0.0001f);

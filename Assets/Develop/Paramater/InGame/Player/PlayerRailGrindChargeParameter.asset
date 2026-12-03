@@ -12,8 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a93438c5c1034d8382746432dfd76e31, type: 3}
   m_Name: PlayerRailGrindChargeParameter
   m_EditorClassIdentifier: Assembly-CSharp::PlayerRailGrindChargeParameterAsset
-  m_chargeSpeedRate: 0.5
-  m_chargeTime: 2
   m_deceleration: 30
-  m_dashGrindSpeed: 25
   m_dashDuration: 2

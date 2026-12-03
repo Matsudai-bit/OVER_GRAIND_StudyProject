@@ -10,21 +10,143 @@ using UnityEngine.Serialization;
     menuName = "Player/Boost Charging Parameter Asset")]
 public sealed class PlayerBoostChargingParameterAsset : ScriptableObject
 {
+    private const float RANK_BOUNDARY_EPSILON = 0.0001f;
+    [System.Serializable]
+    public sealed class RankSettings
+    {
+        [SerializeField, Min(1.0f)] private float m_requiredCharge = 100.0f;
+        [SerializeField, Min(0.0f)] private float m_initialBoostMaxSpeed = 25.0f;
+        [SerializeField, Min(0.0f)] private float m_stableBoostMaxSpeed = 20.0f;
+        [SerializeField, Min(0.1f)] private float m_hitsPerSecond = 60.0f;
+        [SerializeField, Min(0)] private int m_effectCount = 1;
+        [SerializeField] private Color m_uiColor = Color.white;
+        [SerializeField] private Sprite m_uiSprite;
+        [SerializeField] private GameObject m_effectPrefab;
+
+        /// <summary>Inspectorで追加された設定を初期化します。</summary>
+        public RankSettings() { }
+
+        /// <summary>新しいランク設定を初期値で作ります。</summary>
+        public RankSettings(float requiredCharge, float hitsPerSecond)
+        {
+            m_requiredCharge = requiredCharge;
+            m_hitsPerSecond = hitsPerSecond;
+        }
+
+        /// <summary>このゲージを満たすために必要なチャージ量です。</summary>
+        public float RequiredCharge => Mathf.Max(1.0f, m_requiredCharge);
+        /// <summary>初速ダッシュの最高速度です。</summary>
+        public float InitialBoostMaxSpeed => Mathf.Max(0.0f, m_initialBoostMaxSpeed);
+        /// <summary>通常ブースト移動の最高速度です。</summary>
+        public float StableBoostMaxSpeed => Mathf.Max(0.0f, m_stableBoostMaxSpeed);
+        /// <summary>地上連続攻撃の基準ヒット数です。</summary>
+        public float HitsPerSecond => Mathf.Max(0.1f, m_hitsPerSecond);
+        /// <summary>将来のエフェクト発生数です。</summary>
+        public int EffectCount => Mathf.Max(0, m_effectCount);
+        /// <summary>将来のUI表示に使用する色です。</summary>
+        public Color UiColor => m_uiColor;
+        /// <summary>将来のUI表示に使用する画像です。</summary>
+        public Sprite UiSprite => m_uiSprite;
+        /// <summary>将来の演出に使用するPrefabです。</summary>
+        public GameObject EffectPrefab => m_effectPrefab;
+    }
+
+    [Header("ブーストランク")]
+    [SerializeField] private RankSettings[] m_rankSettings =
+    {
+        new RankSettings(100.0f, 20.0f),
+        new RankSettings(100.0f, 60.0f),
+        new RankSettings(90.0f, 60.0f),
+        new RankSettings(80.0f, 60.0f)
+    };
+
+    [SerializeField, Min(0.01f)] private float m_movingChargeAmountPerSecond = 54.0f;
+    [SerializeField, Min(0.01f)] private float m_stationaryChargeAmountPerSecond = 67.5f;
+
+    /// <summary>3本のゲージを満たすチャージ総量です。</summary>
+    public float TotalRequiredCharge =>
+        GetRequiredCharge(PlayerBoostRank.RANK_1) +
+        GetRequiredCharge(PlayerBoostRank.RANK_2) +
+        GetRequiredCharge(PlayerBoostRank.RANK_3);
+
+    /// <summary>指定ランクのゲージ必要量を取得します。</summary>
+    public float GetRequiredCharge(PlayerBoostRank rank) =>
+        GetRankSettings(rank)?.RequiredCharge ?? 100.0f;
+
+    /// <summary>1秒間に蓄積するチャージ量を取得します。</summary>
+    public float GetChargeAmountPerSecond(bool isStationary) =>
+        Mathf.Max(0.01f, isStationary ? m_stationaryChargeAmountPerSecond : m_movingChargeAmountPerSecond);
+
+    /// <summary>割合から現在のブーストランクを計算します。</summary>
+    /// <param name="rate">0から1までのチャージ割合。</param>
+    /// <returns>該当するランク。</returns>
+    public PlayerBoostRank GetBoostRank(float rate)
+    {
+        if (rate <= 0.0f)
+            return PlayerBoostRank.NONE;
+        float amount = Mathf.Clamp01(rate) * TotalRequiredCharge;
+        float first = GetRequiredCharge(PlayerBoostRank.RANK_1);
+        float second = GetRequiredCharge(PlayerBoostRank.RANK_2);
+        if (amount > first + second + RANK_BOUNDARY_EPSILON) return PlayerBoostRank.RANK_3;
+        if (amount > first + RANK_BOUNDARY_EPSILON) return PlayerBoostRank.RANK_2;
+        return PlayerBoostRank.RANK_1;
+    }
+
+    /// <summary>指定ランクの設定を取得します。</summary>
+    /// <param name="rank">取得するランク。</param>
+    /// <returns>ランク設定。未設定時はnull。</returns>
+    public RankSettings GetRankSettings(PlayerBoostRank rank)
+    {
+        int index = (int)rank;
+        return m_rankSettings != null && index >= 0 && index < m_rankSettings.Length
+            ? m_rankSettings[index] : null;
+    }
+
+    /// <summary>ランク別の初速ダッシュ移動設定を作成します。</summary>
+    public PlayerMoveParameters CreateInitialBoostParameters(PlayerBoostRank rank,
+        PlayerVBoostMovementParameterAsset movementAsset)
+    {
+        PlayerMoveParameters original = movementAsset.CreateInitialBoostParameters();
+        float speed = GetRankSettings(rank)?.InitialBoostMaxSpeed ?? original.MaxMoveSpeed;
+        return new PlayerMoveParameters(speed, original.TimeToMaxSpeed,
+            original.TimeToStop, original.RotationSpeed, original.ReverseBrakeMultiplier);
+    }
+
+    /// <summary>ランク別の通常ブースト移動設定を作成します。</summary>
+    public PlayerMoveParameters CreateStableBoostParameters(PlayerBoostRank rank,
+        PlayerVBoostMovementParameterAsset movementAsset)
+    {
+        PlayerMoveParameters original = movementAsset.CreateStableBoostParameters();
+        float speed = GetRankSettings(rank)?.StableBoostMaxSpeed ?? original.MaxMoveSpeed;
+        return new PlayerMoveParameters(speed, original.TimeToMaxSpeed,
+            original.TimeToStop, original.RotationSpeed, original.ReverseBrakeMultiplier);
+    }
+
+    /// <summary>現在ランクの地上連続攻撃ヒット数を取得します。</summary>
+    public float GetHitsPerSecond(PlayerBoostRank rank)
+    {
+        return GetRankSettings(rank)?.HitsPerSecond ?? (rank == PlayerBoostRank.NONE ? 20.0f : 60.0f);
+    }
+
+    /// <summary>ブーストランクを常に4段階に保ちます。</summary>
+    private void OnValidate()
+    {
+        if (m_rankSettings == null)
+            m_rankSettings = new RankSettings[4];
+        if (m_rankSettings.Length != 4)
+            System.Array.Resize(ref m_rankSettings, 4);
+        for (int index = 0; index < m_rankSettings.Length; index++)
+        {
+            if (m_rankSettings[index] == null)
+                m_rankSettings[index] = new RankSettings(index == 2 ? 90.0f : index == 3 ? 80.0f : 100.0f,
+                    index == 0 ? 20.0f : 60.0f);
+        }
+    }
+
     [Header("チャージ設定")]
 
-    // 移動中にチャージを開始した場合の最大チャージ時間
-    // 既存の最大チャージ時間の値を引き継ぐ
-    [SerializeField, Min(0.01f)]
-    [FormerlySerializedAs("m_maxChargeTime")]
-    private float m_movingStartChargeTime = 4.0f;
-
-    // 停止中にチャージを開始した場合の最大チャージ時間
-    [SerializeField, Min(0.01f)]
-    private float m_stationaryStartChargeTime = 4.0f;
-
-    // ブーストダッシュに必要な最低チャージ割合
     [SerializeField, Range(0.0f, 1.0f)]
-    private float m_minBoostChargeRate = 0.10f;
+    private float m_minBoostChargeRate = 0.1f;
 
     [Tooltip("移動中チャージで維持する速度倍率。チャージ開始時の実速度にこの値を掛けた速度で固定します。")]
     [SerializeField, Min(0.0f)]
@@ -207,13 +329,13 @@ public sealed class PlayerBoostChargingParameterAsset : ScriptableObject
     /// 移動中にチャージを開始した場合の最大チャージ時間を取得します。
     /// </summary>
     public float MovingStartChargeTime =>
-        m_movingStartChargeTime;
+        TotalRequiredCharge / GetChargeAmountPerSecond(false);
 
     /// <summary>
     /// 停止中にチャージを開始した場合の最大チャージ時間を取得します。
     /// </summary>
     public float StationaryStartChargeTime =>
-        m_stationaryStartChargeTime;
+        TotalRequiredCharge / GetChargeAmountPerSecond(true);
 
     /// <summary>
     /// ブーストダッシュに必要な最低チャージ割合を取得します。
