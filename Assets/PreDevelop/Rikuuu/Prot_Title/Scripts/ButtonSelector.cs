@@ -83,6 +83,9 @@ public class ButtonSelector : MonoBehaviour
     // 滑らかに移動するときの速度
     [SerializeField]
     private float m_cursorMoveSpeed = 1000f;
+    // 滑らかに移動するときの最大の所要時間
+    [SerializeField]
+    private float m_cursorMaxMoveTime = 0.15f;
 
     //// カーソルオブジェクト
     //[SerializeField]
@@ -535,23 +538,42 @@ public class ButtonSelector : MonoBehaviour
     // 移動軸に合わせてTweenを作る
     private Tween CreateMoveTween(Transform cursorTransform, MoveAxis axis, Vector3 target)
     {
+        float distance = GetMoveDistance(cursorTransform.position, axis, target);
+        // 距離から所要時間を求めて、最大時間を超えないようにする
+        float duration = Mathf.Min(distance / m_cursorMoveSpeed, m_cursorMaxMoveTime);
+
         Tween tween;
         switch (axis)
         {
             case MoveAxis.X:
-                tween = cursorTransform.DOMoveX(target.x, m_cursorMoveSpeed);
+                tween = cursorTransform.DOMoveX(target.x, duration);
                 break;
 
             case MoveAxis.Y:
-                tween = cursorTransform.DOMoveY(target.y, m_cursorMoveSpeed);
+                tween = cursorTransform.DOMoveY(target.y, duration);
                 break;
 
             default:
-                tween = cursorTransform.DOMove(target, m_cursorMoveSpeed);
+                tween = cursorTransform.DOMove(target, duration);
                 break;
         }
 
-        // 速度ベース
-        return tween.SetSpeedBased().SetEase(Ease.OutQuad);
+        return tween.SetEase(Ease.OutQuad);
+    }
+
+    // 移動軸に合わせた移動距離を返す
+    private float GetMoveDistance(Vector3 current, MoveAxis axis, Vector3 target)
+    {
+        switch (axis)
+        {
+            case MoveAxis.X:
+                return Mathf.Abs(target.x - current.x);
+
+            case MoveAxis.Y:
+                return Mathf.Abs(target.y - current.y);
+
+            default:
+                return Vector3.Distance(current, target);
+        }
     }
 }
