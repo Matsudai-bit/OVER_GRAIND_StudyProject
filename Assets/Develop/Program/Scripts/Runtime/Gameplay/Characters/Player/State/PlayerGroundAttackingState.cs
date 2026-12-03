@@ -65,18 +65,10 @@ public abstract class PlayerGroundAttackingState
         // 攻撃開始
         // --------------------------------------------------------
 
-        // 通常移動音から攻撃音へ切り替える場合、
-        // 移動側の終了音は鳴らさず即時停止します。
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.WALKING,
-            true);
+        m_attackAudioActionID =
+            m_attack.AudioActionID;
 
-        m_attackAudioActionID = m_attack.AudioActionID;
-
-        PlayerAudioActionUtility.PlaySequential(
-            Owner,
-            m_attackAudioActionID);
+        StartAttackAudio();
 
         // 攻撃アニメーションと判定を開始する。
         m_attack.StartAttack(Owner);
@@ -147,6 +139,115 @@ public abstract class PlayerGroundAttackingState
     // ============================================================
     // 攻撃制御
     // ============================================================
+
+    /// <summary>
+    /// 移動系の継続音から攻撃音へクロスフェードします。
+    /// すでに攻撃音が開始済みの場合は再生成しません。
+    /// </summary>
+    private void StartAttackAudio()
+    {
+        if (PlayerAudioActionUtility.IsSequentialPlaying(
+                Owner,
+                m_attackAudioActionID))
+        {
+            return;
+        }
+
+        // ブースト攻撃音のフォールバックとして
+        // 通常攻撃音がすでに開始されている場合は、その音を採用します。
+        if (m_attackAudioActionID ==
+                PlayerAudioActionID.ATTACKING_BOOST &&
+            PlayerAudioActionUtility.IsSequentialPlaying(
+                Owner,
+                PlayerAudioActionID.ATTACKING_NORMAL))
+        {
+            m_attackAudioActionID =
+                PlayerAudioActionID.ATTACKING_NORMAL;
+
+            return;
+        }
+
+        if (TryCrossFadeAttackFrom(
+                PlayerAudioActionID.WALKING))
+        {
+            return;
+        }
+
+        if (TryCrossFadeAttackFrom(
+                PlayerAudioActionID.V_RUNNING))
+        {
+            return;
+        }
+
+        bool hasPlayed =
+            PlayerAudioActionUtility.PlaySequential(
+                Owner,
+                m_attackAudioActionID);
+
+        if (hasPlayed ||
+            m_attackAudioActionID !=
+                PlayerAudioActionID.ATTACKING_BOOST)
+        {
+            return;
+        }
+
+        m_attackAudioActionID =
+            PlayerAudioActionID.ATTACKING_NORMAL;
+
+        PlayerAudioActionUtility.PlaySequential(
+            Owner,
+            m_attackAudioActionID);
+    }
+
+    /// <summary>
+    /// 指定した継続音から現在の攻撃音へ
+    /// クロスフェードを試みます。
+    /// </summary>
+    /// <param name="sourceActionID">遷移元ActionID。</param>
+    /// <returns>
+    /// true：クロスフェードを開始しました。
+    /// false：遷移元が未再生、または開始できませんでした。
+    /// </returns>
+    private bool TryCrossFadeAttackFrom(
+        PlayerAudioActionID sourceActionID)
+    {
+        if (!PlayerAudioActionUtility.IsSequentialPlaying(
+                Owner,
+                sourceActionID))
+        {
+            return false;
+        }
+
+        if (PlayerAudioActionUtility.CrossFadeSequential(
+                Owner,
+                sourceActionID,
+                m_attackAudioActionID))
+        {
+            return true;
+        }
+
+        // ブースト攻撃音が未登録の場合は、
+        // 通常攻撃音へクロスフェードします。
+        if (m_attackAudioActionID ==
+                PlayerAudioActionID.ATTACKING_BOOST &&
+            PlayerAudioActionUtility.CrossFadeSequential(
+                Owner,
+                sourceActionID,
+                PlayerAudioActionID.ATTACKING_NORMAL))
+        {
+            m_attackAudioActionID =
+                PlayerAudioActionID.ATTACKING_NORMAL;
+
+            return true;
+        }
+
+        PlayerAudioActionUtility.StopSequential(
+            Owner,
+            sourceActionID,
+            true);
+
+        return false;
+    }
 
     /// <summary>
     /// 攻撃を継続できるか確認します。

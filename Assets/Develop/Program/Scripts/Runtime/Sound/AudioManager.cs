@@ -13,6 +13,26 @@ public class AudioManager : MonoBehaviour
     private const float MIN_VOLUME_DB = -80.0f;
     private const float DECIBEL_MULTIPLIER = 20.0f;
 
+#if UNITY_EDITOR
+    [SerializeField, Header("音声診断（Editor限定）")]
+    private bool m_enablePlaybackDiagnostics = false;
+#endif
+
+    /// <summary>
+    /// Editor内の音声診断ログが有効か取得します。
+    /// </summary>
+    internal static bool IsPlaybackDiagnosticsEnabled
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return Instance != null && Instance.m_enablePlaybackDiagnostics;
+#else
+            return false;
+#endif
+        }
+    }
+
     /// <summary>
     /// 共通の音声管理者を取得します。
     /// </summary>
@@ -27,7 +47,13 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioMixerGroup m_bgmGroup;
     [SerializeField] private AudioMixerGroup m_seInGameGroup;
     [SerializeField] private AudioMixerGroup m_seSystemGroup;
+    [SerializeField] private AudioMixerGroup m_sePlayerGroup;
     [SerializeField] private AudioMixerGroup m_voiceGroup;
+    [SerializeField] private AudioMixerGroup m_id1;
+    [SerializeField] private AudioMixerGroup m_id2;
+    [SerializeField] private AudioMixerGroup m_id3;
+    [SerializeField] private AudioMixerGroup m_id4;
+    [SerializeField] private AudioMixerGroup m_id5;
 
     [Header("ポーズ中も再生する音声カテゴリ")]
     [SerializeField] private bool m_keepBgmPlayingDuringPause = true;
@@ -405,10 +431,34 @@ public class AudioManager : MonoBehaviour
         if (loopOverride.HasValue) node.SetLoop(loopOverride.Value);
         node.SetVolumeMultiplier(initialVolumeMultiplier);
 
+#if UNITY_EDITOR
+        if (m_enablePlaybackDiagnostics)
+        {
+            Debug.Log(
+                $"[AudioTrace:PLAY_REQUEST] ID={id}, Node={node.GetInstanceID()}, " +
+                $"Version={node.PlaybackVersion}, BaseVolume={data.m_volume:F3}, " +
+                $"InitialMultiplier={initialVolumeMultiplier:F3}, " +
+                $"Category={data.m_category}, LoopOverride={loopOverride}, " +
+                $"ListenerPaused={AudioListener.pause}",
+                node);
+        }
+#endif
+
         // 再生終了を見逃さないように、Playより前にハンドルを登録します。
-        AudioPlayHandle handle = new AudioPlayHandle(node);
+        AudioPlayHandle handle = new AudioPlayHandle(node, id);
         node.SetPlaybackFinishedCallback(handle.NotifyFinished);
         playAction(node);
+
+#if UNITY_EDITOR
+        if (m_enablePlaybackDiagnostics)
+        {
+            Debug.Log(
+                $"[AudioTrace:PLAY_STARTED] ID={id}, Node={node.GetInstanceID()}, " +
+                $"Version={node.PlaybackVersion}, IsActive={node.IsPlaybackActive}, " +
+                $"IsPlaying={node.IsPlaying}, DSP={AudioSettings.dspTime:F3}",
+                node);
+        }
+#endif
         return handle;
     }
 
@@ -476,6 +526,12 @@ public class AudioManager : MonoBehaviour
             SoundCategory.BGM => m_bgmGroup,
             SoundCategory.SE_InGame => m_seInGameGroup,
             SoundCategory.Voice => m_voiceGroup,
+            SoundCategory.SE_InGame_Player => m_sePlayerGroup,
+            SoundCategory.ID_1 => m_id1,
+            SoundCategory.ID_2 => m_id2,
+            SoundCategory.ID_3 => m_id3,
+            SoundCategory.ID_4 => m_id4,
+            SoundCategory.ID_5 => m_id5,
             _ => m_seSystemGroup,
         };
     }

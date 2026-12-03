@@ -64,6 +64,10 @@ public abstract class PlayerBoostChargingState
     // 状態遷移後の遅延コールバックによる誤更新を防止します。
     private bool m_isChargeEffectActive;
 
+    // 別シーケンスへのクロスフェードで
+    // チャージ音の停止をController側へ任せているか
+    private bool m_isAudioTransitionHandled;
+
     /// <summary>
     /// 現在のチャージ割合を取得します。
     /// </summary>
@@ -98,14 +102,7 @@ public abstract class PlayerBoostChargingState
 
     protected override void OnStartState()
     {
-        // 通常移動音からチャージ音へ切り替えるため、
-        // 移動側の終了音は鳴らさず即時停止します。
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.WALKING,
-            true);
-
-
+        m_isAudioTransitionHandled = false;
 
         // Stateの再入時もID登録が重複しないように初期化します。
         m_effectMap.Clear();
@@ -165,9 +162,8 @@ public abstract class PlayerBoostChargingState
             currentSpeedAtChargeStart *
             m_parameterAsset.ChargeMoveSpeedRate;
 
-        PlayerAudioActionUtility.PlaySequential(
-    Owner,
-     PlayerAudioActionUtility.GetChargeActionID(m_startedFromStationary));
+        StartChargeAudio();
+
         // --------------------------------------------------------
         // チャージ開始時の移動方向を取得
         // --------------------------------------------------------
@@ -339,6 +335,55 @@ public abstract class PlayerBoostChargingState
     }
 
     /// <summary>
+    /// 開始形態に対応するチャージ音を開始します。
+    /// 移動チャージでは、歩行音が継続中なら
+    /// walk_Loopからcharge_Inへクロスフェードします。
+    /// </summary>
+    private void StartChargeAudio()
+    {
+        PlayerAudioActionID chargeActionID =
+            PlayerAudioActionUtility.GetChargeActionID(
+                m_startedFromStationary);
+
+        // V_RUNNING側などで先にクロスフェード開始済みなら、
+        // ここでは重複再生しません。
+        if (PlayerAudioActionUtility.IsSequentialPlaying(
+                Owner,
+                chargeActionID))
+        {
+            return;
+        }
+
+        if (!m_startedFromStationary &&
+            PlayerAudioActionUtility.IsSequentialPlaying(
+                Owner,
+                PlayerAudioActionID.WALKING))
+        {
+            bool hasCrossFaded =
+                PlayerAudioActionUtility.CrossFadeSequential(
+                    Owner,
+                    PlayerAudioActionID.WALKING,
+                    chargeActionID);
+
+            if (hasCrossFaded)
+            {
+                return;
+            }
+
+            // クロスフェードを開始できなかった場合は、
+            // 旧音を残さないよう従来どおり即時停止します。
+            PlayerAudioActionUtility.StopSequential(
+                Owner,
+                PlayerAudioActionID.WALKING,
+                true);
+        }
+
+        PlayerAudioActionUtility.PlaySequential(
+            Owner,
+            chargeActionID);
+    }
+
+    /// <summary>
     /// チャージ状態から離れるとき、終了通知を解除してエフェクトを停止します。
     /// </summary>
     private void StopChargeEffects()
@@ -489,15 +534,15 @@ public abstract class PlayerBoostChargingState
         {
             m_speedLogElapsedTime = 0.0f;
 
-            Debug.Log(
-                $"[PlayerBoostChargingState] " +
-                $"チャージ={ChargeRate:P1} " +
-                $"実速度={Owner.Motor.HorizontalSpeed:F2} " +
-                $"固定速度={m_chargeSpeed:F2} " +
-                $"開始時速度倍率={m_parameterAsset.ChargeMoveSpeedRate:F2} " +
-                $"設定={m_parameterAsset.name} " +
-                $"曲がりやすさ={currentDriftTurnSpeed:F1}deg/s",
-                Owner);
+            //Debug.Log(
+            //    $"[PlayerBoostChargingState] " +
+            //    $"チャージ={ChargeRate:P1} " +
+            //    $"実速度={Owner.Motor.HorizontalSpeed:F2} " +
+            //    $"固定速度={m_chargeSpeed:F2} " +
+            //    $"開始時速度倍率={m_parameterAsset.ChargeMoveSpeedRate:F2} " +
+            //    $"設定={m_parameterAsset.name} " +
+            //    $"曲がりやすさ={currentDriftTurnSpeed:F1}deg/s",
+            //    Owner);
         }
     }
 
@@ -605,10 +650,15 @@ public abstract class PlayerBoostChargingState
     /// </summary>
     protected override void OnExitState()
     {
+        // 別の継続音へクロスフェードしていない場合だけ、
         // チャージ継続音を終了音へ遷移させます。
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionUtility.GetChargeActionID(m_startedFromStationary));
+        if (!m_isAudioTransitionHandled)
+        {
+            PlayerAudioActionUtility.StopSequential(
+                Owner,
+                PlayerAudioActionUtility.GetChargeActionID(
+                    m_startedFromStationary));
+        }
 
         // State終了後にエフェクトの終了通知で次段階へ進まないよう解除します。
         StopChargeEffects();
@@ -685,8 +735,27 @@ public abstract class PlayerBoostChargingState
             $"チャージ率{ChargeRate:P1} → 通常歩行へ遷移",
             Owner);
 
-        Owner.VGaugePlaceModel.SetGaugeRate(0.0f);
+        Owner.VGaugePlaceModel.SetGaugeRate(
+            0.0f);
 
-        Machine.ChangeState<PlayerWalkingState>();
+        // 移動チャージから通常歩行へ戻る場合は、
+        // walk_Inを再生せずwalk_Loopへ直接つなぎます。
+        // 停止チャージ失敗では従来どおりwalk_Inを使用します。
+        if (!m_startedFromStationary)
+        {
+            PlayerAudioActionID chargeActionID =
+                PlayerAudioActionUtility.GetChargeActionID(
+                    false);
+
+            m_isAudioTransitionHandled =
+                PlayerAudioActionUtility
+                    .CrossFadeSequentialToLoop(
+                        Owner,
+                        chargeActionID,
+                        PlayerAudioActionID.WALKING);
+        }
+
+        Machine.ChangeState<
+            PlayerWalkingState>();
     }
 }

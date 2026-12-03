@@ -192,12 +192,25 @@ public sealed class PlayerStatusProvider : MonoBehaviour
             m_monitor.HasGroundSurface
                 ? m_monitor.GroundNormal
                 : Vector3.up;
+
+        // ブレーキは通常歩行中の地上移動だけを演出へ公開します。
+        // Motor側に値が残っていても、別Stateではfalseになります。
+        PlayerConditionFlags brakeRequiredConditions =
+            PlayerConditionFlags.GROUNDED |
+            PlayerConditionFlags.WALKING;
+
+        bool isBraking =
+            m_motor.IsBraking &&
+            (conditions & brakeRequiredConditions) ==
+                brakeRequiredConditions;
+
         return new PlayerStatusSnapshot(
             conditions,
             m_motor.Position,
             velocity,
             horizontalVelocity,
             m_motor.MaxMoveSpeed,
+            isBraking,
             groundNormal,
             m_monitor.GroundSlopeAngle,
             m_monitor.GroundCollider,
