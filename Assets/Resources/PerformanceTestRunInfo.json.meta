@@ -1,12 +1,6 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Resources/PerformanceTestRunInfo.json.meta
 guid: 3856510db13b0a34597c3b419c3d7c9f
 TextScriptImporter:
-========
-guid: 62f4d0f1c6130ac40b6c1c1faeba51d5
-folderAsset: yes
-DefaultImporter:
->>>>>>>> InGameRoot:Assets/Develop/Program/Scripts/Runtime/Gameplay/Characters/Player/Attack.meta
   externalObjects: {}
   userData: 
   assetBundleName: 
