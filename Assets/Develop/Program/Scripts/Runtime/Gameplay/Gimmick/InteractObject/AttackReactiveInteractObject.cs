@@ -52,6 +52,10 @@ public sealed class AttackReactiveInteractObject : MonoBehaviour,
     [Tooltip("最初に吹き飛ぶまでは物理的に動かない状態にします。")]
     private bool m_startAsKinematic = true;
 
+    [SerializeField, Range(0.0f, 1.0f)]
+    [Tooltip("吹き飛び後にPlayerが接触した際の、Playerの押し込み速度倍率です。1は従来どおり、0は移動入力による押し込みを止めます。")]
+    private float m_playerContactPushMultiplier = 1.0f;
+
     [SerializeField]
     [Tooltip("親階層のTransform同期で物理移動が上書きされないよう、物理開始時に親から切り離します。")]
     private bool m_detachFromParentForPhysics = true;
@@ -135,6 +139,35 @@ public sealed class AttackReactiveInteractObject : MonoBehaviour,
 
     /// <summary>一度以上吹き飛ばされたか取得します。</summary>
     public bool HasBeenLaunched => m_hasBeenLaunched;
+
+    /// <summary>吹き飛び後のPlayer接触時に適用する移動速度倍率を取得します。</summary>
+    public float PlayerContactPushMultiplier =>
+        m_hasBeenLaunched && m_rigidbody != null && !m_rigidbody.isKinematic
+            ? m_playerContactPushMultiplier
+            : 1.0f;
+
+    /// <summary>レール上のPlayerに接触したとき、移動済みの本体を進行方向へ押します。</summary>
+    /// <param name="railVelocity">Playerのレール上での移動速度。</param>
+    /// <returns>true：レール移動を妨げない対象。false：まだ押し出せない対象。</returns>
+    public bool TryPushAlongRail(Vector3 railVelocity)
+    {
+        if (!isActiveAndEnabled || !m_hasBeenLaunched ||
+            m_rigidbody == null || m_rigidbody.isKinematic)
+        {
+            return false;
+        }
+
+        float speed = railVelocity.magnitude;
+        if (speed > DIRECTION_EPSILON)
+        {
+            Vector3 direction = railVelocity / speed;
+            float additionalSpeed = Mathf.Max(
+                0.0f, speed - Vector3.Dot(m_rigidbody.linearVelocity, direction));
+            m_rigidbody.linearVelocity += direction * additionalSpeed;
+        }
+
+        return true;
+    }
 
     /// <summary>必要な参照を取得し、初期物理状態を設定します。</summary>
     private void Awake()
@@ -733,6 +766,7 @@ public sealed class AttackReactiveInteractObject : MonoBehaviour,
             Mathf.Max(0.0f, m_launchImpulseMultiplier);
         m_playerFacingCorrectionRate =
             Mathf.Clamp01(m_playerFacingCorrectionRate);
+        m_playerContactPushMultiplier = Mathf.Clamp01(m_playerContactPushMultiplier);
         m_upwardDirectionRate = Mathf.Clamp01(m_upwardDirectionRate);
         m_settleDuration = Mathf.Max(0.0f, m_settleDuration);
         m_maxSettleLinearSpeed = Mathf.Max(0.0f, m_maxSettleLinearSpeed);

@@ -1065,6 +1065,10 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1926818276843518819, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
+      propertyPath: m_playerContactPushMultiplier
+      value: 0.75
+      objectReference: {fileID: 0}
     - target: {fileID: 2095043191216377023, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: 'm_members.Array.data[4]'
       value: 
@@ -1096,6 +1100,10 @@ PrefabInstance:
     - target: {fileID: 3116833023865502009, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 3677077358498625626, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
+      propertyPath: m_playerContactPushMultiplier
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 3915712559532554719, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_destroyedEvent.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -1149,6 +1157,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 12
       objectReference: {fileID: 0}
+    - target: {fileID: 5745650394388602294, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
+      propertyPath: m_playerContactPushMultiplier
+      value: 0.75
+      objectReference: {fileID: 0}
     - target: {fileID: 5759015278649229344, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_Mesh
       value: 
@@ -1172,6 +1184,10 @@ PrefabInstance:
     - target: {fileID: 6579465761949460617, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_Layer
       value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 6780698935310209745, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
+      propertyPath: m_playerContactPushMultiplier
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 7129948884304992901, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_Mesh
@@ -1232,6 +1248,10 @@ PrefabInstance:
     - target: {fileID: 8013514554342886953, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_Mesh
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 8307897444382427128, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
+      propertyPath: m_playerContactPushMultiplier
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 8438582263145932568, guid: 6320066f71809c34c868d1ac0d5458bc, type: 3}
       propertyPath: m_Mesh
@@ -3196,7 +3216,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2449468273121982850, guid: c5ac0936eceb59143b96088b4afaaebf, type: 3}
       propertyPath: m_text
-      value: "\u9577\u62BC\u3057\u3000\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8"
+      value: "\u9577\u62BC\u3057\uFF1A\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8"
       objectReference: {fileID: 0}
     - target: {fileID: 2449468273121982850, guid: c5ac0936eceb59143b96088b4afaaebf, type: 3}
       propertyPath: m_fontColor.b
@@ -3348,7 +3368,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7562551999656155764, guid: c5ac0936eceb59143b96088b4afaaebf, type: 3}
       propertyPath: m_text
-      value: "\u9577\u62BC\u3057\u3000\u30D6\u30FC\u30B9\u30C8\u653B\u6483"
+      value: "\u9577\u62BC\u3057\uFF1A\u30D6\u30FC\u30B9\u30C8\u653B\u6483"
       objectReference: {fileID: 0}
     - target: {fileID: 7562551999656155764, guid: c5ac0936eceb59143b96088b4afaaebf, type: 3}
       propertyPath: m_fontColor.b
@@ -5053,7 +5073,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2761058099076643044, guid: a5f49f1156875d14bba1b3e3d0b7c38b, type: 3}
       propertyPath: m_text
-      value: "\u30EC\u30FC\u30EB\u306B\u63A5\u89E6\u3000\u30EC\u30FC\u30EB\u30B0\u30E9\u30A4\u30F3\u30C9"
+      value: "\u30EC\u30FC\u30EB\u306B\u63A5\u89E6\uFF1A\u30EC\u30FC\u30EB\u30B0\u30E9\u30A4\u30F3\u30C9"
       objectReference: {fileID: 0}
     - target: {fileID: 2761058099076643044, guid: a5f49f1156875d14bba1b3e3d0b7c38b, type: 3}
       propertyPath: m_fontColor.b
@@ -7272,7 +7292,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2761058099076643044, guid: a5f49f1156875d14bba1b3e3d0b7c38b, type: 3}
       propertyPath: m_text
-      value: "\u9577\u62BC\u3057\u3000\u653B\u6483"
+      value: "\u9577\u62BC\u3057\uFF1A\u653B\u6483"
       objectReference: {fileID: 0}
     - target: {fileID: 2761058099076643044, guid: a5f49f1156875d14bba1b3e3d0b7c38b, type: 3}
       propertyPath: m_fontColor.b
