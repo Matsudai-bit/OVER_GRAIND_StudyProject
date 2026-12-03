@@ -34,10 +34,6 @@ public sealed class PlayerGrindingState
     // ForcesEscapeが無効なレール搭乗中に一時停止したPlayer CapsuleCollider
     private CapsuleCollider m_disabledPlayerCapsuleCollider;
 
-    // 次の継続音へクロスフェード中で、
-    // RAIL_GRINDINGの停止をController側へ任せているか
-    private bool m_isAudioTransitionHandled;
-
     /// <summary>
     /// 通常のレール検出からグラインドを開始します。
     /// </summary>
@@ -81,8 +77,6 @@ public sealed class PlayerGrindingState
     /// </summary>
     protected override void OnStartState()
     {
-        m_isAudioTransitionHandled = false;
-
         if (m_rail == null &&
             !m_isResuming)
         {
@@ -92,7 +86,15 @@ public sealed class PlayerGrindingState
 
         Owner.InputReader.ConsumeJumpPress();
 
-        StartRailGrindingAudio();
+        // 通常移動音からレールグラインド音へ切り替えます。
+        PlayerAudioActionUtility.StopSequential(
+            Owner,
+            PlayerAudioActionID.WALKING,
+            true);
+
+        PlayerAudioActionUtility.PlaySequential(
+            Owner,
+            PlayerAudioActionID.RAIL_GRINDING);
 
         Owner.AnimationPresenter
             .PlayRailGrindAnimation();
@@ -146,22 +148,10 @@ public sealed class PlayerGrindingState
 
         RestorePlayerCapsuleCollider();
 
-        if (m_charge != null &&
-            !Owner.GrindController.IsCollisionExiting)
+        if (m_charge != null && !Owner.GrindController.IsCollisionExiting)
         {
-            CompleteChargeDash(
-                travelDirection);
-
-            m_isAudioTransitionHandled =
-                PlayerAudioActionUtility
-                    .CrossFadeSequential(
-                        Owner,
-                        PlayerAudioActionID.RAIL_GRINDING,
-                        PlayerAudioActionID.V_RUNNING);
-
-            Owner.RequestRailStateChange<
-                PlayerBoostDashingState>();
-
+            CompleteChargeDash(travelDirection);
+            Owner.RequestRailStateChange<PlayerBoostDashingState>();
             return;
         }
 
@@ -219,76 +209,20 @@ public sealed class PlayerGrindingState
         m_charge = null;
         RestorePlayerCapsuleCollider();
 
-        if (!m_isAudioTransitionHandled)
-        {
-            PlayerAudioActionUtility.StopSequential(
-                Owner,
-                PlayerAudioActionID.RAIL_GRINDING);
-        }
+        PlayerAudioActionUtility.StopSequential(
+            Owner,
+            PlayerAudioActionID.RAIL_GRINDING);
 
         Owner.AnimationPresenter
             .StopRailGrindAnimation();
     }
 
-    /// <summary>
-    /// レール移動音を開始します。
-    /// 歩行音が継続している場合は、
-    /// walk_Loopからrail_Inへクロスフェードします。
-    /// </summary>
-    private void StartRailGrindingAudio()
-    {
-        if (PlayerAudioActionUtility.IsSequentialPlaying(
-                Owner,
-                PlayerAudioActionID.RAIL_GRINDING))
-        {
-            return;
-        }
-
-        if (PlayerAudioActionUtility.IsSequentialPlaying(
-                Owner,
-                PlayerAudioActionID.WALKING))
-        {
-            bool hasCrossFaded =
-                PlayerAudioActionUtility.CrossFadeSequential(
-                    Owner,
-                    PlayerAudioActionID.WALKING,
-                    PlayerAudioActionID.RAIL_GRINDING);
-
-            if (hasCrossFaded)
-            {
-                return;
-            }
-
-            PlayerAudioActionUtility.StopSequential(
-                Owner,
-                PlayerAudioActionID.WALKING,
-                true);
-        }
-
-        PlayerAudioActionUtility.PlaySequential(
-            Owner,
-            PlayerAudioActionID.RAIL_GRINDING);
-    }
-
-    /// <summary>
-    /// レールジャンプ開始前にチャージを解除し、
-    /// レール音からレールジャンプ音へクロスフェードします。
-    /// </summary>
+    /// <summary>Cancel the current charge and restore normal rail-jump speed.</summary>
     public void CancelChargeForRailJump()
     {
-        m_isAudioTransitionHandled =
-            PlayerAudioActionUtility.CrossFadeSequential(
-                Owner,
-                PlayerAudioActionID.RAIL_GRINDING,
-                PlayerAudioActionID.RAIL_JUMPING);
+        if (m_charge == null) return;
 
-        if (m_charge == null)
-        {
-            return;
-        }
-
-        Owner.GrindController.SetGrindSpeed(
-            m_charge.StartSpeed);
+        Owner.GrindController.SetGrindSpeed(m_charge.StartSpeed);
         m_charge = null;
         Owner.IsBoostSuspended = false;
         Owner.CarriedBoostGaugeRate = 0.0f;

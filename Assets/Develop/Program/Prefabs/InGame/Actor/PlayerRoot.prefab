@@ -91,9 +91,8 @@ GameObject:
   - component: {fileID: 3374592850038445444}
   - component: {fileID: 8044960013436657977}
   - component: {fileID: 2881031088874332113}
+  - component: {fileID: 790158014293187126}
   - component: {fileID: 1787836806285476073}
-  - component: {fileID: 5850979841219765348}
-  - component: {fileID: 713829015460912387}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -386,7 +385,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMotor
   m_parameterAsset: {fileID: 11400000, guid: f2a00000000000000000000000000003, type: 2}
-  m_verticalOnlyStep: 1
   m_movementReference: {fileID: 3994456450058773638}
   m_collisionLiftPreventionMinSpeed: 16
   m_playerCapsuleCollider: {fileID: 4387842518451101578}
@@ -799,20 +797,7 @@ MonoBehaviour:
   m_body: {fileID: 4387842518451101578}
   m_leftChain: {fileID: 5662037775429910053}
   m_rightChain: {fileID: 2455120419258202333}
---- !u!114 &1787836806285476073
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 415096441624393917}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f69b9005c9ecbed45aeafdb07446adaa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AnimationAudioSequentialEventReceiver
-  m_audioController: {fileID: 5163995539221699533}
---- !u!114 &5850979841219765348
+--- !u!114 &790158014293187126
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -830,6 +815,19 @@ MonoBehaviour:
   m_rightRenderer: {fileID: 8478470568389495354}
   m_materialIndex: 0
   m_rightMaterialIndex: 0
+--- !u!114 &1787836806285476073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415096441624393917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f69b9005c9ecbed45aeafdb07446adaa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationAudioSequentialEventReceiver
+  m_audioController: {fileID: 5163995539221699533}
 --- !u!1 &1140236127434773408
 GameObject:
   m_ObjectHideFlags: 0
@@ -5516,30 +5514,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9005071864649424752, guid: 53b1481ac4250cd43acc5cfff402a4e4, type: 3}
   m_PrefabInstance: {fileID: 262406724028549611}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &713829015460912387
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 415096441624393917}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c2e8d6f470c4edcb45d2d6f7308e23a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootIK
-  m_groundLayerMask:
-    serializedVersion: 2
-    m_Bits: 4104
-  m_rayStartHeight: 0.45
-  m_rayDistance: 1.1
-  m_footSoleOffset: 0.08
-  m_maxCorrection: 0.3
-  m_contactHeight: 0.18
-  m_blendSpeed: 12
-  m_heelLength: 0.07
-  m_soleHalfWidth: 0.04
-  m_maxKneeBend: 120
-  m_maxAnkleCorrection: 35
-  m_maxHipCorrection: 45
-  m_angleFadeRange: 15

@@ -33,41 +33,6 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     }
 
     /// <summary>
-    /// STARTを飛ばし、LOOP段階から音声セットを再生します。
-    /// 他の継続音からのクロスフェード開始に使用します。
-    /// </summary>
-    /// <param name="asset">再生する音声セット。</param>
-    /// <param name="emissionPoint">音声発生位置。省略時は既定位置。</param>
-    /// <param name="initialVolumeMultiplier">開始音量倍率（0～1）。</param>
-    /// <returns>停止に使用するハンドル。失敗した場合はnull。</returns>
-    public AudioSequentialHandle PlayFromLoop(
-        AudioSequentialAsset asset,
-        Transform emissionPoint = null,
-        float initialVolumeMultiplier = 1.0f)
-    {
-        if (asset == null)
-        {
-            Debug.LogWarning(
-                "[SequentialAudioPlayer] AudioSequentialAssetが未設定です。",
-                this);
-
-            return null;
-        }
-
-        Transform source =
-            emissionPoint != null
-                ? emissionPoint
-                : GetDefaultEmissionPoint();
-
-        return StartSequence(
-            new AudioSequentialHandle(
-                asset,
-                source),
-            true,
-            initialVolumeMultiplier);
-    }
-
-    /// <summary>
     /// 指定ワールド座標でシーケンスを固定位置3D再生します。
     /// AssetのSpatialModeはこの再生に限り上書きします。
     /// </summary>
@@ -113,55 +78,17 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     /// <summary>
     /// 再生ハンドルを登録し、一連の再生を開始します。
     /// </summary>
-    private AudioSequentialHandle StartSequence(
-        AudioSequentialHandle handle,
-        bool startFromLoop = false,
-        float initialVolumeMultiplier = 1.0f)
+    private AudioSequentialHandle StartSequence(AudioSequentialHandle handle)
     {
-        if (handle == null)
-        {
-            return null;
-        }
+        if (handle == null) return null;
 
         // 再生終了時に管理対象から自動的に除外します。
-        handle.Finished +=
-            OnPlaybackFinished;
-
-        m_activeHandles.Add(
-            handle);
-
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
+        handle.Finished += OnPlaybackFinished;
+        m_activeHandles.Add(handle);
+        if (!handle.Begin())
         {
-            Debug.Log(
-                $"[AudioTrace:SEQUENCE_BEGIN] Handle={handle.GetHashCode()}, " +
-                $"FromLoop={startFromLoop}, " +
-                $"InitialMultiplier={initialVolumeMultiplier:F3}, " +
-                $"ActiveHandleCount={m_activeHandles.Count}", this);
-        }
-#endif
-        bool hasStarted =
-            startFromLoop
-                ? handle.BeginFromLoop(
-                    initialVolumeMultiplier)
-                : handle.Begin();
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
-        {
-            Debug.Log(
-                $"[AudioTrace:SEQUENCE_BEGIN_RESULT] Handle={handle.GetHashCode()}, " +
-                $"Succeeded={hasStarted}, IsActive={handle.IsActive}", this);
-        }
-#endif
-
-        if (!hasStarted)
-        {
-            handle.Finished -=
-                OnPlaybackFinished;
-
-            m_activeHandles.Remove(
-                handle);
-
+            handle.Finished -= OnPlaybackFinished;
+            m_activeHandles.Remove(handle);
             return null;
         }
 
@@ -238,14 +165,6 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     /// </summary>
     public void Stop(AudioSequentialHandle handle)
     {
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
-        {
-            Debug.LogWarning(
-                $"[AudioTrace:SEQUENCE_STOP] Handle={handle?.GetHashCode()}\n" +
-                $"CallStack:\n{System.Environment.StackTrace}", this);
-        }
-#endif
         if (handle != null && m_activeHandles.Contains(handle))
         {
             handle.Stop();
@@ -257,14 +176,6 @@ public sealed class SequentialAudioPlayer : MonoBehaviour
     /// </summary>
     public void StopAllImmediate()
     {
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled && m_activeHandles.Count > 0)
-        {
-            Debug.LogWarning(
-                $"[AudioTrace:SEQUENCE_STOP_ALL] GameObject={name}, Count={m_activeHandles.Count}\n" +
-                $"CallStack:\n{System.Environment.StackTrace}", this);
-        }
-#endif
         AudioSequentialHandle[] handles = m_activeHandles.ToArray();
         m_activeHandles.Clear();
 

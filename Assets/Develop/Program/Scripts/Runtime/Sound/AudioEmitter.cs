@@ -293,14 +293,6 @@ public sealed class AudioEmitter : MonoBehaviour
     /// </summary>
     public void StopSequence(AudioCueId cueId)
     {
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
-        {
-            Debug.LogWarning(
-                $"[AudioTrace:EMITTER_STOP_SEQUENCE] Cue={cueId}\n" +
-                $"CallStack:\n{Environment.StackTrace}", this);
-        }
-#endif
         SequenceRecord[] records = m_activeSequences.ToArray();
         foreach (SequenceRecord record in records)
         {
@@ -344,14 +336,6 @@ public sealed class AudioEmitter : MonoBehaviour
     public void StopCueImmediate(AudioCueId cueId)
     {
         if (cueId == AudioCueId.NONE) return;
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
-        {
-            Debug.LogWarning(
-                $"[AudioTrace:EMITTER_STOP_IMMEDIATE] Cue={cueId}\n" +
-                $"CallStack:\n{Environment.StackTrace}", this);
-        }
-#endif
 
         SequenceRecord[] sequences = m_activeSequences.ToArray();
         foreach (SequenceRecord record in sequences)
@@ -379,14 +363,6 @@ public sealed class AudioEmitter : MonoBehaviour
     /// </summary>
     public void StopAllImmediate()
     {
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
-        {
-            Debug.LogWarning(
-                $"[AudioTrace:EMITTER_STOP_ALL] GameObject={name}\n" +
-                $"CallStack:\n{Environment.StackTrace}", this);
-        }
-#endif
         SequenceRecord[] sequences = m_activeSequences.ToArray();
         foreach (SequenceRecord record in sequences)
         {
@@ -467,22 +443,11 @@ public sealed class AudioEmitter : MonoBehaviour
     }
 
     /// <summary>同じCueIdのシーケンスが再生中かを確認します。</summary>
-    /// <summary>
-    /// 同じCueIdのシーケンスが再生中かを確認します。
-    /// 終了音（END）へ遷移済みのハンドルは重複防止の対象外にします。
-    /// </summary>
-    /// <param name="cueId">確認する音声演出ID。</param>
-    /// <returns>true：STARTまたはLOOPの再生中。</returns>
     private bool HasActiveSequence(AudioCueId cueId)
     {
         foreach (SequenceRecord record in m_activeSequences)
         {
-            if (record.CueId != cueId || record.Handle == null)
-            {
-                continue;
-            }
-
-            if (record.Handle.IsActive && !record.Handle.IsStopping)
+            if (record.CueId == cueId && record.Handle != null && record.Handle.IsActive)
             {
                 return true;
             }
@@ -604,14 +569,6 @@ public sealed class AudioEmitter : MonoBehaviour
 
     private void OnDisable()
     {
-#if UNITY_EDITOR
-        if (AudioManager.IsPlaybackDiagnosticsEnabled)
-        {
-            Debug.LogWarning(
-                $"[AudioTrace:EMITTER_DISABLED] GameObject={name}\n" +
-                $"CallStack:\n{Environment.StackTrace}", this);
-        }
-#endif
         if (m_anchorRegistry != null)
         {
             m_anchorRegistry.BindingsChanged -= OnAnchorBindingsChanged;

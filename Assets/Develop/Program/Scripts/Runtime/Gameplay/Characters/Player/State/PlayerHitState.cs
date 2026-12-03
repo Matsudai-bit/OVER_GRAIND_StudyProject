@@ -31,9 +31,6 @@ public sealed class PlayerHitState : StateBase<PlayerStateMachineComponent>
         PlayerAudioActionUtility
             .StopAllGameplaySequentialImmediate(
                 Owner);
-        PlayerAudioActionUtility.PlayOneShot(
-            Owner,
-            PlayerAudioActionID.HIT_DAMAGE);
 
 
         if (Owner.GrindController.IsGrinding)

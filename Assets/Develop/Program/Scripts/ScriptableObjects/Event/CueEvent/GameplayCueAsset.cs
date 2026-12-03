@@ -3,7 +3,9 @@ using UnityEngine;
 /// <summary>
 /// ゲームプレイ中に発生するCue情報です。
 /// </summary>
-[CreateAssetMenu(fileName = "GameplayCue", menuName = "Game/Gameplay/Gameplay Cue")]
+[CreateAssetMenu(
+    fileName = "GameplayCue",
+    menuName = "Game/Gameplay/Gameplay Cue")]
 public class GameplayCueAsset : ScriptableObject
 {
     // Cueの種類
@@ -14,12 +16,18 @@ public class GameplayCueAsset : ScriptableObject
     [SerializeField, Min(0.0f)]
     private float m_duration = 0.0f;
 
-    /// <summary> Cueの種類を取得します。 </summary>
-    public virtual GameplayCueType CueType => m_cueType;
+    /// <summary>
+    /// Cueの種類を取得します。
+    /// </summary>
+    public GameplayCueType CueType => m_cueType;
 
-    /// <summary> Cueの継続時間を取得します。 </summary>
-    public virtual float Duration => m_duration;
+    /// <summary>
+    /// Cueの継続時間を取得します。
+    /// </summary>
+    public float Duration => m_duration;
 
-    /// <summary> 自動終了するCueか取得します。 </summary>
-    public bool HasDuration => Duration > 0.0f;
+    /// <summary>
+    /// 自動終了するCueか取得します。
+    /// </summary>
+    public bool HasDuration => m_duration > 0.0f;
 }

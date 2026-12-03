@@ -10,12 +10,6 @@ public sealed class PlayerMotor : MonoBehaviour
     private PlayerMotorComponentParameterAsset m_parameterAsset;
 
     // 時間パラメータの最小値
-    [SerializeField, Tooltip("段差を登る際の水平移動を通常の移動処理に任せます。")]
-    private bool m_verticalOnlyStep;
-
-    /// <summary>段差乗り越えで直接加算した高さの累計。表示側の補間補正に使用します。</summary>
-    public float TotalStepHeight { get; private set; }
-
     private const float MIN_TIME = 0.01f;
 
     // 方向ベクトルの有効判定に使用する閾値
@@ -118,9 +112,6 @@ public sealed class PlayerMotor : MonoBehaviour
 
     // 現在使用している最大移動速度
     private float m_currentMaxMoveSpeed;
-
-    // 現在、逆入力によるブレーキ処理中か
-    private bool m_isBraking;
 
     // 初期化済みかどうか
     private bool m_isInitialized;
@@ -317,12 +308,6 @@ public sealed class PlayerMotor : MonoBehaviour
     /// 現在使用している最大移動速度を取得します。
     /// </summary>
     public float MaxMoveSpeed => m_currentMaxMoveSpeed;
-
-    /// <summary>
-    /// 現在、逆入力によるブレーキ処理中か取得します。
-    /// </summary>
-    public bool IsBraking =>
-        m_isBraking;
 
     /// <summary>
     /// 初期化済みかどうかを取得します。
@@ -769,7 +754,6 @@ public sealed class PlayerMotor : MonoBehaviour
         m_verticalVelocityBeforePhysics = initialVelocity.y;
         initialVelocity.y = 0.0f;
         m_horizontalSpeedBeforePhysics = initialVelocity.magnitude;
-        m_isBraking = false;
 
         m_isInitialized = true;
 
@@ -802,10 +786,6 @@ public sealed class PlayerMotor : MonoBehaviour
         {
             return;
         }
-
-        // この物理更新で逆入力ブレーキが成立するまで
-        // ブレーキ状態を解除しておきます。
-        m_isBraking = false;
 
         Vector2 normalizedInput =
             Vector2.ClampMagnitude(
@@ -858,10 +838,6 @@ public sealed class PlayerMotor : MonoBehaviour
                     Vector3.zero,
                     brakeAcceleration *
                     deltaTime);
-
-            // 逆入力ブレーキ処理を実行している間だけ
-            // Motorのブレーキ状態を有効にします。
-            m_isBraking = true;
 
             ApplyHorizontalVelocity(
                 brakingVelocity,
@@ -947,9 +923,6 @@ public sealed class PlayerMotor : MonoBehaviour
         {
             return;
         }
-
-        // 空中移動では地上の逆入力ブレーキ状態を継続しません。
-        m_isBraking = false;
 
         Vector2 normalizedInput =
             Vector2.ClampMagnitude(
@@ -1765,20 +1738,10 @@ public sealed class PlayerMotor : MonoBehaviour
                 m_stepClearanceSkin,
                 0.0f);
 
-        if (m_verticalOnlyStep) forwardStepDistance = 0f;
-
-        // 中心直下に低い床が残っていても、既に持ち上がった本体へ
-        // 床からの段差高さを繰り返し加算しない。
-        float requiredLift = landingHit.point.y + m_stepClearanceSkin -
-            (bottomSphereCenter.y - capsuleRadius);
-        if (requiredLift <= MIN_STEP_HEIGHT)
-        {
-            return FailStep("ALREADY_AT_STEP_HEIGHT: 本体は段差上面の高さに到達しています。");
-        }
-
         Vector3 stepOffset =
             Vector3.up *
-            requiredLift +
+            (stepHeight +
+             m_stepClearanceSkin) +
             horizontalDirection *
             forwardStepDistance;
 
@@ -1793,8 +1756,6 @@ public sealed class PlayerMotor : MonoBehaviour
 
         m_playerRigidbody.position +=
             stepOffset;
-
-        TotalStepHeight += stepOffset.y;
 
         SetStepDebugReason(
             $"SUCCESS: height={stepHeight:F3}m, forward={forwardStepDistance:F3}m, " +

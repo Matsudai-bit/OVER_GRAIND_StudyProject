@@ -2132,7 +2132,42 @@ MonoBehaviour:
       m_Calls: []
   m_isInvokeOnStart: 0
   m_isCallCursorExitForAllButtons: 0
+  m_cursorData:
+  - Cursor: {fileID: 6700493952481506941}
+    CursorMoveAxis: 2
+    MoveAction:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 7072060995316551026}
+          m_TargetAssemblyTypeName: CursorSwayAnimator, Assembly-CSharp
+          m_MethodName: MoveCursor
+          m_Mode: 0
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    StopMoveAction:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 7072060995316551026}
+          m_TargetAssemblyTypeName: CursorSwayAnimator, Assembly-CSharp
+          m_MethodName: Stop
+          m_Mode: 0
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    KeepSelectionWhenLocked: 0
   m_cursor: {fileID: 6700493952481506941}
+  m_cursorMoveAxis: 3
   m_moveAction:
     m_PersistentCalls:
       m_Calls:
@@ -2170,7 +2205,6 @@ MonoBehaviour:
   m_isLockedCursorAnimation: 0
   m_navigateActionRef: {fileID: -8784545083839296357, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_enterActionRef: {fileID: 392368643174621059, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_isLockCursor: 0
 --- !u!1 &6219683342615151846
 GameObject:
   m_ObjectHideFlags: 0
@@ -2818,10 +2852,8 @@ MonoBehaviour:
   m_onFadeOutCompleted:
     m_PersistentCalls:
       m_Calls: []
-  m_pauseChangedEvent: {fileID: 11400000, guid: 6262d3c2684004e48a4b553e32e332f5, type: 2}
+  m_pauseChangedEvent: {fileID: 0}
   m_pauseWindowManager: {fileID: 0}
-  m_pauseSnapshot: {fileID: -2414907479047462366, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
-  m_defaultSnapshot: {fileID: -7918357221249678108, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
 --- !u!114 &3562104658770863250
 MonoBehaviour:
   m_ObjectHideFlags: 0

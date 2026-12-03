@@ -15,7 +15,6 @@ public readonly struct PlayerStatusSnapshot
         Vector3 velocity,
         Vector3 horizontalVelocity,
         float maxMoveSpeed,
-        bool isBraking,
         Vector3 groundNormal,
         float groundSlopeAngle,
         Collider groundCollider,
@@ -28,7 +27,6 @@ public readonly struct PlayerStatusSnapshot
         HorizontalSpeed = horizontalVelocity.magnitude;
         VerticalSpeed = velocity.y;
         MaxMoveSpeed = Mathf.Max(maxMoveSpeed, 0.0f);
-        IsBraking = isBraking;
         GroundNormal = groundNormal;
         GroundSlopeAngle = Mathf.Max(groundSlopeAngle, 0.0f);
         GroundCollider = groundCollider;
@@ -70,11 +68,6 @@ public readonly struct PlayerStatusSnapshot
     /// 現在の最大移動速度を取得します。
     /// </summary>
     public float MaxMoveSpeed { get; }
-
-    /// <summary>
-    /// 現在、地上通常移動中にブレーキしているか取得します。
-    /// </summary>
-    public bool IsBraking { get; }
 
     /// <summary>
     /// 現在の接地面法線を取得します。
