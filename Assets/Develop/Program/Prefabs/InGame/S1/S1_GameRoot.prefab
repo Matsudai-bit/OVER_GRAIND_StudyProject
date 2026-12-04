@@ -28677,6 +28677,10 @@ PrefabInstance:
       propertyPath: m_LocalScale.z
       value: 0.46
       objectReference: {fileID: 0}
+    - target: {fileID: 948411815948999241, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+      propertyPath: m_SceneBindings.Array.data[9].value
+      value: 
+      objectReference: {fileID: 2771425171820062196}
     - target: {fileID: 1026610331348880388, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
       propertyPath: m_Layer
       value: 7
@@ -31749,6 +31753,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 4230209670545325833, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4237256859409231704, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.5863433e-35
@@ -34149,6 +34157,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 7020086340555978445, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7030734614495717830, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
       propertyPath: m_Layer
       value: 7
@@ -36009,6 +36021,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7530342890525083957, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3274394857507544096}
+    - targetCorrespondingSourceObject: {fileID: 4733493718215023619, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2771425171820062196}
   m_SourcePrefab: {fileID: 100100000, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
 --- !u!1773428102 &187639991612856781 stripped
 ParentConstraint:
@@ -36230,6 +36245,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6807256745615477346, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
   m_PrefabInstance: {fileID: 9023523400597627198}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2829351952358725290 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6519556556242925460, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+  m_PrefabInstance: {fileID: 9023523400597627198}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28462435d7c398b47aec7d7b7c47c6b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioEmitter
 --- !u!4 &2869313720531409789 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6550528646445414979, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
@@ -36358,6 +36384,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8bd802d219ef604eaf73e266e667b7b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetPoint
+--- !u!1 &4362090059717164349 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4733493718215023619, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+  m_PrefabInstance: {fileID: 9023523400597627198}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2771425171820062196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4362090059717164349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b71091be0b41955499cdc9bcb6bf6cb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioCueTimelineReceiver
+  m_audioEmitter: {fileID: 2829351952358725290}
+  m_director: {fileID: 8075113822742362999}
+  m_stopSequencesOnDirectorStopped: 1
 --- !u!114 &4406902828450983618 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4616621173994147836, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
@@ -36638,6 +36684,11 @@ Transform:
 --- !u!1818360608 &8024477149452942394 stripped
 PositionConstraint:
   m_CorrespondingSourceObject: {fileID: 1325559994932419844, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
+  m_PrefabInstance: {fileID: 9023523400597627198}
+  m_PrefabAsset: {fileID: 0}
+--- !u!320 &8075113822742362999 stripped
+PlayableDirector:
+  m_CorrespondingSourceObject: {fileID: 948411815948999241, guid: 02090478cb89d5b4a8529bf22e33167c, type: 3}
   m_PrefabInstance: {fileID: 9023523400597627198}
   m_PrefabAsset: {fileID: 0}
 --- !u!1773428102 &8135171616606926496 stripped
