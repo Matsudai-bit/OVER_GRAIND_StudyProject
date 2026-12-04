@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Rumble3DSettingsAsset
   m_settings:
     m_spatialBlend: 1
-    m_rolloffMode: 0
+    m_rolloffMode: 2
     m_minDistance: 2
     m_maxDistance: 30
     m_customRolloffCurve:

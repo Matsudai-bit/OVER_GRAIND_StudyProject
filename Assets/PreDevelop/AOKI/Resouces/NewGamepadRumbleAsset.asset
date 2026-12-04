@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e4e5c3822269e244a0def0c489507a3, type: 3}
   m_Name: NewGamepadRumbleAsset
   m_EditorClassIdentifier: Assembly-CSharp::GamepadRumbleAsset
-  lowFrequency: 0.5
-  highFrequency: 0.5
-  duration: 0.2
-  dampingCurve:
+  m_duration: 30
+  m_lowFrequencyStrength: 0.5
+  m_highFrequencyStrength: 0.5
+  m_dampingCurve:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
@@ -39,4 +39,6 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  priority: 0
+  m_priority: 0
+  m_isLoop: 0
+  m_canResumeAfterInterrupt: 1
