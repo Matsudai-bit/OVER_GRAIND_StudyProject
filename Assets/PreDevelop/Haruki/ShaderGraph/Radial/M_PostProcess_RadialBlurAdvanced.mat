@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BlurStrength: 0.00017634808
+    - _BlurStrength: 0.005
     - _DitherStrength: 1
-    - _MaskContrast: 2.5146956
+    - _MaskContrast: 2.5
     - _MaskRadius: 0.2
-    - _SampleCount: 15
+    - _SampleCount: 16
     m_Colors:
     - _BlurCenter: {r: 0.5, g: 0.5, b: 0, a: 0}
   m_BuildTextureStacks: []
