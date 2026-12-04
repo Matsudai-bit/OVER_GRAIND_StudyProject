@@ -2073,10 +2073,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResultRankView
   m_rankImage: {fileID: 6454891327707037629}
-  m_spriteS: {fileID: 21300000, guid: 4ff23c69a785eee4a854995b66df8070, type: 3}
+  m_spriteS: {fileID: 21300000, guid: a27856ade91d3514c9640ed3f6ecf938, type: 3}
   m_spriteA: {fileID: 21300000, guid: 4ff23c69a785eee4a854995b66df8070, type: 3}
-  m_spriteB: {fileID: 21300000, guid: 4ff23c69a785eee4a854995b66df8070, type: 3}
-  m_spriteC: {fileID: 21300000, guid: 4ff23c69a785eee4a854995b66df8070, type: 3}
+  m_spriteB: {fileID: 21300000, guid: 08557a2399c296c43b996903bfe6c385, type: 3}
+  m_spriteC: {fileID: 21300000, guid: 53686f18623a2dd4da3d4b698e76a5dc, type: 3}
   m_popTarget: {fileID: 5213260706219178432}
   m_startScaleMultiplier: 2
   m_popDuration: 0.7
@@ -2903,13 +2903,12 @@ MonoBehaviour:
   - {fileID: 685041793266686237}
   - {fileID: 7620859828010770263}
   m_buttonSelector: {fileID: 1431134514382496822}
-  m_nextStageButton: {fileID: 3933578597673242051}
+  m_nextStageButton: {fileID: 0}
   m_nextStageVisual: {fileID: 685041793266686237}
   m_nextStageImage: {fileID: 1084441332295512642}
   m_nextStageUnselectedSprite: {fileID: 21300000, guid: a63abcedb67ac0f4f929042b1fb2ee00, type: 3}
   m_nextStageSelectedSprite: {fileID: 21300000, guid: 029db09b108f504468ce9777e6a9f1f3, type: 3}
   m_slideOffset: 0
-  m_stageSelectButton: {fileID: 2014768155917709321}
   m_stageSelectVisual: {fileID: 5014226259967938351}
   m_stageSelectFrameImage: {fileID: 4448062952209148767}
   m_fadeOutScale: {x: 1.2, y: 1.2}
@@ -2918,6 +2917,36 @@ MonoBehaviour:
   m_loopSlideAmount: 10
   m_loopScaleAmount: {x: 1.05, y: 1.2}
   m_useUnscaledTime: 1
+--- !u!114 &8564097421685996808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7269559830895589620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9850d71a42c885e44821e34c6cd28c5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResultTimeViewNow
+  m_numberSprites:
+  - {fileID: 21300000, guid: 6060aca6487557c46a83191e256f2bc8, type: 3}
+  - {fileID: 21300000, guid: c8bc683be4c51d94a9c1008c3cc388ed, type: 3}
+  - {fileID: 21300000, guid: 7be7e50965bde1d47a1ae5e2594ab38b, type: 3}
+  - {fileID: 21300000, guid: 1850b9bd365aa14468f4faea657ba946, type: 3}
+  - {fileID: 21300000, guid: ee9638b3cbc65ae4d9f690502e6c9bfc, type: 3}
+  - {fileID: 21300000, guid: bdf7b86479d7104418664c0d8925ece0, type: 3}
+  - {fileID: 21300000, guid: 71957b8d0606616478241a80f688b648, type: 3}
+  - {fileID: 21300000, guid: b1ec15f0e857fd64b985efb40c76076d, type: 3}
+  - {fileID: 21300000, guid: 4e88751ee02e32a41911c8de7890be9d, type: 3}
+  - {fileID: 21300000, guid: 24dfbaa04b0c8014d94de334c1b286eb, type: 3}
+  m_min10Image: {fileID: 3899297224954497666}
+  m_min1Image: {fileID: 8437161188256772896}
+  m_sec10Image: {fileID: 1681369166660073395}
+  m_sec1Image: {fileID: 8814806763514449603}
+  m_ms10Image: {fileID: 4826980681228792000}
+  m_ms1Image: {fileID: 2732247100235677782}
+  m_autoPreserveAspect: 1
 --- !u!114 &7010031702302808064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3084,36 +3113,6 @@ MonoBehaviour:
   m_DefaultActionMap: UI
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
---- !u!114 &8564097421685996808
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7269559830895589620}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9850d71a42c885e44821e34c6cd28c5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ResultTimeViewNow
-  m_numberSprites:
-  - {fileID: 21300000, guid: 6060aca6487557c46a83191e256f2bc8, type: 3}
-  - {fileID: 21300000, guid: c8bc683be4c51d94a9c1008c3cc388ed, type: 3}
-  - {fileID: 21300000, guid: 7be7e50965bde1d47a1ae5e2594ab38b, type: 3}
-  - {fileID: 21300000, guid: 1850b9bd365aa14468f4faea657ba946, type: 3}
-  - {fileID: 21300000, guid: ee9638b3cbc65ae4d9f690502e6c9bfc, type: 3}
-  - {fileID: 21300000, guid: bdf7b86479d7104418664c0d8925ece0, type: 3}
-  - {fileID: 21300000, guid: 71957b8d0606616478241a80f688b648, type: 3}
-  - {fileID: 21300000, guid: b1ec15f0e857fd64b985efb40c76076d, type: 3}
-  - {fileID: 21300000, guid: 4e88751ee02e32a41911c8de7890be9d, type: 3}
-  - {fileID: 21300000, guid: 24dfbaa04b0c8014d94de334c1b286eb, type: 3}
-  m_min10Image: {fileID: 3899297224954497666}
-  m_min1Image: {fileID: 8437161188256772896}
-  m_sec10Image: {fileID: 1681369166660073395}
-  m_sec1Image: {fileID: 8814806763514449603}
-  m_ms10Image: {fileID: 4826980681228792000}
-  m_ms1Image: {fileID: 2732247100235677782}
-  m_autoPreserveAspect: 1
 --- !u!1 &7653019784755202891
 GameObject:
   m_ObjectHideFlags: 0
