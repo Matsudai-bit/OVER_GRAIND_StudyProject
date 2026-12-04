@@ -5,40 +5,40 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/SplashScene.unity
     guid: 4bf0c91ec9f13af4a9aa3ab4c7c1b317
   - enabled: 1
     path: Assets/Develop/Scenes/InGame/TutorialScene.unity
     guid: 8ea5d38a85e39d04984c5fd07fa6ca8e
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/OpningScene.unity
     guid: 23b322227179eb347ac3acf1c0eba1c1
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/TitleScene.unity
     guid: 6c5c05116be14f8429b1101b3b4cb8e8
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/CreditScene.unity
     guid: 0aa3197a63a636d4d8021cf5ecf66653
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/StageSelectScene.unity
     guid: 59917ac1b315861448b65eb917309bfe
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/PromotionalScene.unity
     guid: d368a2dae41390345bb95b0822bde319
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/InGame/InGameScene_Stage1.unity
     guid: 8db61245664faa5478efedcc8c43888b
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/ManualScene.unity
     guid: 0dfa714076443dd40ad1c11ef2cc1d73
-  - enabled: 1
+  - enabled: 0
     path: Assets/PreDevelop/Rikuuu/Prot_UserSupport/UserSupportScene.unity
     guid: 7af2626a79d39634c86d8c09f7c39e5c
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/LoadingScene.unity
     guid: b709ef23f171bde4580f7d472d99de19
-  - enabled: 1
+  - enabled: 0
     path: Assets/Develop/Scenes/OutGame/CreditScene_ToTitle.unity
     guid: b405d410dad6e2d42a5cb05a149e5e6b
   m_configObjects:
