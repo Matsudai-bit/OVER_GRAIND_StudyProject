@@ -17,7 +17,7 @@ public class CursorSwayAnimator : MonoBehaviour
     // Tween
     private Tween m_cursorTween;
 
-    private void Start()
+    private void Awake()
     {
         // RectTransform�̎擾
         m_cursorTransform = GetComponent<RectTransform>();

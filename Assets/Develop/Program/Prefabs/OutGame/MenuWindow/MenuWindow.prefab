@@ -510,7 +510,7 @@ MonoBehaviour:
   - ElementType: 1
     Content: Charge
   - ElementType: 2
-    Content: "\u9577\u62BC\u3057\u3000\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8(\u52D5)"
+    Content: "\u9577\u62BC\u3057"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -650,7 +650,7 @@ MonoBehaviour:
   m_videoPlayer: {fileID: 21101836291785871}
   m_elements:
   - ElementType: 2
-    Content: "\u30EC\u30FC\u30EB\u306B\u63A5\u89E6\u3000\u30EC\u30FC\u30EB\u30B0\u30E9\u30A4\u30F3\u30C9"
+    Content: "\u30EC\u30FC\u30EB\u306B\u63A5\u89E6\u3059\u308B\u3068\u81EA\u52D5\u3067\u79FB\u52D5"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -914,6 +914,7 @@ MonoBehaviour:
         m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -1949,6 +1950,7 @@ MonoBehaviour:
           m_CallState: 2
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 1
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -2092,8 +2094,6 @@ MonoBehaviour:
     Content: "\u30EC\u30FC\u30EB\u4E0A\u3067"
   - ElementType: 1
     Content: Jump
-  - ElementType: 2
-    Content: "\u3000\u30EC\u30FC\u30EB\u30B8\u30E3\u30F3\u30D7"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -2649,8 +2649,12 @@ MonoBehaviour:
   m_video: {fileID: 32900000, guid: f8ca611bc8030b848bd8b9c6b70c47b6, type: 3}
   m_videoPlayer: {fileID: 21101836291785871}
   m_elements:
+  - ElementType: 2
+    Content: "\u901F\u5EA6\u3092\u8CAF\u3081\u3066"
   - ElementType: 1
     Content: Attack
+  - ElementType: 2
+    Content: "\u9577\u62BC\u3057"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -2900,8 +2904,6 @@ MonoBehaviour:
   m_elements:
   - ElementType: 1
     Content: Move
-  - ElementType: 2
-    Content: "\u3000\u79FB\u52D5"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -3029,6 +3031,7 @@ MonoBehaviour:
         m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -3665,8 +3668,6 @@ MonoBehaviour:
   m_elements:
   - ElementType: 1
     Content: Jump
-  - ElementType: 2
-    Content: "\u3000\u30B8\u30E3\u30F3\u30D7"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -3972,6 +3973,7 @@ MonoBehaviour:
         m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 0
   m_isVerticalNavigation: 1
@@ -4886,6 +4888,7 @@ MonoBehaviour:
         m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -5301,7 +5304,7 @@ MonoBehaviour:
   - ElementType: 1
     Content: Attack
   - ElementType: 2
-    Content: "\u9577\u62BC\u3057\u3000\u653B\u6483"
+    Content: "\u9577\u62BC\u3057"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -5869,6 +5872,7 @@ MonoBehaviour:
           m_CallState: 2
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 1
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -6079,6 +6083,7 @@ MonoBehaviour:
           m_CallState: 2
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 1
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -6315,8 +6320,8 @@ MonoBehaviour:
     Content: "\u7ACB\u3061\u6B62\u307E\u3063\u305F\u72B6\u614B\u3067"
   - ElementType: 1
     Content: Charge
-  - ElementType: 1
-    Content: "\u9577\u62BC\u3057\u3000\u30D6\u30FC\u30B9\u30C8\u30C1\u30E3\u30FC\u30B8(\u9759)"
+  - ElementType: 2
+    Content: "\u9577\u62BC\u3057"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -7966,7 +7971,7 @@ MonoBehaviour:
   - ElementType: 1
     Content: Attack
   - ElementType: 2
-    Content: "\u9577\u62BC\u3057\u3000\u7A7A\u4E2D\u653B\u6483(\u98DB\u3073\u51FA\u3057\u4E2D)"
+    Content: "\u9577\u62BC\u3057"
   m_parentObject: {fileID: 8847514102306311526}
   m_image: {fileID: 1538981737402405604, guid: 4be4ae10406baed45b5542917964ba8c, type: 3}
   m_text: {fileID: 7765580297506360851, guid: 8e97bce84a0aa2540b421595f7f1874f, type: 3}
@@ -8140,6 +8145,7 @@ MonoBehaviour:
           m_CallState: 2
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 0
   m_isVerticalNavigation: 1
@@ -9457,6 +9463,7 @@ MonoBehaviour:
         m_Calls: []
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
@@ -9849,6 +9856,7 @@ MonoBehaviour:
           m_CallState: 2
   m_cursorMoveType: 1
   m_cursorMoveSpeed: 1000
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 1
   m_lockOnStart: 1
   m_isVerticalNavigation: 1
