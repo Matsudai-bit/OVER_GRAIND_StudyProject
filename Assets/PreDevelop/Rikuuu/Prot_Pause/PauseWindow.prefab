@@ -476,6 +476,18 @@ MonoBehaviour:
           m_StringArgument: UserSupportScene
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 3832122413812280400}
+        m_TargetAssemblyTypeName: GetContainerController, Assembly-CSharp
+        m_MethodName: BeginAcquire
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: UserSupportScene
+          m_BoolArgument: 0
+        m_CallState: 2
   m_onClickExitAction:
     m_PersistentCalls:
       m_Calls: []
@@ -571,7 +583,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &387605557585829468
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1112,7 +1124,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 103.5}
+  m_AnchoredPosition: {x: 0, y: 117.5}
   m_SizeDelta: {x: 392, y: 91}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7689753109673332553
@@ -2102,7 +2114,19 @@ MonoBehaviour:
         m_CallState: 2
   m_onClickAction:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2397213832096904368}
+        m_TargetAssemblyTypeName: ButtonSelector, Assembly-CSharp
+        m_MethodName: LockCursor
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   m_onClickExitAction:
     m_PersistentCalls:
       m_Calls: []
@@ -2294,6 +2318,18 @@ MonoBehaviour:
           m_StringArgument: UserSupportScene
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 3832122413812280400}
+        m_TargetAssemblyTypeName: GetContainerController, Assembly-CSharp
+        m_MethodName: BeginAcquire
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: UserSupportScene
+          m_BoolArgument: 0
+        m_CallState: 2
   m_onClickExitAction:
     m_PersistentCalls:
       m_Calls: []
@@ -2373,7 +2409,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -290, y: 203.5}
+  m_AnchoredPosition: {x: -290, y: 217.5}
   m_SizeDelta: {x: 26, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4540642915494399665
@@ -2772,6 +2808,7 @@ MonoBehaviour:
   m_activeSwitch:
     m_targets:
     - {fileID: 1249243975751554242}
+    - {fileID: 6311438550151998127}
     m_activateOnFadeIn: 1
     m_deactivateOnFadeOut: 1
     m_applyOnStart: 1
@@ -2781,6 +2818,10 @@ MonoBehaviour:
   m_onFadeOutCompleted:
     m_PersistentCalls:
       m_Calls: []
+  m_pauseChangedEvent: {fileID: 11400000, guid: 6262d3c2684004e48a4b553e32e332f5, type: 2}
+  m_pauseWindowManager: {fileID: 0}
+  m_pauseSnapshot: {fileID: -2414907479047462366, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
+  m_defaultSnapshot: {fileID: -7918357221249678108, guid: 36b75f4ea7917b84fbc07ebe8be884cc, type: 2}
 --- !u!114 &3562104658770863250
 MonoBehaviour:
   m_ObjectHideFlags: 0

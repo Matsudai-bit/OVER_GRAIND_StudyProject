@@ -9,6 +9,8 @@ public class AudioPlayHandle
     // プールで再利用される音源ノードと再生識別番号
     private AudioSourceNode m_node;
     private readonly int m_playbackVersion;
+    private readonly AudioID m_audioId;
+    private bool m_hasLoggedVolumeUpdate;
 
     /// <summary>
     /// 音声終了時に発行されます。boolは自然終了かどうかを示します。
@@ -35,8 +37,19 @@ public class AudioPlayHandle
     /// </summary>
     /// <param name="node">再生ノード。</param>
     public AudioPlayHandle(AudioSourceNode node)
+        : this(node, AudioID.None)
+    {
+    }
+
+    /// <summary>
+    /// 診断用AudioIDを保持する再生ハンドルを生成します。
+    /// </summary>
+    /// <param name="node">再生ノード。</param>
+    /// <param name="audioId">再生するAudioID。</param>
+    public AudioPlayHandle(AudioSourceNode node, AudioID audioId)
     {
         m_node = node;
+        m_audioId = audioId;
         m_playbackVersion = node != null ? node.PlaybackVersion : 0;
     }
 
@@ -45,7 +58,16 @@ public class AudioPlayHandle
     /// </summary>
     public void Stop()
     {
-        if (HasControl()) m_node.StopAndReturnToPool();
+        if (!HasControl()) return;
+#if UNITY_EDITOR
+        if (AudioManager.IsPlaybackDiagnosticsEnabled)
+        {
+            Debug.LogWarning(
+                $"[AudioTrace:HANDLE_STOP] ID={m_audioId}, Node={m_node.GetInstanceID()}, " +
+                $"Version={m_playbackVersion}\nCallStack:\n{Environment.StackTrace}");
+        }
+#endif
+        m_node.StopAndReturnToPool();
     }
 
     /// <summary>
@@ -70,7 +92,18 @@ public class AudioPlayHandle
     /// <param name="multiplier">元音量に対する倍率（0〜1）。</param>
     public void SetVolumeMultiplier(float multiplier)
     {
-        if (HasControl()) m_node.SetVolumeMultiplier(multiplier);
+        if (!HasControl()) return;
+#if UNITY_EDITOR
+        // 初回の更新だけを出力し、フェード中のログ大量発生を避けます。
+        if (!m_hasLoggedVolumeUpdate && AudioManager.IsPlaybackDiagnosticsEnabled)
+        {
+            Debug.Log(
+                $"[AudioTrace:FIRST_VOLUME_UPDATE] ID={m_audioId}, " +
+                $"Node={m_node.GetInstanceID()}, Multiplier={multiplier:F3}");
+            m_hasLoggedVolumeUpdate = true;
+        }
+#endif
+        m_node.SetVolumeMultiplier(multiplier);
     }
 
     /// <summary>
@@ -88,6 +121,15 @@ public class AudioPlayHandle
     /// <param name="completedNaturally">自然終了かどうか。</param>
     internal void NotifyFinished(bool completedNaturally)
     {
+#if UNITY_EDITOR
+        if (AudioManager.IsPlaybackDiagnosticsEnabled)
+        {
+            Debug.LogWarning(
+                $"[AudioTrace:HANDLE_FINISHED] ID={m_audioId}, " +
+                $"Version={m_playbackVersion}, Natural={completedNaturally}\n" +
+                $"CallStack:\n{Environment.StackTrace}");
+        }
+#endif
         m_node = null;
 
         // 外部からの再入を考慮し、通知前に購読先を退避します。

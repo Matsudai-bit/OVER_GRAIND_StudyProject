@@ -128,5 +128,12 @@ public sealed class PlayerJumpAirborneState
     {
         Owner.AnimationPresenter
             .StopJumpAnimation();
+
+        if (Owner.Monitor.IsGrounded)
+        {
+            PlayerAudioActionUtility.PlayOneShot(
+            Owner,
+            PlayerAudioActionID.GROUND_LANDING);
+        }
     }
 }

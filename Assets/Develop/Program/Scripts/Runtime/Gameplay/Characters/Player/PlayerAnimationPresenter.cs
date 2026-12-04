@@ -71,7 +71,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
         public static readonly AnimatorParameterDefinition MoveSpeed =
             new(
                 "MoveSpeed",
-                AnimatorControllerParameterType.Float); 
+                AnimatorControllerParameterType.Float);
         public static readonly AnimatorParameterDefinition VerticalSpeed =
             new(
                 "VerticalSpeed",
@@ -85,7 +85,13 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
         public static readonly AnimatorParameterDefinition IsGrounded =
             new(
                 "IsGrounded",
-                AnimatorControllerParameterType.Bool);    
+                AnimatorControllerParameterType.Bool);
+
+        public static readonly AnimatorParameterDefinition IsBraking =
+            new(
+                "IsBraking",
+                AnimatorControllerParameterType.Bool);
+
         public static readonly AnimatorParameterDefinition HealthValue =
             new(
                 "HealthValue",
@@ -170,7 +176,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
                 "IsMoveCharging",
                 AnimatorControllerParameterType.Bool);
 
-        public static readonly AnimatorParameterDefinition IsChargeAttacking=
+        public static readonly AnimatorParameterDefinition IsChargeAttacking =
             new(
                 "IsChargeAttacking",
                 AnimatorControllerParameterType.Bool);
@@ -215,6 +221,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
             VerticalSpeed,
             HorizonalSpeed,
             IsGrounded,
+            IsBraking,
             JumpStart,
             IsJumping,
             JumpType,
@@ -301,7 +308,7 @@ public sealed class PlayerAnimationPresenter : MonoBehaviour
     // State制御パラメータ
     // ============================================================
 
-  
+
 
     /// <summary>
     /// 指定したジャンプ種別でジャンプアニメーションを開始します。
@@ -755,6 +762,12 @@ status.HealthValue);
             AnimatorParameters.IsGrounded,
             status.HasCondition(
                 PlayerConditionFlags.GROUNDED));
+
+        // PlayerMotor由来のブレーキ状態をAnimatorへ同期します。
+        // ブレーキ中のみtrue、それ以外はfalseです。
+        SetBool(
+            AnimatorParameters.IsBraking,
+            status.IsBraking);
     }
 
     // ============================================================
