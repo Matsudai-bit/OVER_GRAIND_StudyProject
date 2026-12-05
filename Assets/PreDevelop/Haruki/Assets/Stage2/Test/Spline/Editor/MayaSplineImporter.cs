@@ -30,7 +30,7 @@ public class MayaSplineImporter
         public float[] tangentOut;
     }
 
-    [MenuItem("Tools/Import Maya Spline JSON")]
+    [MenuItem("Tools/Haruki/Import Maya Spline JSON")]
     public static void ImportJson()
     {
         string path = EditorUtility.OpenFilePanel("Select Maya Spline JSON", "", "json");

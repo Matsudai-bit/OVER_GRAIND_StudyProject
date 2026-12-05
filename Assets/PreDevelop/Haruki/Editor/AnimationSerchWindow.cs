@@ -34,7 +34,7 @@ public class AnimationSearchWindow : EditorWindow
     private float currentTime = 0f;
     private double lastEditorTime = 0;
 
-    [MenuItem("Tools/Animation Search Window")]
+    [MenuItem("Tools/Animation/Animation Search Window")]
     public static void ShowWindow()
     {
         GetWindow<AnimationSearchWindow>("Animation Search");

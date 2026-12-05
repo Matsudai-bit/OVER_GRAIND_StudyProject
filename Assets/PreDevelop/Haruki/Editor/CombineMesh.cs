@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 public static class MeshCombineTool
 {
-    [MenuItem("Tools/Combine Single Object (Keep Materials)")]
+    [MenuItem("Tools/Haruki/Combine Single Object (Keep Materials)")]
     private static void CombineKeepMaterials()
     {
         GameObject root = Selection.activeGameObject;

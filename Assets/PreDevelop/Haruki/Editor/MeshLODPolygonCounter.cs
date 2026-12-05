@@ -3,7 +3,7 @@ using UnityEditor;
 
 public class MeshLODPolygonCounterWindow : EditorWindow
 {
-    [MenuItem("Tools/Mesh LOD Polygon Counter")]
+    [MenuItem("Tools/Haruki/Mesh LOD Polygon Counter")]
     public static void ShowWindow()
     {
         GetWindow<MeshLODPolygonCounterWindow>("Mesh LOD Counter");

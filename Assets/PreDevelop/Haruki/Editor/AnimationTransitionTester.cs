@@ -47,7 +47,7 @@ public class AnimationTransitionTester : EditorWindow
 
     private float TransitionDurationSeconds => transitionFrames / TARGET_FPS;
 
-    [MenuItem("Tools/Animation Transition Tester")]
+    [MenuItem("Tools/Animation/Animation Transition Tester")]
     public static void ShowWindow()
     {
         GetWindow<AnimationTransitionTester>("Transition Tester");
