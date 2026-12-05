@@ -1139,7 +1139,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
   railSpeedMultiplier: 1
-  isBoostRail: 0
+  forcedEscape: 1
+  m_lockBoardingDirection: 0
+  m_useReverseDirection: 0
 --- !u!33 &2488700312134340327
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -1909,7 +1911,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
   railSpeedMultiplier: 1
-  isBoostRail: 0
+  forcedEscape: 1
+  m_lockBoardingDirection: 0
+  m_useReverseDirection: 0
 --- !u!64 &7576306022534521360
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2151,7 +2155,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
   railSpeedMultiplier: 1
-  isBoostRail: 0
+  forcedEscape: 1
+  m_lockBoardingDirection: 0
+  m_useReverseDirection: 0
 --- !u!64 &9030702720731713383
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -2698,7 +2704,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
   railSpeedMultiplier: 1
-  isBoostRail: 0
+  forcedEscape: 1
+  m_lockBoardingDirection: 0
+  m_useReverseDirection: 0
 --- !u!33 &8541209496772426162
 MeshFilter:
   m_ObjectHideFlags: 0
