@@ -25,6 +25,42 @@ public sealed class PlayerContinuousAttack
         m_isAirAttack = isAirAttack;
     }
 
+    /// <summary>現在の速度で最初のダメージ判定まで攻撃を維持できるか調べます。</summary>
+    /// <param name="owner">攻撃するプレイヤー。</param>
+    /// <param name="isAirAttack">空中攻撃ならtrue。</param>
+    /// <returns>true：ダメージ判定に到達できる。false：判定前に速度切れになる。</returns>
+    public static bool CanReachFirstHitTick(
+        PlayerStateMachineComponent owner,
+        bool isAirAttack)
+    {
+        float deltaTime = Time.fixedDeltaTime;
+        float initialSpeed = owner.Motor.HorizontalSpeed;
+        if (deltaTime <= 0.0f || initialSpeed <= SPEED_EPSILON)
+            return false;
+
+        float baseHitsPerSecond = isAirAttack
+            ? owner.AttackController.BaseHitsPerSecond
+            : owner.BoostChargingParameterAsset.GetHitsPerSecond(owner.CurrentBoostRank);
+        float remainingSpeed = initialSpeed;
+        float hitTimer = 0.0f;
+
+        // 実際の攻撃と同じ順序で減速と初回ヒット時刻を計算します。
+        while (true)
+        {
+            remainingSpeed = Mathf.Max(0.0f,
+                remainingSpeed - SPEED_DECAY_PER_SECOND * deltaTime);
+            if (remainingSpeed <= SPEED_EPSILON)
+                return false;
+
+            float hitsPerSecond = baseHitsPerSecond *
+                Mathf.Clamp01(remainingSpeed / initialSpeed);
+            float interval = 1.0f / Mathf.Max(hitsPerSecond, 0.0001f);
+            hitTimer += deltaTime;
+            if (hitTimer >= interval)
+                return true;
+        }
+    }
+
     /// <summary>速度と向きを保存し、攻撃判定とアニメーションを開始します。</summary>
     public void StartAttack()
     {

@@ -16,9 +16,6 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
     // 再生する必要があるか
     private bool m_shouldPlayBoostEndAudio;
 
-    /// <summary>通常ブースト移動中に入力がなくなった場合だけ停止します。</summary>
-    protected abstract bool StopsWithoutMoveInput { get; }
-
     /// <summary>状態ごとのブースト移動を更新します。</summary>
     protected abstract void UpdateBoostMovement();
 
@@ -121,6 +118,7 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
         // 接地前の押下を消費せず、ダッシュ終端の一時的な非接地を跨いで保持する。
         if (Owner.Monitor.IsGrounded &&
             Owner.InputReader.IsAttackHeld &&
+            PlayerContinuousAttack.CanReachFirstHitTick(Owner, false) &&
             Owner.InputReader.ConsumeAttackInput())
         {
             SuspendBoost();
@@ -176,8 +174,7 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
 
             // 入力が無い場合は通常歩行を挟まず停止し、
             // VブーストENDを再生します。
-            if (StopsWithoutMoveInput &&
-                !Owner.InputReader.HasMoveInput)
+            if (!Owner.InputReader.HasMoveInput)
             {
                 m_shouldPlayBoostEndAudio =
                     true;
@@ -200,13 +197,6 @@ public abstract class PlayerBoostRunningStateBase : StateBase<PlayerStateMachine
             Machine.ChangeState<
                 PlayerWalkingState>();
 
-            return;
-        }
-
-        if (StopsWithoutMoveInput && !Owner.InputReader.HasMoveInput)
-        {
-            SuspendBoost();
-            Machine.ChangeState<PlayerIdlingState>();
             return;
         }
 

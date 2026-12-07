@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PlayerMovementParameter
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovementParameterAsset
   m_maxMoveSpeed: 15
-  m_timeToMaxSpeed: 0.8
+  m_timeToMaxSpeed: 0.4
   m_timeToStop: 7.5
   m_reverseBrakeMultiplier: 10
-  m_rotationSpeed: 250
+  m_rotationSpeed: 700
   m_jumpPower: 7
   m_jumpInputDuration: 0.2
   m_airMaxMoveSpeed: 10

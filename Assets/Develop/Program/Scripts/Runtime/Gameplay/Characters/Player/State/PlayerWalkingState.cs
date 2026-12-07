@@ -71,6 +71,7 @@ public sealed class PlayerWalkingState
         if (Owner.Monitor.IsGrounded &&
             (Owner.Monitor.HorizontalSpeed >= 1.0f ||
              (Owner.IsBoostSuspended && Owner.SuspendedBoostGaugeRate > 0.0f)) &&
+            PlayerContinuousAttack.CanReachFirstHitTick(Owner, false) &&
             Owner.InputReader.ConsumeAttackInput())
         {
             PrepareBrakeAudioForActionTransition();

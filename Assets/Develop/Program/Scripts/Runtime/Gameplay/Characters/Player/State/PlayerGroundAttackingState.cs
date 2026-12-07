@@ -15,6 +15,7 @@ public abstract class PlayerGroundAttackingState
 
     // 攻撃ヒット時のエフェクト
     private EffectHandle m_hitEffectHandle;
+    private bool m_hasDamagedTarget;
 
     // 今回の攻撃で使用する音声ActionID
     private PlayerAudioActionID m_attackAudioActionID =
@@ -35,6 +36,7 @@ public abstract class PlayerGroundAttackingState
         m_isTransitionPending = false;
         m_attack = null;
         m_hitEffectHandle = default;
+        m_hasDamagedTarget = false;
 
         // 攻撃開始時点で攻撃種別を確定する。
         // 以降、チャージ残量が0になっても
@@ -55,9 +57,11 @@ public abstract class PlayerGroundAttackingState
         // 攻撃開始可否
         // --------------------------------------------------------
 
-        // 空中では地上攻撃を開始しない。
-        if (!Owner.Monitor.IsGrounded)
+        // 接地していない場合や初回ヒット判定前に速度切れになる場合は開始しない。
+        if (!Owner.Monitor.IsGrounded ||
+            !PlayerContinuousAttack.CanReachFirstHitTick(Owner, false))
         {
+            m_attack = null;
             return;
         }
 
@@ -71,6 +75,7 @@ public abstract class PlayerGroundAttackingState
         StartAttackAudio();
 
         // 攻撃アニメーションと判定を開始する。
+        Owner.AttackController.ContinuousAttackHit += HandleContinuousAttackHit;
         m_attack.StartAttack(Owner);
     }
 
@@ -283,6 +288,7 @@ public abstract class PlayerGroundAttackingState
     /// </summary>
     private void StopAttack()
     {
+        Owner.AttackController.ContinuousAttackHit -= HandleContinuousAttackHit;
         // --------------------------------------------------------
         // 演出停止
         // --------------------------------------------------------
@@ -346,8 +352,7 @@ public abstract class PlayerGroundAttackingState
         }
 
         // 攻撃が命中していなければ再生しない。
-        if (!Owner.AttackController
-                .IsHittingAnyTarget())
+        if (!m_hasDamagedTarget)
         {
             return;
         }
@@ -371,6 +376,13 @@ public abstract class PlayerGroundAttackingState
         m_hitEffectHandle =
             Owner.EffectEmitter.PlayAttached(
                 effectId);
+    }
+
+    /// <summary>実際にダメージが通った命中を記録します。</summary>
+    /// <param name="target">ダメージを受けた対象。</param>
+    private void HandleContinuousAttackHit(IDamageable target)
+    {
+        m_hasDamagedTarget = true;
     }
 
     /// <summary>

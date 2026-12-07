@@ -253,11 +253,7 @@ public sealed class AttackReactiveInteractObject : MonoBehaviour,
     /// <param name="attackSourceId">接触した攻撃判定のInstance ID。</param>
     internal void BeginAttackContactLocally(int attackSourceId)
     {
-        if (m_attackContactSourceIds.Add(attackSourceId) &&
-            m_attackContactSourceIds.Count == 1)
-        {
-            ApplyHitDebugColor();
-        }
+        m_attackContactSourceIds.Add(attackSourceId);
     }
 
     /// <summary>攻撃判定との接触終了を記録します。</summary>
@@ -579,6 +575,8 @@ public sealed class AttackReactiveInteractObject : MonoBehaviour,
         // Collider接触だけではなく、実際に有効なダメージを受けた場合のみ揺らします。
         m_hasAcceptedDamageDuringContact = true;
         m_accumulatedDamage += damageData.Damage;
+        if (m_attackContactSourceIds.Count > 0)
+            ApplyHitDebugColor();
 
         if (m_accumulatedDamage >= m_requiredDamage)
         {

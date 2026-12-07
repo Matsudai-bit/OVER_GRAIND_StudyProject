@@ -3,11 +3,15 @@ using UnityEngine;
 /// <summary>ダッシュ後と中断復帰後の通常ブースト移動を管理します。</summary>
 public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
 {
+    private const float DIRECTION_EPSILON = 0.0001f;
+    private const float MIN_ACCELERATION_TIME = 0.01f;
+
     private readonly bool m_isDashHandoff;
     private readonly EffectHandle m_inheritedLoopEffect;
     private PlayerMoveParameters m_moveParameters;
     private PlayerBoostRank m_appliedRank;
     private Vector3 m_movingChargeStartDirection;
+    private Vector3 m_forwardDirection;
     private bool m_isWaitingForMovingCharge;
 
     /// <summary>中断したブースト移動を再開します。</summary>
@@ -21,9 +25,6 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
         m_inheritedLoopEffect = loopEffect;
     }
 
-    /// <summary>通常移動では移動入力がなくなったら停止します。</summary>
-    protected override bool StopsWithoutMoveInput => true;
-
     /// <summary>通常ブースト移動のパラメータと演出を準備します。</summary>
     protected override void OnStartState()
     {
@@ -31,6 +32,14 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
         m_appliedRank = Owner.CurrentBoostRank;
         m_moveParameters = Owner.BoostChargingParameterAsset.CreateStableBoostParameters(
             m_appliedRank, Owner.VBoostMovementParameterAsset);
+        m_forwardDirection = m_isDashHandoff
+            ? Owner.BoostDashDirection
+            : Owner.Motor.HorizontalDirection;
+        m_forwardDirection.y = 0.0f;
+        if (m_forwardDirection.sqrMagnitude <= DIRECTION_EPSILON)
+            m_forwardDirection = Owner.transform.forward;
+        m_forwardDirection.y = 0.0f;
+        m_forwardDirection.Normalize();
 
         bool isResumingSuspendedBoost =
             Owner.IsBoostSuspended &&
@@ -85,9 +94,29 @@ public sealed class PlayerVRunningState : PlayerBoostRunningStateBase
             return;
         }
 
-        Owner.Motor.Move(
-            Owner.InputReader.MoveInput,
-            m_moveParameters,
+        if (Owner.InputReader.HasMoveInput)
+        {
+            Owner.Motor.Move(
+                Owner.InputReader.MoveInput,
+                m_moveParameters,
+                Time.fixedDeltaTime);
+            Vector3 direction = Owner.Motor.HorizontalDirection;
+            direction.y = 0.0f;
+            if (direction.sqrMagnitude > DIRECTION_EPSILON)
+                m_forwardDirection = direction.normalized;
+            return;
+        }
+
+        float speed = Mathf.MoveTowards(
+            Owner.Motor.HorizontalSpeed,
+            m_moveParameters.MaxMoveSpeed,
+            m_moveParameters.MaxMoveSpeed /
+                Mathf.Max(MIN_ACCELERATION_TIME, m_moveParameters.TimeToMaxSpeed) *
+                Time.fixedDeltaTime);
+        Owner.Motor.MoveAtFixedWorldDirection(
+            m_forwardDirection,
+            speed,
+            m_moveParameters.RotationSpeed,
             Time.fixedDeltaTime);
     }
 

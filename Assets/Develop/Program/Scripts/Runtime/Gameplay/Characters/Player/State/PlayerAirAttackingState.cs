@@ -29,7 +29,8 @@ public sealed class PlayerAirAttackingState
         PlayerAudioActionID crossFadeFromActionID =
             PlayerAudioActionID.NONE)
     {
-        if (IsActive)
+        if (IsActive ||
+            !PlayerContinuousAttack.CanReachFirstHitTick(m_owner, true))
         {
             return;
         }

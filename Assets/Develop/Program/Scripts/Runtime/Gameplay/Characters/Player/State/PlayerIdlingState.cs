@@ -41,6 +41,7 @@ public sealed class PlayerIdlingState
             Owner.SuspendedBoostGaugeRate > 0.0f &&
             Owner.Monitor.IsGrounded &&
             Owner.InputReader.IsAttackHeld &&
+            PlayerContinuousAttack.CanReachFirstHitTick(Owner, false) &&
             Owner.InputReader.ConsumeAttackInput())
         {
             Machine.ChangeState<PlayerChargeAttackingState>();

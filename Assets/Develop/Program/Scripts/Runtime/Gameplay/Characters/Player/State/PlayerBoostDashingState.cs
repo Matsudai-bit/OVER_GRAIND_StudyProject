@@ -3,9 +3,6 @@ public sealed class PlayerBoostDashingState : PlayerBoostRunningStateBase
 {
     private PlayerBoostDash m_dash;
 
-    /// <summary>ダッシュ中は移動入力の有無で停止しません。</summary>
-    protected override bool StopsWithoutMoveInput => false;
-
     /// <summary>チャージ残量とダッシュ方向を引き継いで開始します。</summary>
     protected override void OnStartState()
     {
