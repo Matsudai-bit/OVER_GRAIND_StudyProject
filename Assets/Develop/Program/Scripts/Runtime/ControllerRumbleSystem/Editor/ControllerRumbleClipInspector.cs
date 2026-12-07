@@ -24,11 +24,12 @@ namespace ControllerRumbleSystem.Editor
             SerializedProperty spatial = serializedObject.FindProperty("m_useDistanceAttenuation");
             EditorGUILayout.PropertyField(spatial, new GUIContent("距離減衰を使用"));
             if (spatial.boolValue) EditorGUILayout.PropertyField(serializedObject.FindProperty("m_followTarget"), new GUIContent("振動発生源"));
-            EditorGUILayout.HelpBox("TimelineのDurationが実際の再生長です。プリセットのループ設定は使用しません。Ease In/OutはTimeline標準設定を使用します。下のテストは既定クリップ長で再生します。", MessageType.Info);
-            serializedObject.ApplyModifiedProperties();
+            EditorGUILayout.HelpBox("TimelineのDurationが実際の再生長です。プリセットのループ設定は使用しません。Ease In/OutはTimeline標準設定を使用します。下のテストは既定クリップ長の単発再生です。TimelineのEase In/Outやブレンドは適用されません。", MessageType.Info);
+            // 再生中の設定変更で、古いテスト出力が残らないようにします。
+            if (serializedObject.ApplyModifiedProperties()) ControllerRumblePreview.Stop(this);
 
             ControllerRumbleClip clip = (ControllerRumbleClip)target;
-            ControllerRumbleInspectorGUI.DrawPreview(this, clip.Pattern, (float)clip.duration, clip.StrengthMultiplier);
+            ControllerRumbleInspectorGUI.DrawPreview(this, clip.Pattern, (float)clip.duration, clip.StrengthMultiplier, false);
         }
 
         private void OnDisable() => ControllerRumblePreview.Stop(this);

@@ -216,6 +216,55 @@ MonoBehaviour:
     m_cue: {fileID: 11400000, guid: f148e1160c4f7de47bd6bc4e19e006a2, type: 2}
   m_modeBindings: []
   m_sequenceBindings: []
+--- !u!1 &4790867068026985286
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 215340317545500902}
+  - component: {fileID: 2010142956603165135}
+  m_Layer: 0
+  m_Name: 'ControllerRumbleManager '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &215340317545500902
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4790867068026985286}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3268620928704596805}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2010142956603165135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4790867068026985286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a597155562c6a654296bbea7aa77098d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ControllerRumbleSystem.ControllerRumbleManager
+  m_blendMode: 0
+  m_pauseWithTimeScale: 1
+  m_stopOnSceneChange: 1
+  m_listener: {fileID: 0}
+  m_requestEvent: {fileID: 0}
 --- !u!1 &5423053070208108494
 GameObject:
   m_ObjectHideFlags: 0
@@ -351,6 +400,7 @@ Transform:
   - {fileID: 3801916896088109850}
   - {fileID: 5036374461752786205}
   - {fileID: 5010581320972175116}
+  - {fileID: 215340317545500902}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7783760130070428284

@@ -19,8 +19,6 @@ public sealed class CameraSettingsApplier : MonoBehaviour
     private GameSettingsChangedEvent m_settingsChangedEvent;
 
     // 現在のゲーム設定を保持するセーブデータ
-    [SerializeField, Header("セーブデータ")]
-    private SaveDataController m_saveDataController;
 
     // セーブ設定を反映するカメラParameterAsset
     [SerializeField, Header("カメラ設定反映対象")]
@@ -29,6 +27,11 @@ public sealed class CameraSettingsApplier : MonoBehaviour
     // --------------------------------------------------------
     // Unity Event
     // --------------------------------------------------------
+
+    private void Awake()
+    {
+
+    }
 
     /// <summary>
     /// ゲーム設定変更通知を購読します。
@@ -135,7 +138,7 @@ public sealed class CameraSettingsApplier : MonoBehaviour
     {
         settings = null;
 
-        if (m_saveDataController == null)
+        if (SaveDataController.Instance == null)
         {
             Debug.LogWarning(
                 $"{nameof(SaveDataController)}"
@@ -151,7 +154,7 @@ public sealed class CameraSettingsApplier : MonoBehaviour
         }
 
         settings =
-            m_saveDataController.Settings;
+            SaveDataController.Instance.Settings;
 
         return settings != null;
     }

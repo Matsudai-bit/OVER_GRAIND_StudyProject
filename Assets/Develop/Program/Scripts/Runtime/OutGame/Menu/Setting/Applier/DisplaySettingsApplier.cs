@@ -31,8 +31,13 @@ public sealed class DisplaySettingsApplier : MonoBehaviour
     [SerializeField, Header("設定変更イベント")]
     private GameSettingsChangedEvent m_settingsChangedEvent;
 
-    [SerializeField, Header("セーブデータ")]
     private SaveDataController m_saveDataController;
+
+    private void Awake()
+    {
+        m_saveDataController = SaveDataController.Instance;
+
+    }
 
     private void OnEnable()
     {

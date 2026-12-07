@@ -58,21 +58,27 @@ namespace ControllerRumbleSystem.Editor
             if (EditorGUI.EndChangeCheck()) property.animationCurveValue = curve;
         }
 
-        internal static void DrawPreview(object owner, ControllerRumblePattern pattern, float duration, float strength)
+        internal static void DrawPreview(UnityEditor.Editor owner, ControllerRumblePattern pattern, float duration, float strength, bool loop)
         {
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("テスト振動（Edit Mode）", EditorStyles.boldLabel);
             bool hasDevice = ControllerRumblePreviewSettings.GetGamepad() != null;
-            EditorGUILayout.HelpBox("距離減衰・マスター設定を無視して1周期を確認します。最大5秒に圧縮。Timeline Preview再生中はテスト不可。Play ModeではManagerだけが出力します。", MessageType.Info);
+            EditorGUILayout.HelpBox("設定された周期のまま再生します。距離減衰・マスター設定は無視します。安全のため最大" +
+                $"{ControllerRumblePreview.MAX_TEST_SECONDS:0}秒で停止します。Timeline Preview再生中・Play Modeではテスト不可。", MessageType.Info);
+            EditorGUILayout.LabelField("再生方式", loop ? "ループ" : "単発");
             if (!hasDevice) EditorGUILayout.HelpBox("対応ゲームパッドを接続し、一度操作してください。", MessageType.Warning);
             using (new EditorGUI.DisabledScope(!hasDevice || !ControllerRumblePreview.CanOutput || ControllerRumbleTimelinePreview.IsPlaying() || pattern == null))
             {
-                if (GUILayout.Button("テスト振動を再生")) ControllerRumblePreview.Play(owner, pattern, duration, strength);
+                if (GUILayout.Button("テスト振動を再生")) ControllerRumblePreview.Play(owner, pattern, duration, strength, loop);
             }
-            using (new EditorGUI.DisabledScope(!ControllerRumblePreview.IsActive))
+            using (new EditorGUI.DisabledScope(!ControllerRumblePreview.IsPlayingFor(owner)))
             {
-                if (GUILayout.Button("テスト振動を停止")) ControllerRumblePreview.StopTest();
+                if (GUILayout.Button("テスト振動を停止")) ControllerRumblePreview.Stop(owner);
             }
+
+            // 編集カーブとは別に、実際の出力と再生位置を確認するグラフを表示します。
+            if (pattern != null)
+                ControllerRumblePreviewGraph.Draw(owner, pattern, duration, strength, m_lowColor, m_highColor);
         }
     }
 }

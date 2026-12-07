@@ -518,7 +518,8 @@ public sealed class SaveDataWindow : EditorWindow
     private void FindRuntimeSaveData()
     {
         SaveDataController controller =
-            Object.FindFirstObjectByType<SaveDataController>();
+           SaveDataController.Instance;
+        ;
 
         if (controller == null)
         {

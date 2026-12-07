@@ -11,7 +11,6 @@ public sealed class GameDirector : MonoBehaviour
     [SerializeField, Header("BGMPlayer")]
     private BGMPlayer m_bgmPlayer;
     // セーブデータ管理
-    [SerializeField, Header("リザルト")]
     private SaveDataController m_saveDataController;
 
     // プレイヤーのHP0 + ダウン成立時に通知される死亡イベント
@@ -106,6 +105,7 @@ public sealed class GameDirector : MonoBehaviour
     private void Awake()
     {
         Application.targetFrameRate = 60;
+        m_saveDataController = SaveDataController.Instance;
 
         ConfigureStage();
     }

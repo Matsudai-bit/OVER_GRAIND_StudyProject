@@ -94,6 +94,7 @@ GameObject:
   - component: {fileID: 1787836806285476073}
   - component: {fileID: 5850979841219765348}
   - component: {fileID: 713829015460912387}
+  - component: {fileID: 5685867794491570620}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -110,7 +111,7 @@ Transform:
   m_GameObject: {fileID: 415096441624393917}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 13.22, y: 0, z: -146.02}
+  m_LocalPosition: {x: 12.44, y: 0, z: -144.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -403,6 +404,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57fd4ddafe7cfc7408b9dd19920404a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStateMachineComponent
+  m_normalAttackControllerRumblePreset: {fileID: 11400000, guid: 5b223189281e9f14bb5871559059e0c9, type: 2}
+  m_normalAttackHitControllerRumblePreset: {fileID: 11400000, guid: 7d4e5539c82d2e24db8a232c32400504, type: 2}
   m_parameterAsset: {fileID: 11400000, guid: f2a00000000000000000000000000004, type: 2}
   m_railJumpParameterAsset: {fileID: 11400000, guid: 8595fb7b004046f999f45c29daab1952, type: 2}
   m_railJumpParameters:
@@ -830,6 +833,49 @@ MonoBehaviour:
   m_rightRenderer: {fileID: 8478470568389495354}
   m_materialIndex: 0
   m_rightMaterialIndex: 0
+--- !u!114 &713829015460912387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415096441624393917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c2e8d6f470c4edcb45d2d6f7308e23a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootIK
+  m_groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 4104
+  m_rayStartHeight: 0.45
+  m_rayDistance: 1.1
+  m_footSoleOffset: 0.08
+  m_maxCorrection: 0.3
+  m_contactHeight: 0.18
+  m_blendSpeed: 12
+  m_heelLength: 0.07
+  m_soleHalfWidth: 0.04
+  m_maxKneeBend: 120
+  m_maxAnkleCorrection: 35
+  m_maxHipCorrection: 45
+  m_angleFadeRange: 15
+--- !u!114 &5685867794491570620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415096441624393917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e03097d731e8aee4eaf829fbeec7e65d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRumbleController
+  m_attackRumblePreset: {fileID: 11400000, guid: 5b223189281e9f14bb5871559059e0c9, type: 2}
+  m_attackHitRumblePreset: {fileID: 11400000, guid: 7d4e5539c82d2e24db8a232c32400504, type: 2}
+  m_boostAttackRumblePreset: {fileID: 11400000, guid: 5b223189281e9f14bb5871559059e0c9, type: 2}
+  m_boostAttackHitRumblePreset: {fileID: 11400000, guid: 5c29410e84dd06e4ebe2b9eb6afd4d6a, type: 2}
 --- !u!1 &1140236127434773408
 GameObject:
   m_ObjectHideFlags: 0
@@ -890,7 +936,7 @@ Transform:
   m_GameObject: {fileID: 2118012191811038402}
   serializedVersion: 2
   m_LocalRotation: {x: 0.668268, y: 0.034904074, z: 0.74289715, w: 0.017420061}
-  m_LocalPosition: {x: -0.32622433, y: 9.174346, z: -2.3501434}
+  m_LocalPosition: {x: -0.32622242, y: 9.174346, z: -2.3501434}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1054,7 +1100,7 @@ Transform:
   m_GameObject: {fileID: 3186272502889636224}
   serializedVersion: 2
   m_LocalRotation: {x: 0.668268, y: 0.034904074, z: 0.74289715, w: 0.017420061}
-  m_LocalPosition: {x: -0.305938, y: 9.177388, z: -2.4523273}
+  m_LocalPosition: {x: -0.3059361, y: 9.177388, z: -2.4523273}
   m_LocalScale: {x: 0.13, y: 0.54, z: 0.06}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1572,7 +1618,7 @@ Transform:
   m_GameObject: {fileID: 7001509233001807382}
   serializedVersion: 2
   m_LocalRotation: {x: 0.18759868, y: 0.6754228, z: 0.20316218, w: 0.6836197}
-  m_LocalPosition: {x: 0.19809437, y: 8.541314, z: -2.3338318}
+  m_LocalPosition: {x: 0.19809246, y: 8.541314, z: -2.3338318}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1778,8 +1824,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7634725366974383490}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.077284485, y: -0.007830405, z: 0.000607003, w: 0.99697816}
-  m_LocalPosition: {x: 13.28162, y: 1.7618792, z: -149.94246}
+  m_LocalRotation: {x: 0.07728421, y: -0.007830541, z: 0.00060701143, w: 0.99697816}
+  m_LocalPosition: {x: 12.501617, y: 1.7618792, z: -148.32245}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2071,7 +2117,7 @@ Transform:
   m_GameObject: {fileID: 8394686957764197884}
   serializedVersion: 2
   m_LocalRotation: {x: 0.18759866, y: 0.6754226, z: 0.20316201, w: 0.68362004}
-  m_LocalPosition: {x: 0.23350036, y: 8.5972395, z: -2.4607575}
+  m_LocalPosition: {x: 0.23350227, y: 8.5972395, z: -2.4607575}
   m_LocalScale: {x: 0.13, y: 0.54, z: 0.06}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2216,8 +2262,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8690278387845699989}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.07728447, y: -0.007830404, z: 0.0006070029, w: 0.99697816}
-  m_LocalPosition: {x: 13.28162, y: 1.7618792, z: -149.94246}
+  m_LocalRotation: {x: 0.07728421, y: -0.007830543, z: 0.0006070116, w: 0.99697816}
+  m_LocalPosition: {x: 12.501617, y: 1.7618792, z: -148.32245}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5516,30 +5562,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 9005071864649424752, guid: 53b1481ac4250cd43acc5cfff402a4e4, type: 3}
   m_PrefabInstance: {fileID: 262406724028549611}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &713829015460912387
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 415096441624393917}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3c2e8d6f470c4edcb45d2d6f7308e23a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootIK
-  m_groundLayerMask:
-    serializedVersion: 2
-    m_Bits: 4104
-  m_rayStartHeight: 0.45
-  m_rayDistance: 1.1
-  m_footSoleOffset: 0.08
-  m_maxCorrection: 0.3
-  m_contactHeight: 0.18
-  m_blendSpeed: 12
-  m_heelLength: 0.07
-  m_soleHalfWidth: 0.04
-  m_maxKneeBend: 120
-  m_maxAnkleCorrection: 35
-  m_maxHipCorrection: 45
-  m_angleFadeRange: 15

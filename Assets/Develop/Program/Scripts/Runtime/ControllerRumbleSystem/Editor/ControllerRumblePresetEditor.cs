@@ -13,10 +13,11 @@ namespace ControllerRumbleSystem.Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("m_duration"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("m_loop"));
             ControllerRumbleInspectorGUI.DrawPattern(serializedObject.FindProperty("m_pattern"));
-            serializedObject.ApplyModifiedProperties();
+            // 再生中に設定が変わった場合は、古い周期のテストを停止します。
+            if (serializedObject.ApplyModifiedProperties()) ControllerRumblePreview.Stop(this);
 
             ControllerRumblePreset preset = (ControllerRumblePreset)target;
-            ControllerRumbleInspectorGUI.DrawPreview(this, preset.Pattern, preset.Duration, 1f);
+            ControllerRumbleInspectorGUI.DrawPreview(this, preset.Pattern, preset.Duration, 1f, preset.Loop);
         }
 
         private void OnDisable() => ControllerRumblePreview.Stop(this);

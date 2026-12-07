@@ -2,8 +2,11 @@
 public sealed class PlayerAirAttackingState
 {
     private readonly PlayerStateMachineComponent m_owner;
+    private readonly PlayerRumbleController m_rumbleController;
+
     private PlayerAirAttack m_attack;
-    private PlayerAudioActionID m_audioActionID = PlayerAudioActionID.NONE;
+    private PlayerAudioActionID m_audioActionID =
+        PlayerAudioActionID.NONE;
 
     /// <summary>空中攻撃中か取得します。</summary>
     public bool IsActive => m_attack != null;
@@ -13,9 +16,16 @@ public sealed class PlayerAirAttackingState
 
     /// <summary>サブ状態を生成します。</summary>
     /// <param name="owner">攻撃するプレイヤー。</param>
-    public PlayerAirAttackingState(PlayerStateMachineComponent owner)
+    public PlayerAirAttackingState(
+        PlayerStateMachineComponent owner)
     {
         m_owner = owner;
+
+        if (m_owner != null)
+        {
+            m_rumbleController =
+                m_owner.GetComponent<PlayerRumbleController>();
+        }
     }
 
     /// <summary>
@@ -50,13 +60,49 @@ public sealed class PlayerAirAttackingState
                 m_owner);
 
         m_attack.StartAttack();
+
+        // 地上攻撃と同様に、
+        // 通常攻撃 / ブースト攻撃に対応した振動を開始します。
+        m_rumbleController?.StartAttackRumble(
+            isBoostAttack);
     }
 
-    /// <summary>空中攻撃を更新します。</summary>
+    /// <summary>
+    /// 空中攻撃を更新し、現在のヒット状態を振動へ反映します。
+    /// </summary>
     /// <param name="deltaTime">物理更新時間。</param>
-    /// <returns>trueは継続、falseは終了または未開始を示します。</returns>
-    public bool UpdateAttack(float deltaTime) =>
-        m_attack != null && m_attack.UpdateAttack(deltaTime);
+    /// <returns>
+    /// true：攻撃を継続します。
+    /// false：攻撃終了または未開始です。
+    /// </returns>
+    public bool UpdateAttack(
+        float deltaTime)
+    {
+        if (m_attack == null)
+        {
+            return false;
+        }
+
+        bool canContinue =
+            m_attack.UpdateAttack(
+                deltaTime);
+
+        if (!canContinue)
+        {
+            return false;
+        }
+
+        bool isHitting =
+            m_owner.AttackController
+                .IsHittingAnyTarget();
+
+        // 地上攻撃と同様に、
+        // 命中中だけヒット用振動へ切り替えます。
+        m_rumbleController?.SetAttackHitState(
+            isHitting);
+
+        return true;
+    }
 
     /// <summary>
     /// 空中攻撃を終了します。
@@ -81,6 +127,9 @@ public sealed class PlayerAirAttackingState
 
         m_attack.StopAttack();
         m_attack = null;
+
+        // 空中攻撃終了時に基本振動を停止します。
+        m_rumbleController?.StopAttackRumble();
 
         if (m_audioActionID ==
             PlayerAudioActionID.NONE)
