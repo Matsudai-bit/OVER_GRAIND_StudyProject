@@ -20,6 +20,9 @@ public abstract class PlayerGroundAttackingState
     private PlayerAudioActionID m_attackAudioActionID =
         PlayerAudioActionID.NONE;
 
+    // Player固有のコントローラ振動制御
+    private PlayerRumbleController m_rumbleController;
+
     /// <summary>攻撃種別に対応する処理を生成します。</summary>
     protected abstract PlayerGroundAttack CreateAttackPresentation();
 
@@ -35,6 +38,10 @@ public abstract class PlayerGroundAttackingState
         m_isTransitionPending = false;
         m_attack = null;
         m_hitEffectHandle = default;
+
+        // Player本体に設定された振動制御を取得します。
+        m_rumbleController =
+            Owner.GetComponent<PlayerRumbleController>();
 
         // 攻撃開始時点で攻撃種別を確定する。
         // 以降、チャージ残量が0になっても
@@ -65,6 +72,12 @@ public abstract class PlayerGroundAttackingState
         // 攻撃開始
         // --------------------------------------------------------
 
+        // 攻撃開始時点の種類を振動にも固定して使用します。
+        // 音声側がフォールバックしても振動種別は変更しません。
+        bool isBoostAttack =
+            m_attack.AudioActionID ==
+            PlayerAudioActionID.ATTACKING_BOOST;
+
         m_attackAudioActionID =
             m_attack.AudioActionID;
 
@@ -72,6 +85,10 @@ public abstract class PlayerGroundAttackingState
 
         // 攻撃アニメーションと判定を開始する。
         m_attack.StartAttack(Owner);
+
+        // 通常攻撃 / ブースト攻撃に対応した振動を開始します。
+        m_rumbleController?.StartAttackRumble(
+            isBoostAttack);
     }
 
     /// <summary>
@@ -289,6 +306,9 @@ public abstract class PlayerGroundAttackingState
 
         StopHitEffect();
 
+        // 攻撃State終了時に基本振動を停止します。
+        m_rumbleController?.StopAttackRumble();
+
         // 攻撃開始時の種類に関係なく、
         // 両方を停止してAnimator状態を確実に解除する。
         Owner.AnimationPresenter
@@ -345,9 +365,17 @@ public abstract class PlayerGroundAttackingState
             return;
         }
 
-        // 攻撃が命中していなければ再生しない。
-        if (!Owner.AttackController
-                .IsHittingAnyTarget())
+        bool isHitting =
+            Owner.AttackController
+                .IsHittingAnyTarget();
+
+        // 命中中はヒット振動へ、
+        // 命中していなければ基本の攻撃振動へ戻します。
+        m_rumbleController?.SetAttackHitState(
+            isHitting);
+
+        // 攻撃が命中していなければエフェクトを再生しない。
+        if (!isHitting)
         {
             return;
         }

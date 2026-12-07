@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -13,6 +15,8 @@ public sealed class BossBreakablePart :
     // 見た目制御
     [SerializeField, Header("表示")]
     private BossBreakablePartVisual m_visual;
+    [SerializeField, Header("破壊時に非アクティブにする部位")]
+    private List<GameObject> m_disableGameObject = new();
 
     // HP管理
     private Health m_health;
@@ -191,5 +195,13 @@ public sealed class BossBreakablePart :
 
         Broken?.Invoke(
             this);
+        
+        foreach (var element in m_disableGameObject)
+        {
+            if (element)
+            {
+                element.SetActive(false);
+            }
+        }
     }
 }

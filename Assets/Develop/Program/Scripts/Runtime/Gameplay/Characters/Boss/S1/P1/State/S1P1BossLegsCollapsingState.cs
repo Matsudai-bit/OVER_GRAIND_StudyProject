@@ -109,6 +109,11 @@ public sealed class S1P1BossLegsCollapsingState :
     /// </summary>
     protected override void OnExitState()
     {
+        if (Owner.PhaseController.CurrentPhase == 0)
+        {
+            CompleteTransition();
+        }
+
         UnregisterSequenceEvent();
 
         if (Owner != null &&

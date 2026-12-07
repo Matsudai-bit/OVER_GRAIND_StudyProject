@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// <summary>
 /// 設定画面とSaveDataControllerの受け渡しを管理するスクリプトです。
@@ -6,7 +7,6 @@ using UnityEngine;
 public sealed class SettingsUIController : MonoBehaviour
 {
     [Header("コントローラー参照")]
-    [SerializeField]
     private SaveDataController m_saveDataController;
 
     [Header("各ゲージの参照")]
@@ -18,6 +18,12 @@ public sealed class SettingsUIController : MonoBehaviour
 
     [SerializeField]
     private ConfigGaugeParamater m_seVolumeGauge;
+
+    private void Awake()
+    {
+        m_saveDataController = SaveDataController.Instance;
+
+    }
 
     private void OnEnable()
     {
