@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
   m_IsGlobal: 1
-  priority: 0
+  priority: 54
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 2a5343a25abdd0c49bdc6d87437855c5, type: 2}
