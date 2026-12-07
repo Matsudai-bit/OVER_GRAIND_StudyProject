@@ -11,9 +11,7 @@ public sealed class AudioSettingsApplier : MonoBehaviour
     private GameSettingsChangedEvent
         m_settingsChangedEvent;
 
-    [SerializeField, Header("セーブデータ")]
-    private SaveDataController
-        m_saveDataController;
+   
 
     [SerializeField, Header("オーディオパラメータ")]
     private AudioSettingsParameterAsset
@@ -27,6 +25,8 @@ public sealed class AudioSettingsApplier : MonoBehaviour
                 OnSettingsChanged);
         }
     }
+
+   
 
     private void Start()
     {
@@ -47,7 +47,8 @@ public sealed class AudioSettingsApplier : MonoBehaviour
     /// </summary>
     private void ApplyCurrentSettings()
     {
-        if (m_saveDataController == null)
+
+        if (SaveDataController.Instance == null)
         {
             Debug.LogWarning(
                 $"{nameof(SaveDataController)} "
@@ -57,7 +58,7 @@ public sealed class AudioSettingsApplier : MonoBehaviour
             return;
         }
 
-        if (m_saveDataController.Settings == null)
+        if (SaveDataController.Instance.Settings == null)
         {
             return;
         }
@@ -68,7 +69,7 @@ public sealed class AudioSettingsApplier : MonoBehaviour
         }
 
         ApplyAll(
-            m_saveDataController.Settings);
+            SaveDataController.Instance.Settings);
     }
 
     /// <summary>

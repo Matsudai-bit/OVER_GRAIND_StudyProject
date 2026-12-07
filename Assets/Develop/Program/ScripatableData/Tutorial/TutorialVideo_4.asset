@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: TutorialVideo_4
   m_EditorClassIdentifier: Assembly-CSharp::TutorialVideoData
   m_cue: {fileID: 11400000, guid: 3bb90146d8ca9b647b847b0321a803f1, type: 2}
-  m_videoClip: {fileID: 32900000, guid: a25ffb2f557e1834b812b5a6cd33843f, type: 3}
+  m_videoClip: {fileID: 32900000, guid: 0fe5a034eb9f9404081d967691991241, type: 3}

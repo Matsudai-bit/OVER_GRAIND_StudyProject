@@ -1009,7 +1009,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleController
   m_nextSceneName: StageSelectScene
-  saveDataController: {fileID: 2048277851}
 --- !u!4 &1380592365
 Transform:
   m_ObjectHideFlags: 0

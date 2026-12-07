@@ -6,6 +6,11 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class SaveDataController : MonoBehaviour
 {
+    /// <summary>
+    /// ゲーム全体で共有するSaveDataControllerを取得します。
+    /// </summary>
+    public static SaveDataController Instance { get; private set; }
+
     [SerializeField, Header("セーブデータ")]
     /// <summary>初期データとして使用する SaveData Asset</summary>
     private SaveData m_defaultSaveData;
@@ -72,11 +77,31 @@ public sealed class SaveDataController : MonoBehaviour
 
     private void Awake()
     {
-        InitializeSaveData();
+        if (Instance != null
+            && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        // Scene遷移後も同一のセーブデータ管理者を維持する
+        DontDestroyOnLoad(gameObject);
+
+        if (!m_hasLoadedSaveFile)
+        {
+            InitializeSaveData();
+        }
     }
 
     private void OnEnable()
     {
+        if (Instance != this)
+        {
+            return;
+        }
+
         if (m_saveRequestEvent != null)
         {
             m_saveRequestEvent.RegisterListener(
@@ -86,7 +111,8 @@ public sealed class SaveDataController : MonoBehaviour
 
     private void Start()
     {
-        if (!m_isInitialized)
+        if (Instance != this
+            || !m_isInitialized)
         {
             return;
         }
@@ -103,6 +129,11 @@ public sealed class SaveDataController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (Instance != this)
+        {
+            return;
+        }
+
         if (m_saveRequestEvent != null)
         {
             m_saveRequestEvent.UnregisterListener(
@@ -112,13 +143,22 @@ public sealed class SaveDataController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (m_runtimeSaveData == null)
+        /*
+         * 重複生成されたInstanceが破棄される場合は、
+         * 共有中のInstanceやランタイムデータへ触れない。
+         */
+        if (Instance != this)
         {
             return;
         }
 
-        Destroy(m_runtimeSaveData);
-        m_runtimeSaveData = null;
+        if (m_runtimeSaveData != null)
+        {
+            Destroy(m_runtimeSaveData);
+            m_runtimeSaveData = null;
+        }
+
+        Instance = null;
     }
 
     /// <summary>
@@ -149,6 +189,8 @@ public sealed class SaveDataController : MonoBehaviour
 
         return true;
     }
+
+
 
     /// <summary>
     /// 未保存の変更が存在する場合のみ保存します。
@@ -598,7 +640,7 @@ public sealed class SaveDataController : MonoBehaviour
     /// <summary>
     /// セーブ要求を処理します。
     /// </summary>
-    private void OnSaveRequested()
+    public void OnSaveRequested()
     {
         SaveIfDirty();
     }

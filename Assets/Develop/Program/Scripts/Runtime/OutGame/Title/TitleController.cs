@@ -7,9 +7,13 @@ public class TitleController : MonoBehaviour
     [SerializeField]
     private string m_nextSceneName;
 
-    [SerializeField]
     private SaveDataController saveDataController;
 
+    private void Awake()
+    {
+        saveDataController = SaveDataController.Instance;
+
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

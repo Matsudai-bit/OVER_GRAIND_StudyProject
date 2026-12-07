@@ -1,3 +1,4 @@
+using ControllerRumbleSystem;
 using System.Collections;
 using UnityEngine;
 
@@ -7,6 +8,10 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class PlayerStateMachineComponent : MonoBehaviour
 {
+    [SerializeField, Header("攻撃通常コントローラ <- 振動テスト！！！")]
+    public ControllerRumblePreset m_normalAttackControllerRumblePreset;
+    [SerializeField, Header("攻撃ヒットコントローラ <- 振動テスト！！！")]
+    public ControllerRumblePreset m_normalAttackHitControllerRumblePreset;
     [SerializeField, Header("Parameter Asset")]
     private PlayerStateMachineParameterAsset m_parameterAsset;
 

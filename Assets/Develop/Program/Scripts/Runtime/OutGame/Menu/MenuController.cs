@@ -8,10 +8,11 @@ public class MenuController : MonoBehaviour
     private MenuOpenContext m_menuOpenContext;
     [SerializeField]
     private UserSupportManager userSupportManager;
-    [SerializeField]
     private SaveDataController m_saveDataController;
     private void Awake()
     {
+        m_saveDataController = SaveDataController.Instance;
+
         InputSystem.onActionChange += (obj, change) => {
             if (change == InputActionChange.ActionDisabled)
             {

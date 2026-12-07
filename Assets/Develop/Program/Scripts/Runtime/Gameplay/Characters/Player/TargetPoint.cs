@@ -21,13 +21,14 @@ public sealed class TargetPoint : MonoBehaviour
     {
         get
         {
-            return m_isActive;
+            return m_isActive && gameObject.activeSelf;
         }
         set
         {
             m_isActive = value;
         }
     }
+
 
     /// <summary>
     /// ターゲット位置として使用するTransformを取得します。
