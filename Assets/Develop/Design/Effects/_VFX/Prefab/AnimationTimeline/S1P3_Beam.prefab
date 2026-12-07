@@ -13,8 +13,16 @@ PrefabInstance:
       value: S1P3_Beam
       objectReference: {fileID: 0}
     - target: {fileID: 7464704184922506110, guid: 58167ecaf59a51346a773b72b5142a08, type: 3}
-      propertyPath: m_InitialState
-      value: 0
+      propertyPath: m_SceneBindings.Array.data[0].value
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7464704184922506110, guid: 58167ecaf59a51346a773b72b5142a08, type: 3}
+      propertyPath: m_SceneBindings.Array.data[2].value
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7464704184922506110, guid: 58167ecaf59a51346a773b72b5142a08, type: 3}
+      propertyPath: m_SceneBindings.Array.data[9].value
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 8414207284580060006, guid: 58167ecaf59a51346a773b72b5142a08, type: 3}
       propertyPath: m_LocalPosition.x

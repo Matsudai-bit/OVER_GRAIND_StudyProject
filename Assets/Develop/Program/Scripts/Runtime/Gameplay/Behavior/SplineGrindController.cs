@@ -96,21 +96,6 @@ public class SplineGrindController : MonoBehaviour
     /// <summary>ジャンプへ引き継ぐ滑走速度を取得します。</summary>
     public float CurrentSpeed => currentSpeed;
 
-    private float m_airAttackCarrySpeed;
-    private float m_airAttackCarryTime;
-
-    /// <summary>Consumes the rail exit speed once, subtracting elapsed air time.</summary>
-    /// <param name="decayPerSecond">Attack speed consumed per second.</param>
-    /// <returns>Remaining attack speed inherited from the rail.</returns>
-    public float ConsumeAirAttackCarrySpeed(float decayPerSecond)
-    {
-        float speed = Mathf.Max(0f, m_airAttackCarrySpeed -
-            Mathf.Max(0f, Time.time - m_airAttackCarryTime) * decayPerSecond);
-        m_airAttackCarrySpeed = 0f;
-        return speed;
-    }
-
-
     /// <summary>レール上の移動速度を更新します。</summary>
     /// <param name="speed">新しい移動速度。</param>
     public void SetGrindSpeed(float speed)
@@ -411,6 +396,10 @@ public class SplineGrindController : MonoBehaviour
         {
             ContactPoint contact = collision.GetContact(i);
             if (!IsObstacle(contact.otherCollider)) continue;
+            AttackReactiveInteractObject dynamicObject =
+                contact.otherCollider.GetComponentInParent<AttackReactiveInteractObject>();
+            if (dynamicObject != null &&
+                dynamicObject.TryPushAlongRail(m_motor.RailVelocity)) continue;
             ExitGrindOnCollision(contact.normal);
             return;
         }
@@ -483,9 +472,6 @@ public class SplineGrindController : MonoBehaviour
         {
             return;
         }
-
-        m_airAttackCarrySpeed = currentSpeed;
-        m_airAttackCarryTime = Time.time;
 
         SplineRailInfo exitingRail =
             currentRail;

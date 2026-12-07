@@ -7,7 +7,7 @@ using UnityEngine;
 
 /// <summary>
 /// SoundScenePreviewEmitter のカスタムインスペクターおよび Scene ビュー操作 UI を担当します。
-/// すべてのパラメーター変更は直接 SoundDatabase に記録されます。
+/// すべてのパラメーター変更（Spread を含む）は直接 SoundDatabase に記録されます。
 /// </summary>
 [CustomEditor(typeof(SoundScenePreviewEmitter))]
 public sealed class SoundScenePreviewEmitterEditor : Editor
@@ -30,6 +30,12 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
     // 最大距離の余白
     private const float DISTANCE_MARGIN = 0.01f;
 
+    // Spread の最小値（度）
+    private const float MIN_SPREAD = 0.0f;
+
+    // Spread の最大値（度）
+    private const float MAX_SPREAD = 360.0f;
+
     // 末尾ジャンプの秒数
     private const float NEAR_END_SECONDS = 3.0f;
 
@@ -47,6 +53,9 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
 
     // 最大距離ハンドルの色
     private static readonly Color MAX_HANDLE_COLOR = new Color(1.00f, 0.65f, 0.20f, 1.0f);
+
+    // Spread クイック設定用のプリセット角度
+    private static readonly float[] SPREAD_PRESETS = { 0.0f, 10.0f, 20.0f, 45.0f };
 
     // グループ内パート取得用リスト
     private readonly List<SoundDatabase.SoundData> m_groupParts = new List<SoundDatabase.SoundData>();
@@ -144,7 +153,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
 
         CollectSequenceGroupParts(database, emitter.SelectedAudioId, m_groupParts);
 
-        // 3D音源の場合は Scene ビュー上で直接 Min/Max 距離リングをドラッグ編集できる
         if (data.m_is3D)
         {
             DrawSceneDistanceHandles(emitter, database, data);
@@ -154,7 +162,7 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
     }
 
     /// <summary>
-    /// 1. 再生するサウンドの選択欄を描画します（長い名前でもレイアウトが崩れない固定配置）。
+    /// 1. 再生するサウンドの選択欄を描画します。
     /// </summary>
     private void DrawSoundSelectionSection(SoundScenePreviewEmitter emitter, SoundDatabase database)
     {
@@ -166,7 +174,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
 
         EditorGUILayout.BeginHorizontal();
 
-        // 前後のサウンドへ切り替えるボタンを左側に固定幅で配置する
         if (GUILayout.Button("◀", GUILayout.Width(STEP_BUTTON_WIDTH), GUILayout.Height(SELECT_BUTTON_HEIGHT)))
         {
             StepAdjacentSound(emitter, database, -1);
@@ -177,7 +184,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
             StepAdjacentSound(emitter, database, 1);
         }
 
-        // テキスト長に依存せず残り幅いっぱいに収まるよう GUIContent.none で領域を取得する
         Rect buttonRect = GUILayoutUtility.GetRect(
             GUIContent.none,
             GUI.skin.button,
@@ -198,7 +204,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
 
         EditorGUILayout.EndHorizontal();
 
-        // 選択中サウンドの補足情報（Clip名やI/L/O構成を別行で表示して見やすくする）
         if (currentData != null)
         {
             string clipInfo = currentData.m_clip != null ? currentData.m_clip.name : "Clip未設定";
@@ -206,7 +211,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
             EditorGUILayout.LabelField($"{groupInfo}Clip: {clipInfo}", EditorStyles.miniLabel);
         }
 
-        // インスペクター内展開型クイックリスト
         m_showInlineList = EditorGUILayout.Foldout(m_showInlineList, "インスペクター内でリストを展開して選ぶ", true);
         if (m_showInlineList)
         {
@@ -399,7 +403,7 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
     }
 
     /// <summary>
-    /// 3. SoundDatabase の数値を直接編集するセクションを描画します（I/L/O まとめ＆個別調整対応）。
+    /// 3. SoundDatabase の数値を直接編集するセクションを描画します（Spread 編集対応）。
     /// </summary>
     private void DrawDatabaseDirectEditSection(SoundScenePreviewEmitter emitter, SoundDatabase database)
     {
@@ -412,7 +416,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
         EditorGUILayout.LabelField("3. SoundDatabase 直接調整（変更は即 DB に反映）", EditorStyles.boldLabel);
 
-        // I/L/O が複数ある場合は「一括連動スライダー」と「パート別スライダー」の両方を表示する
         if (m_groupParts.Count > 1)
         {
             DrawGroupVolumeBalanceControls(emitter, database);
@@ -432,7 +435,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
             EditorGUILayout.EndHorizontal();
         }
 
-        // dB ステップ微調整ボタン（I/L/O の場合はグループ全体のバランスを保ったまま増減）
         EditorGUILayout.BeginHorizontal();
         GUILayout.Label("dB 一括微調整:", GUILayout.Width(86.0f));
         if (GUILayout.Button("-3dB"))
@@ -453,7 +455,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
         }
         EditorGUILayout.EndHorizontal();
 
-        // ピッチ・ループ・3D 設定
         float newPitch = EditorGUILayout.Slider("DB ピッチ", data.m_pitch, MIN_PITCH, MAX_PITCH);
         if (!Mathf.Approximately(newPitch, data.m_pitch))
         {
@@ -476,9 +477,11 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
         }
         EditorGUILayout.EndHorizontal();
 
-        // 3D 減衰パラメーター
+        // 3D 減衰パラメーターおよび Spread（音の広がり角度）の編集
         if (data.m_is3D)
         {
+            DrawSpreadField(database, data);
+
             AudioRolloffMode newRolloff = (AudioRolloffMode)EditorGUILayout.EnumPopup("距離減衰モード", data.m_rolloffMode);
             if (newRolloff != data.m_rolloffMode)
             {
@@ -520,13 +523,41 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
     }
 
     /// <summary>
+    /// 3D 音源の Spread（0°～360°）スライダーとクイック角度プリセットを描画します。
+    /// </summary>
+    private void DrawSpreadField(SoundDatabase database, SoundDatabase.SoundData data)
+    {
+        float newSpread = EditorGUILayout.Slider("スプレッド (Spread)", data.m_spread, MIN_SPREAD, MAX_SPREAD);
+        if (!Mathf.Approximately(newSpread, data.m_spread))
+        {
+            ApplyToTargetParts(database, data, "Edit SoundDatabase Spread", item =>
+            {
+                item.m_spread = Mathf.Clamp(newSpread, MIN_SPREAD, MAX_SPREAD);
+            });
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.Label("Spread プリセット:", EditorStyles.miniLabel, GUILayout.Width(106.0f));
+
+        for (int i = 0; i < SPREAD_PRESETS.Length; i++)
+        {
+            float presetAngle = SPREAD_PRESETS[i];
+            if (GUILayout.Button($"{presetAngle:0}°", EditorStyles.miniButton))
+            {
+                ApplyToTargetParts(database, data, "Set SoundDatabase Spread Preset", item => item.m_spread = presetAngle);
+            }
+        }
+
+        EditorGUILayout.EndHorizontal();
+    }
+
+    /// <summary>
     /// I / L / O グループの一括連動スライダーとパート別個別スライダーを描画します。
     /// </summary>
     private void DrawGroupVolumeBalanceControls(SoundScenePreviewEmitter emitter, SoundDatabase database)
     {
         float avgVolume = CalculateAverageVolume(m_groupParts);
 
-        // 1. グループ全体の一括音量スライダー（パート間の音量差を保ったまま連動増減）
         EditorGUILayout.BeginHorizontal();
         EditorGUILayout.LabelField("I/L/O 一括音量 (連動)", EditorStyles.boldLabel, GUILayout.Width(135.0f));
         float newAvgVolume = EditorGUILayout.Slider(avgVolume, MIN_VOLUME, MAX_VOLUME);
@@ -552,7 +583,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
         EditorGUILayout.Space(2.0f);
         EditorGUILayout.LabelField("パート別の個別音量バランス（▶でそのパートを単体試聴）", EditorStyles.miniLabel);
 
-        // 2. 各パート（_I / _L / _O）の個別スライダー
         for (int i = 0; i < m_groupParts.Count; i++)
         {
             SoundDatabase.SoundData part = m_groupParts[i];
@@ -560,7 +590,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
 
             EditorGUILayout.BeginHorizontal();
 
-            // そのパートだけをエミッターから単体試聴するボタン
             if (GUILayout.Button("▶", EditorStyles.miniButton, GUILayout.Width(24.0f)))
             {
                 emitter.SelectedAudioId = part.m_id;
@@ -603,7 +632,7 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
     }
 
     /// <summary>
-    /// 4. シーン内の全試聴エミッターを一覧表示し、同時再生・相対バランス調整を行います（I/L/O まとめ調整対応）。
+    /// 4. シーン内の全試聴エミッターを一覧表示し、同時再生・相対バランス調整を行います。
     /// </summary>
     private void DrawAllSceneEmittersSection(SoundDatabase database)
     {
@@ -723,14 +752,15 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
     }
 
     /// <summary>
-    /// Scene ビュー左下にコンパクトな試聴＆DB音量調整オーバーレイを描画します（I/L/O 一括連動対応）。
+    /// Scene ビュー左下にコンパクトな試聴＆DB音量・Spread 調整オーバーレイを描画します。
     /// </summary>
     private void DrawSceneOverlayWindow(SoundScenePreviewEmitter emitter, SoundDatabase database, SoundDatabase.SoundData data)
     {
         Handles.BeginGUI();
 
-        Rect panelRect = new Rect(12.0f, 12.0f, 330.0f, 112.0f);
-        GUILayout.BeginArea(panelRect, "Sound シーン試聴 & DB音量調整", GUI.skin.window);
+        float panelHeight = data.m_is3D ? 132.0f : 112.0f;
+        Rect panelRect = new Rect(12.0f, 12.0f, 330.0f, panelHeight);
+        GUILayout.BeginArea(panelRect, "Sound シーン試聴 & DB調整", GUI.skin.window);
 
         float distance = emitter.GetDistanceToListener();
         float attenuation = emitter.EvaluateAttenuation(data, distance);
@@ -773,6 +803,20 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
         }
         GUILayout.Label(SoundToolGui.GetDecibelText(displayVol), EditorStyles.miniLabel, GUILayout.Width(58.0f));
         GUILayout.EndHorizontal();
+
+        // 3D 音源時は Scene ビュー上でも Spread をリアルタイム調整できる
+        if (data.m_is3D)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Spread", GUILayout.Width(52.0f));
+            float newSpread = GUILayout.HorizontalSlider(data.m_spread, MIN_SPREAD, MAX_SPREAD);
+            if (!Mathf.Approximately(newSpread, data.m_spread))
+            {
+                ApplyToTargetParts(database, data, "Scene View Adjust Spread", item => item.m_spread = newSpread);
+            }
+            GUILayout.Label($"{data.m_spread:0}°", EditorStyles.miniLabel, GUILayout.Width(58.0f));
+            GUILayout.EndHorizontal();
+        }
 
         GUILayout.EndArea();
         Handles.EndGUI();
@@ -915,7 +959,6 @@ public sealed class SoundScenePreviewEmitterEditor : Editor
             {
                 SoundToolSequenceHelper.ParseSoundName(candidate.m_id.ToString(), out string candBase, out SoundPartType candPart);
 
-                // 同じ I/L/O グループ内の別パートはスキップして次の曲へ移動する
                 bool isSameGroup = currentPart != SoundPartType.PART_SINGLE
                     && candPart != SoundPartType.PART_SINGLE
                     && string.Equals(currentBase, candBase, StringComparison.OrdinalIgnoreCase);

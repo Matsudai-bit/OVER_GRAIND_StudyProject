@@ -19,7 +19,7 @@ public sealed class GameProgressSaveData
 
         // ベストタイム
         [SerializeField]
-        private int m_bestTime;
+        private int m_bestTime ;
 
         /// <summary>
         /// ステージランクを取得します。
@@ -38,7 +38,7 @@ public sealed class GameProgressSaveData
         /// <param name="bestTime">初期ベストタイム。</param>
         public StageData(
             int rank = -1,
-            int bestTime = -1)
+            int bestTime = int.MaxValue)
         {
             m_rank = rank;
             m_bestTime = bestTime;

@@ -1,260 +1,3 @@
-using UnityEngine;
-
-/// <summary>
-/// ƒOƒ‰ƒCƒ“ƒhˆÚ“®‚Æ—£’Eæ‚Ö‚Ì‘JˆÚ‚ğ•¨—XV‚É‡‚í‚¹‚ÄŠÇ—‚µ‚Ü‚·B
-/// </summary>
-public sealed class PlayerGrindingState
-    : StateBase<PlayerStateMachineComponent>
-{
-    // “‹æ’†‚ÌƒŒ[ƒ‹
-    private SplineRailInfo m_rail;
-
-    // ƒŒ[ƒ‹ƒWƒƒƒ“ƒv‚©‚ç‚Ì•œ‹A‚©
-    private readonly bool m_isResuming;
-
-    // •œ‹A‚ÌƒŒ[ƒ‹ãˆÊ’u
-    private readonly float m_positionT;
-
-    // •œ‹A‚Ìis•ûŒü
-    private readonly int m_direction;
-
-    // •œ‹A‚ÌˆÚ“®‘¬“x
-    private readonly float m_speed;
-
-    // ƒOƒ‰ƒCƒ“ƒhŠJnÏ‚İ‚©
-    private bool m_hasStarted;
-
-    // ƒŒ[ƒ‹ã‚Åis’†‚Ìƒ`ƒƒ[ƒWB
-    private PlayerRailGrindCharge m_charge;
-    private bool m_hasHandledChargePress;
-    private int m_lastChargePressId;
-    private bool m_isRailDashActive;
-    private float m_speedBeforeCharge;
-
-    // ForcesEscape‚ª–³Œø‚ÈƒŒ[ƒ‹“‹æ’†‚Éˆê’â~‚µ‚½Player CapsuleCollider
-    private CapsuleCollider m_disabledPlayerCapsuleCollider;
-
-    /// <summary>
-    /// ’Êí‚ÌƒŒ[ƒ‹ŒŸo‚©‚çƒOƒ‰ƒCƒ“ƒh‚ğŠJn‚µ‚Ü‚·B
-    /// </summary>
-    public PlayerGrindingState()
-    {
-    }
-
-    /// <summary>
-    /// “‹æ‚·‚éƒŒ[ƒ‹‚ğw’è‚µ‚ÄƒOƒ‰ƒCƒ“ƒh‚ğŠJn‚µ‚Ü‚·B
-    /// </summary>
-    /// <param name="rail">“‹æ‚·‚éƒŒ[ƒ‹B</param>
-    public PlayerGrindingState(
-        SplineRailInfo rail)
-    {
-        m_rail = rail;
-    }
-
-    /// <summary>
-    /// ƒŒ[ƒ‹ƒWƒƒƒ“ƒv‚Ì’…’n“_E•ûŒüE‘¬“x‚ğˆø‚«Œp‚¢‚Å
-    /// ƒOƒ‰ƒCƒ“ƒh‚ğÄŠJ‚µ‚Ü‚·B
-    /// </summary>
-    /// <param name="rail">“‹æ‚·‚éƒŒ[ƒ‹B</param>
-    /// <param name="positionT">ƒŒ[ƒ‹ã‚ÌˆÊ’uB</param>
-    /// <param name="direction">is•ûŒüB</param>
-    /// <param name="speed">ƒOƒ‰ƒCƒ“ƒh‘¬“xB</param>
-    public PlayerGrindingState(
-        SplineRailInfo rail,
-        float positionT,
-        int direction,
-        float speed)
-    {
-        m_rail = rail;
-        m_positionT = positionT;
-        m_direction = direction;
-        m_speed = speed;
-        m_isResuming = true;
-    }
-
-    /// <summary>
-    /// “‹ææ‚ğŠm’è‚µAƒOƒ‰ƒCƒ“ƒhƒAƒjƒ[ƒVƒ‡ƒ“‚ğŠJn‚µ‚Ü‚·B
-    /// </summary>
-    protected override void OnStartState()
-    {
-        if (m_rail == null &&
-            !m_isResuming)
-        {
-            m_rail =
-                Owner.Monitor.HitRailInfo;
-        }
-
-        Owner.InputReader.ConsumeJumpPress();
-
-        // ’ÊíˆÚ“®‰¹‚©‚çƒŒ[ƒ‹ƒOƒ‰ƒCƒ“ƒh‰¹‚ÖØ‚è‘Ö‚¦‚Ü‚·B
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.WALKING,
-            true);
-
-        PlayerAudioActionUtility.PlaySequential(
-            Owner,
-            PlayerAudioActionID.RAIL_GRINDING);
-
-        Owner.AnimationPresenter
-            .PlayRailGrindAnimation();
-    }
-
-    /// <summary>
-    /// •¨—XV‚²‚Æ‚ÉƒOƒ‰ƒCƒ“ƒhˆÚ“®‚ğXV‚µA
-    /// I—¹ó‘Ô‚É‰‚¶‚ÄŸ‚ÌState‚Ö‘JˆÚ‚µ‚Ü‚·B
-    /// </summary>
-    protected override void OnFixedUpdate()
-    {
-        if (!m_hasStarted)
-        {
-            // áŠQ•¨‚Æ‚ÌÕ“Ë‚Å‹­§—£’E‚µ‚È‚¢ƒŒ[ƒ‹‚Å‚ÍA
-            // ƒOƒ‰ƒCƒ“ƒh’†‚¾‚¯Player‚ÌCapsuleCollider‚ğ–³Œø‰»‚µ‚Ü‚·B
-            if (m_rail != null &&
-                !m_rail.ForcesEscape)
-            {
-                DisablePlayerCapsuleCollider();
-            }
-
-            if (m_isResuming)
-            {
-                Owner.GrindController.StartGrindAt(
-                    m_rail,
-                    m_positionT,
-                    m_direction,
-                    m_speed);
-            }
-            else
-            {
-                Owner.GrindController.StartGrind(
-                    m_rail);
-            }
-
-            m_hasStarted = true;
-        }
-
-        UpdateRailCharge();
-        UpdateRailDashGauge();
-
-        // ƒŒ[ƒ‹I’[‚Å—£’E‚µ‚½ê‡‚àÚü•ûŒü‚ğˆø‚«Œp‚¬‚Ü‚·B
-        Vector3 travelDirection = Owner.GrindController.GetTravelDirection();
-        Owner.GrindController.UpdateGrind(
-            Time.fixedDeltaTime);
-
-        if (Owner.GrindController.IsGrinding)
-        {
-            return;
-        }
-
-        RestorePlayerCapsuleCollider();
-
-        if (m_charge != null && !Owner.GrindController.IsCollisionExiting)
-        {
-            if (m_charge.ChargeRate >= Owner.BoostChargingParameterAsset.MinBoostChargeRate)
-            {
-                CompleteChargeDash(travelDirection);
-                Owner.RequestRailStateChange<PlayerBoostDashingState>();
-                return;
-            }
-            DiscardIncompleteRailCharge();
-        }
-
-        // áŠQ•¨‚Æ‚ÌÕ“Ë‚É‚æ‚éƒŒ[ƒ‹—£’E
-        if (Owner.GrindController.IsCollisionExiting)
-        {
-            Owner.RequestRailStateChange<
-                PlayerRailExitingState>();
-
-            return;
-        }
-
-        // Keep the original launch and landing behavior at sloped endpoints.
-        // Only a flat endpoint returns directly to regular movement.
-        if (Owner.GrindController.DidReachRailEnd &&
-            !Owner.GrindController.DidReachSlopedRailEnd)
-        {
-            if (Owner.Monitor.IsGrounded)
-            {
-                Owner.RequestRailStateChange<PlayerIdlingState>();
-            }
-            else
-            {
-                Owner.RequestRailStateChange<PlayerJumpAirborneState>();
-            }
-
-            return;
-        }
-
-        // UŒ‚“ü—Í‚ğˆÛ‚µ‚½ó‘Ô‚ÅƒŒ[ƒ‹‚ğ”²‚¯‚½ê‡
-        if (Owner.InputReader.IsAttackHeld)
-        {
-            Owner.RequestRailStateChange<
-                PlayerRailExitingState>(
-                true);
-
-            return;
-        }
-
-        // ’Êí‚ÌƒŒ[ƒ‹I—¹
-        // ’Êí‚ÌƒŒ[ƒ‹I—¹
-        Owner.RequestRailStateChange<
-            PlayerRailExitingState>();
-    }
-
-    /// <summary>
-    /// ƒOƒ‰ƒCƒ“ƒhStateI—¹‚É
-    /// ƒOƒ‰ƒCƒ“ƒhƒAƒjƒ[ƒVƒ‡ƒ“‚ğ’â~‚µ‚Ü‚·B
-    /// </summary>
-    protected override void OnExitState()
-    {
-        if (m_charge != null)
-            Owner.VGaugePlaceModel.SetGaugeRate(0.0f);
-        Owner.VGaugePlaceModel.EndCharging();
-        m_isRailDashActive = false;
-        m_charge = null;
-        RestorePlayerCapsuleCollider();
-
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.RAIL_GRINDING);
-
-        Owner.AnimationPresenter
-            .StopRailGrindAnimation();
-    }
-
-    /// <summary>Cancel the current charge and restore normal rail-jump speed.</summary>
-    public void CancelChargeForRailJump()
-    {
-        if (m_charge == null) return;
-
-        Owner.GrindController.SetGrindSpeed(m_charge.StartSpeed);
-        Owner.VGaugePlaceModel.EndCharging();
-        m_charge = null;
-        Owner.IsBoostSuspended = false;
-        Owner.CarriedBoostGaugeRate = 0.0f;
-        Owner.SuspendedBoostGaugeRate = 0.0f;
-        Owner.SetBoostGaugeDepletionRate(0.0f);
-        Owner.VGaugePlaceModel.SetGaugeRate(0.0f);
-        Owner.InputReader.SuppressRailChargeUntilRelease();
-        Owner.InputReader.DiscardVBoostPendingInput();
-    }
-
-    /// <summary>“ü—Í‚Æƒ`ƒƒ[ƒW—Ê‚ğXV‚µA‰ğ•ú‚ÍƒŒ[ƒ‹‘¬“x‚ğƒ_ƒbƒVƒ…‘¬“x‚Ö•ÏX‚µ‚Ü‚·B</summary>
-    private void UpdateRailCharge()
-    {
-        var controller = Owner.GrindController;
-        var input = Owner.InputReader;
-        var parameters = controller.ChargeParameterAsset;
-        if (parameters == null || !controller.IsGrinding) return;
-
-        // “‹æ‘O‚ÌState‚ªŠJnƒtƒ‰ƒO‚ğÁ”ï‚µ‚Ä‚¢‚Ä‚àA‰Ÿ‰ºID‚ÍˆÛ‚³‚ê‚Ü‚·B
-        if (m_charge == null && input.CanStartRailCharge &&
-            (!m_hasHandledChargePress || m_lastChargePressId != input.VBoostPressId))
-        {
-            m_hasHandledChargePress = true;
-            m_lastChargePressId = input.VBoostPressId;
-            input.ConsumeVBoostStarted();
-            Owner.IsBoostSuspended = false;
             m_isRailDashActive = false;
             m_charge = new PlayerRailGrindCharge(parameters, controller.CurrentSpeed, Owner.BoostChargingParameterAsset);
             Owner.VGaugePlaceModel.SetChargingRate(0.0f);
@@ -287,7 +30,7 @@ public sealed class PlayerGrindingState
         Owner.VGaugePlaceModel.SetGaugeRate(m_charge.ChargeRate);
     }
 
-    /// <summary>Discard a rail charge that is below the shared boost threshold.</summary>
+    /// <summary>å…±é€šã®ãƒ–ãƒ¼ã‚¹ãƒˆé–‹å§‹é–¾å€¤ã«æº€ãŸãªã„ãƒ¬ãƒ¼ãƒ«ãƒãƒ£ãƒ¼ã‚¸ã‚’ç ´æ£„ã—ã¾ã™ã€‚</summary>
     private void DiscardIncompleteRailCharge()
     {
         Owner.GrindController.SetGrindSpeed(m_charge.StartSpeed);
@@ -299,7 +42,7 @@ public sealed class PlayerGrindingState
         m_charge = null;
     }
 
-    /// <summary>Get the initial boost speed for the current rail charge rank.</summary>
+    /// <summary>ç¾åœ¨ã®ãƒãƒ£ãƒ¼ã‚¸ãƒ©ãƒ³ã‚¯ã«å¯¾å¿œã™ã‚‹åˆæœŸãƒ–ãƒ¼ã‚¹ãƒˆé€Ÿåº¦ã‚’å–å¾—ã—ã¾ã™ã€‚</summary>
     private float GetRailDashSpeed(float rate)
     {
         PlayerBoostRank rank = Owner.BoostChargingParameterAsset.GetBoostRank(rate);
@@ -307,12 +50,12 @@ public sealed class PlayerGrindingState
             rank, Owner.VBoostMovementParameterAsset).MaxMoveSpeed;
     }
 
-    /// <summary>Consume the rail dash gauge and update rank-based speed.</summary>
+    /// <summary>ãƒ¬ãƒ¼ãƒ«ãƒ€ãƒƒã‚·ãƒ¥ã®ã‚²ãƒ¼ã‚¸æ®‹é‡ã‚’åŒæœŸã—ã€ãƒ©ãƒ³ã‚¯ã«å¿œã˜ãŸé€Ÿåº¦ã‚’æ›´æ–°ã—ã¾ã™ã€‚</summary>
     private void UpdateRailDashGauge()
     {
         if (!m_isRailDashActive || !Owner.GrindController.IsGrinding) return;
 
-        // c—Ê‚ÍPlayerStateMachineComponent‚Ì•¨—XV‚ÅÁ”ï‚µ‚Ü‚·B
+        // æ®‹é‡ã¯PlayerStateMachineComponentã®å…±é€šæ›´æ–°ã§æ¶ˆè²»ã•ã‚Œã¾ã™ã€‚
         Owner.CarriedBoostGaugeRate = Owner.SuspendedBoostGaugeRate;
         if (Owner.SuspendedBoostGaugeRate > 0.0f)
         {
@@ -324,8 +67,8 @@ public sealed class PlayerGrindingState
         Owner.GrindController.SetGrindSpeed(m_speedBeforeCharge);
     }
 
-    /// <summary>’~‚¦‚½ƒ`ƒƒ[ƒW—Ê‚ğƒŒ[ƒ‹Úü•ûŒü‚Ìƒu[ƒXƒgƒ_ƒbƒVƒ…‚Ö“n‚µ‚Ü‚·B</summary>
-    /// <param name="direction">ƒŒ[ƒ‹ã‚Ìis•ûŒüB</param>
+    /// <summary>ä¿æŒä¸­ã®ãƒãƒ£ãƒ¼ã‚¸é‡ã‚’ãƒ¬ãƒ¼ãƒ«æ¥ç·šæ–¹å‘ã®ãƒ–ãƒ¼ã‚¹ãƒˆãƒ€ãƒƒã‚·ãƒ¥ã¸å¼•ãç¶™ãã¾ã™ã€‚</summary>
+    /// <param name="direction">ãƒ¬ãƒ¼ãƒ«ä¸Šã®é€²è¡Œæ–¹å‘ã€‚</param>
     private void CompleteChargeDash(Vector3 direction)
     {
         Owner.BoostDashDirection = direction;
@@ -338,8 +81,8 @@ public sealed class PlayerGrindingState
     }
 
     /// <summary>
-    /// ForcesEscape‚ª–³Œø‚ÈƒŒ[ƒ‹“‹æ’†‚¾‚¯A
-    /// Player‚ÌCapsuleCollider‚ğˆê“I‚É–³Œø‰»‚µ‚Ü‚·B
+    /// ForcesEscapeãŒç„¡åŠ¹ãªãƒ¬ãƒ¼ãƒ«ã®èµ°è¡Œä¸­ã«ã€
+    /// Playerã®CapsuleColliderã‚’ä¸€æ™‚çš„ã«ç„¡åŠ¹åŒ–ã—ã¾ã™ã€‚
     /// </summary>
     private void DisablePlayerCapsuleCollider()
     {
@@ -363,7 +106,7 @@ public sealed class PlayerGrindingState
     }
 
     /// <summary>
-    /// ƒOƒ‰ƒCƒ“ƒh’†‚É–³Œø‰»‚µ‚½Player CapsuleCollider‚ğ•œŒ³‚µ‚Ü‚·B
+    /// ã‚°ãƒ©ã‚¤ãƒ³ãƒ‰ä¸­ã«ç„¡åŠ¹åŒ–ã—ãŸPlayerã®CapsuleColliderã‚’å¾©å…ƒã—ã¾ã™ã€‚
     /// </summary>
     private void RestorePlayerCapsuleCollider()
     {

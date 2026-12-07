@@ -2937,10 +2937,6 @@ MonoBehaviour:
   - R_Lower_Rail_Armor
   - R_Lower_Leg_Rail_Down
   m_railRoot: {fileID: 0}
-  m_leftFinalWeakPoint: {fileID: 2586053807343561255}
-  m_leftRail: {fileID: 7100000000000000001}
-  m_rightFinalWeakPoint: {fileID: 7320278119714318982}
-  m_rightRail: {fileID: 7100000000000000002}
   m_gameplaySequenceChangedEvent: {fileID: 11400000, guid: c19d0671df7fde64196577670e2de7ef, type: 2}
 --- !u!114 &8379846111703266859
 MonoBehaviour:
@@ -9385,25 +9381,3 @@ PositionConstraint:
   m_CorrespondingSourceObject: {fileID: 2647575015453134114, guid: 1f69aebcbda555942b8326fc65651d32, type: 3}
   m_PrefabInstance: {fileID: 6886477800960932109}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7100000000000000001 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8476755672211366800, guid: 1f69aebcbda555942b8326fc65651d32, type: 3}
-  m_PrefabInstance: {fileID: 2594685937909247094}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d17dc73968f348e4dbc7cb46ce0fbc28, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo
---- !u!114 &7100000000000000002 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8476755672211366800, guid: 1f69aebcbda555942b8326fc65651d32, type: 3}
-  m_PrefabInstance: {fileID: 6886477800960932109}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d17dc73968f348e4dbc7cb46ce0fbc28, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SplineRailInfo

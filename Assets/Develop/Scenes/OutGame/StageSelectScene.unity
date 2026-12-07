@@ -689,7 +689,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[4].onClickAction.m_PersistentCalls.m_Calls.Array.size
@@ -717,6 +717,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
@@ -746,6 +750,10 @@ PrefabInstance:
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
+      objectReference: {fileID: 1405268845}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
       objectReference: {fileID: 2146774944}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[4].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -761,6 +769,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
@@ -789,6 +801,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: LoadNewGame
+      objectReference: {fileID: 0}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
       value: Play2D
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
@@ -825,6 +841,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: StageSceneTransitionController, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
       value: AudioEventPlayer, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
@@ -852,6 +872,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
+      value: 
+      objectReference: {fileID: 11400000, guid: 3946e2544f1fce24ea7ab765d026bd21, type: 2}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[0].onClickAction.m_PersistentCalls.m_Calls.Array.data[3].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
@@ -873,6 +897,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
       propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: StageDefinitionAsset, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
+      propertyPath: m_stagePoints.Array.data[3].onClickAction.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
       value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 664585805369270456, guid: d811438502983ae4eb08fe4a678d84ac, type: 3}
