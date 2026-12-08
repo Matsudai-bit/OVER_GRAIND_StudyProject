@@ -61,13 +61,13 @@ public class SpeedDisplayView : MonoBehaviour
 
     /// <summary>ステップランプ表示用オブジェクト（Vgauge_Step内の各オブジェクト）</summary>
     [Header("チャージ段階ステップランプ表示用オブジェクト")]
-    [Tooltip("黄色状態で表示するオブジェクト (Vgauge_Step_Yellow)")]
+    [Tooltip("黄色が最大値溜まったら点灯するオブジェクト (Vgauge_Step_Yellow)")]
     [SerializeField] private GameObject m_stepYellowObject;
 
-    [Tooltip("オレンジ状態で表示するオブジェクト (Vgauge_Step_Oreng)")]
+    [Tooltip("オレンジが最大値溜まったら点灯するオブジェクト (Vgauge_Step_Oreng)")]
     [SerializeField] private GameObject m_stepOrangeObject;
 
-    [Tooltip("赤色状態で表示するオブジェクト (Vgauge_Step_Red)")]
+    [Tooltip("赤色が最大値溜まったら点灯するオブジェクト (Vgauge_Step_Red)")]
     [SerializeField] private GameObject m_stepRedObject;
 
     /// <summary>1段階あたりのゲージ描画上限エネルギー</summary>
@@ -79,8 +79,8 @@ public class SpeedDisplayView : MonoBehaviour
     [Tooltip("割合(0～1)入力の長押し時に、オレンジ・赤の1段階が溜まる秒数")]
     [SerializeField] private float m_holdStageDuration = 1.5f;
 
-    /// <summary>現在のチャージカウント (0:黄色, 1:オレンジ, 2:赤色, 3:赤色MAX停止)</summary>
-    [Tooltip("現在のチャージ段階 (0:黄色, 1:オレンジ, 2:赤色, 3:赤色MAX停止)")]
+    /// <summary>現在のチャージカウント (0:黄色チャージ中, 1:黄色MAX/オレンジ中, 2:オレンジMAX/赤中, 3:赤MAX停止)</summary>
+    [Tooltip("現在のチャージ段階 (0:黄色チャージ中, 1:黄色MAX, 2:オレンジMAX, 3:赤MAX停止)")]
     [Range(0, MAX_CHARGE_COUNT)]
     [SerializeField] private int m_chargeCount = 0;
 
@@ -336,28 +336,32 @@ public class SpeedDisplayView : MonoBehaviour
     }
 
     /// <summary>
-    /// 現在のチャージ段階（m_chargeCount）に応じてステップランプの表示/非表示を切り替えます。
-    /// ・段階0（黄色）：黄色のみ表示
-    /// ・段階1（オレンジ）：黄色・オレンジを表示
-    /// ・段階2～3（赤色）：黄色・オレンジ・赤色を表示
+    /// 各色が最大値（満タン）まで溜まったかどうかでステップランプの点灯/消灯を切り替えます。
+    /// ・黄色ランプ：黄色が最大値（300以上）溜まったら点灯
+    /// ・オレンジランプ：オレンジが最大値（600以上）溜まったら点灯
+    /// ・赤色ランプ：赤色が最大値（900以上）溜まったら点灯
     /// </summary>
     private void UpdateStepIndicators()
     {
+        if (m_gaugeLimitPerStage <= 0f) return;
+
+        const float epsilon = 0.01f;
+
         if (m_stepYellowObject != null)
         {
-            bool showYellow = m_chargeCount >= 0;
+            bool showYellow = m_currentTotalEnergy >= (m_gaugeLimitPerStage - epsilon);
             if (m_stepYellowObject.activeSelf != showYellow) m_stepYellowObject.SetActive(showYellow);
         }
 
         if (m_stepOrangeObject != null)
         {
-            bool showOrange = m_chargeCount >= 1;
+            bool showOrange = m_currentTotalEnergy >= (m_gaugeLimitPerStage * 2f - epsilon);
             if (m_stepOrangeObject.activeSelf != showOrange) m_stepOrangeObject.SetActive(showOrange);
         }
 
         if (m_stepRedObject != null)
         {
-            bool showRed = m_chargeCount >= 2;
+            bool showRed = m_currentTotalEnergy >= (m_gaugeLimitPerStage * MAX_CHARGE_COUNT - epsilon);
             if (m_stepRedObject.activeSelf != showRed) m_stepRedObject.SetActive(showRed);
         }
     }
@@ -431,7 +435,8 @@ public class SpeedDisplayView : MonoBehaviour
             energySpeed * Time.deltaTime
         );
 
-        int newCount = Mathf.FloorToInt(m_currentTotalEnergy / m_gaugeLimitPerStage);
+        const float epsilon = 0.01f;
+        int newCount = Mathf.FloorToInt((m_currentTotalEnergy + epsilon) / m_gaugeLimitPerStage);
         m_chargeCount = Mathf.Clamp(newCount, 0, MAX_CHARGE_COUNT);
         m_lastInspectorChargeCount = m_chargeCount;
     }
@@ -562,7 +567,8 @@ public class SpeedDisplayView : MonoBehaviour
         m_targetTotalEnergy = Mathf.Clamp(totalEnergy, 0f, maxEnergy);
         m_peakTotalEnergy = m_targetTotalEnergy;
 
-        int newCount = Mathf.FloorToInt(m_targetTotalEnergy / m_gaugeLimitPerStage);
+        const float epsilon = 0.01f;
+        int newCount = Mathf.FloorToInt((m_targetTotalEnergy + epsilon) / m_gaugeLimitPerStage);
         m_chargeCount = Mathf.Clamp(newCount, 0, MAX_CHARGE_COUNT);
         m_lastInspectorChargeCount = m_chargeCount;
         UpdateStepIndicators();
@@ -631,7 +637,7 @@ public class SpeedDisplayView : MonoBehaviour
     }
 
     /// <summary>
-    /// チャージ段階のカウントを直接指定します (0:黄色, 1:オレンジ, 2:赤色, 3:赤色MAX停止)。
+    /// チャージ段階のカウントを直接指定します (0:初期, 1:黄色MAX, 2:オレンジMAX, 3:赤MAX停止)。
     /// </summary>
     public void SetChargeCount(int count)
     {
