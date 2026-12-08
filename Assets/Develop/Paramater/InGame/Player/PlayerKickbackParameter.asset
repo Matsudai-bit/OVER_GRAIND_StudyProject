@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee442dd233a0a0280d7a484b0f2df314, type: 3}
+  m_Name: PlayerKickbackParameter
+  m_EditorClassIdentifier:
+  m_requiredGaugeRate: 0.2
+  m_backwardInputThreshold: 0.5
+  m_slowMotionScale: 0.25
+  m_noChargeTimeout: 1.5
+  m_naturalLandingDelay: 0.1
+  m_launchHeight: 2
+  m_explosionForwardOffset: 1
+  m_explosionRadius: 3
+  m_explosionDamage: 30
+  m_explosionTargetLayers: {serializedVersion: 2, m_Bits: 4294967295}
+  m_explosionEffectPrefab: {fileID: 145208032785046821, guid: 5896e5a5436b6d34c98d1419d80bc513, type: 3}
+  m_explosionEffectLifetime: 5
+  m_groundProbeStartHeight: 2
+  m_groundProbeDistance: 30
+  m_landingClearance: 0.1
+  m_rank1Settings:
+    m_retreatDistance: 5
+    m_rechargeMultiplier: 1
+    m_slowMotionDuration: 2
+  m_rank2Settings:
+    m_retreatDistance: 6
+    m_rechargeMultiplier: 1.25
+    m_slowMotionDuration: 2.25
+  m_rank3Settings:
+    m_retreatDistance: 7
+    m_rechargeMultiplier: 1.5
+    m_slowMotionDuration: 2.5

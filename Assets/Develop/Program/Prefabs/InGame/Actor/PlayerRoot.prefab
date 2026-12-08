@@ -72,6 +72,7 @@ GameObject:
   - component: {fileID: 5667916083665077385}
   - component: {fileID: 4683833250410149521}
   - component: {fileID: 7831071542829783627}
+  - component: {fileID: 7931071542829783627}
   - component: {fileID: 453875386572099116}
   - component: {fileID: 8122269946311702765}
   - component: {fileID: 8572377566809189294}
@@ -393,6 +394,20 @@ MonoBehaviour:
   m_collisionLiftPreventionMinSpeed: 16
   m_playerCapsuleCollider: {fileID: 4387842518451101578}
   m_stepDebugReason: "\u672A\u5224\u5B9A"
+--- !u!114 &7931071542829783627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415096441624393917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a6598713e6d0d45963dfe6b49355559, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerKickbackController
+  m_parameterAsset: {fileID: 11400000, guid: e49d091a3292203f8570f1ea0f5ac66a, type: 2}
+  m_timeScaleManager: {fileID: 0}
 --- !u!114 &7831071542829783627
 MonoBehaviour:
   m_ObjectHideFlags: 0

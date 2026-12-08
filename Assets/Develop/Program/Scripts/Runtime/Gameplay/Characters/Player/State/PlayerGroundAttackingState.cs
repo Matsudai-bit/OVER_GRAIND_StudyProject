@@ -100,6 +100,11 @@ public abstract class PlayerGroundAttackingState
 
         Owner.InputReader.ConsumeAttackInput();
 
+        if (TryTransitionToKickback())
+        {
+            return;
+        }
+
         if (!CanContinueAttack())
         {
             FinishAttack();
@@ -345,6 +350,23 @@ public abstract class PlayerGroundAttackingState
         Machine.ChangeState<
             PlayerJumpingState>();
 
+        return true;
+    }
+
+    /// <summary>後方入力とジャンプ押下からキックバックへの遷移を試みます。</summary>
+    /// <returns>true：遷移を要求した。false：条件を満たさない。</returns>
+    private bool TryTransitionToKickback()
+    {
+        PlayerKickbackController kickback = Owner.GetComponent<PlayerKickbackController>();
+        if (m_attack == null || kickback == null || !kickback.IsConfigured ||
+            Owner.InputReader.MoveInput.y > -kickback.BackwardInputThreshold ||
+            Owner.VGaugePlaceModel.GaugeRate < kickback.RequiredGaugeRate ||
+            !Owner.InputReader.ConsumeJumpPress())
+            return false;
+
+        m_isTransitionPending = true;
+        StopAttack();
+        Machine.ChangeState<PlayerKickbackState>();
         return true;
     }
 

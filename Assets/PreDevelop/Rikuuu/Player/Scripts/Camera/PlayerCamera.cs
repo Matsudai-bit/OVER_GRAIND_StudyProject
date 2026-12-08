@@ -8,6 +8,18 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class PlayerCamera : MonoBehaviour
 {
+    /// <summary>現在の視点から水平前方方向を取得します。</summary>
+    public Vector3 LookDirection
+    {
+        get
+        {
+            Vector3 direction = m_cinemachineCamera != null
+                ? m_cinemachineCamera.transform.forward : transform.forward;
+            direction.y = 0.0f;
+            return direction.sqrMagnitude > 0.0001f
+                ? direction.normalized : Vector3.forward;
+        }
+    }
     // --------------------------------------------------------
     // 定数
     // --------------------------------------------------------
