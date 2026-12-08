@@ -84,6 +84,13 @@ public sealed class PlayerInputReader : MonoBehaviour
 
     // 入力が有効か
     private bool m_isInputEnabled;
+    private PlayerElectricDamageController m_electricDamageController;
+
+    /// <summary>電気デバフの入力制限を参照します。</summary>
+    private void Awake()
+    {
+        m_electricDamageController = GetComponent<PlayerElectricDamageController>();
+    }
 
     /// <summary>
     /// 現在の移動入力を取得します。
@@ -106,13 +113,15 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// <summary>
     /// ジャンプ入力中かどうかを取得します。
     /// </summary>
-    public bool HasJumpInput => m_hasJumpInput && !m_suppressJumpUntilRelease;
+    public bool HasJumpInput => m_hasJumpInput && !m_suppressJumpUntilRelease &&
+        (m_electricDamageController == null || !m_electricDamageController.IsJumpLocked);
 
     /// <summary>ジャンプの押下を一度だけ取得します。長押し状態は変更しません。</summary>
     /// <returns>true：未消費の押下あり。false：押下なし。</returns>
     public bool ConsumeJumpPress()
     {
-        bool hasPress = m_hasJumpPress;
+        bool hasPress = m_hasJumpPress &&
+            (m_electricDamageController == null || !m_electricDamageController.IsJumpLocked);
         m_hasJumpPress = false;
         return hasPress;
     }
@@ -139,11 +148,12 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// <summary>
     /// Vブースト入力が押され続けているか取得します。
     /// </summary>
-    public bool IsVBoostHeld =>
-        m_isVBoostHeld;
+    public bool IsVBoostHeld => m_isVBoostHeld &&
+        (m_electricDamageController == null || !m_electricDamageController.IsChargeLocked);
 
     /// <summary>現在の押下でレールチャージを開始できるか取得します。</summary>
-    public bool CanStartRailCharge => m_isVBoostHeld && !m_suppressRailChargeUntilRelease;
+    public bool CanStartRailCharge => m_isVBoostHeld && !m_suppressRailChargeUntilRelease &&
+        (m_electricDamageController == null || !m_electricDamageController.IsChargeLocked);
 
     /// <summary>レールジャンプで中断したチャージの再開を、ボタンを離すまで抑制します。</summary>
     public void SuppressRailChargeUntilRelease()
@@ -154,8 +164,8 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// <summary>
     /// 未消費のVブースト開始入力があるか取得します。
     /// </summary>
-    public bool HasVBoostStarted =>
-        m_hasVBoostStarted;
+    public bool HasVBoostStarted => m_hasVBoostStarted &&
+        (m_electricDamageController == null || !m_electricDamageController.IsChargeLocked);
 
     /// <summary>
     /// 現在のVブースト押下を識別する番号を取得します。
@@ -198,6 +208,11 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// </returns>
     public bool ConsumeVBoostInput()
     {
+        if (m_electricDamageController != null && m_electricDamageController.IsChargeLocked)
+        {
+            DiscardVBoostPendingInput();
+            return false;
+        }
         if (!m_hasVBoostStarted && !m_hasVBoostHoldStarted)
         {
             return false;
@@ -217,6 +232,11 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// </returns>
     public bool ConsumeVBoostHoldStarted()
     {
+        if (m_electricDamageController != null && m_electricDamageController.IsChargeLocked)
+        {
+            DiscardVBoostPendingInput();
+            return false;
+        }
         if (!m_hasVBoostHoldStarted)
         {
             return false;
@@ -236,6 +256,11 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// </returns>
     public bool ConsumeVBoostStarted()
     {
+        if (m_electricDamageController != null && m_electricDamageController.IsChargeLocked)
+        {
+            DiscardVBoostPendingInput();
+            return false;
+        }
         if (!m_hasVBoostStarted)
         {
             return false;
@@ -248,12 +273,11 @@ public sealed class PlayerInputReader : MonoBehaviour
     /// <summary>
     /// Vブースト入力が押され続けているか取得します。
     /// </summary>
-    public bool IsVBoostHeldInput =>
-        m_isVBoostHeld;
+    public bool IsVBoostHeldInput => IsVBoostHeld;
 
     /// <summary>Vブーストの長押しが成立し、まだチャージ開始に使用されていないか取得します。</summary>
-    public bool HasVBoostHoldStarted =>
-        m_hasVBoostHoldStarted;
+    public bool HasVBoostHoldStarted => m_hasVBoostHoldStarted &&
+        (m_electricDamageController == null || !m_electricDamageController.IsChargeLocked);
 
     /// <summary>
     /// Vブースト入力が離されたか取得します。

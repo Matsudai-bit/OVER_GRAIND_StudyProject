@@ -23,11 +23,16 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
     private PlayerRailJumpParameters m_railJumpParameters = new PlayerRailJumpParameters();
 
     private System.Action m_pendingRailStateChange;
+    private float m_nextRailTransferTime;
 
     /// <summary>レールジャンプ専用の調整値を取得します。</summary>
     public PlayerRailJumpParameters RailJumpParameters =>
         m_railJumpParameterAsset != null ? m_railJumpParameterAsset.Parameters :
             m_railJumpParameters ?? (m_railJumpParameters = new PlayerRailJumpParameters());
+
+    /// <summary>ステージ2のレール飛び移り設定を取得します。</summary>
+    public PlayerRailTransferParameters RailTransferParameters =>
+        m_railJumpParameterAsset != null ? m_railJumpParameterAsset.TransferParameters : null;
 
     /// <summary>レール関連の状態変更を、次の物理更新の先頭で実行します。</summary>
     /// <typeparam name="TState">切り替え先の状態。</typeparam>
@@ -635,7 +640,29 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
         {
             PlayerGrindingState grindingState = m_stateMachine.GetNowState() as PlayerGrindingState;
             grindingState?.CancelChargeForRailJump();
-            RequestRailStateChange<PlayerRailJumpingState>(m_inputReader.MoveInput);
+            Vector2 moveInput = m_inputReader.MoveInput;
+            PlayerRailTransferParameters transfer = RailTransferParameters;
+            SplineRailInfo sourceRail = m_splineGrindController.CurrentRail;
+            bool hasLateralInput = transfer != null &&
+                Mathf.Abs(moveInput.x) >= transfer.HorizontalInputThreshold;
+            if (hasLateralInput && sourceRail != null &&
+                Time.time >= m_nextRailTransferTime &&
+                PlayerRailTransferChecker.TryFind(m_splineGrindController, transfer, moveInput.x,
+                    out SplineRailInfo targetRail, out float targetT, out int targetDirection) &&
+                PlayerRailTransferPathChecker.IsClear(m_splineGrindController,
+                    targetRail, targetT, targetDirection, transfer))
+            {
+                m_nextRailTransferTime = Time.time + transfer.Cooldown;
+                RequestRailStateChange<PlayerRailTransferState>(
+                    targetRail, targetT, targetDirection, transfer);
+            }
+            else
+            {
+                // 横入力で候補がない、または経路が塞がれている場合は従来の方向指定ジャンプ。
+                // 前後・ニュートラル入力ではレール追従ジャンプを維持する。
+                RequestRailStateChange<PlayerRailJumpingState>(
+                    hasLateralInput ? moveInput : Vector2.zero);
+            }
         }
 
         System.Action railStateChange = m_pendingRailStateChange;
@@ -952,6 +979,20 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
     }
 
     /// <summary>攻撃別設定を使って被弾を開始します。未指定時は標準設定を使用します。</summary>
+    /// <summary>弱被弾をその場で開始し、ノックバックを発生させません。</summary>
+    /// <param name="attackCenter">攻撃の中心位置。</param>
+    /// <returns>true: 開始した。false: 被弾中または未初期化。</returns>
+    public bool TryStartStationaryHitReaction(Vector3 attackCenter)
+    {
+        if (!m_isInitialized || !isActiveAndEnabled || IsHitReacting) return false;
+        m_pendingRailStateChange = null;
+        IsHitReacting = true;
+        HasHitEnvironment = false;
+        m_stateMachine.ChangeState<PlayerHitState>(attackCenter, 0f, 0f, 0f, HitRecoveryDuration);
+        m_stateMachine.Update(0f);
+        return true;
+    }
+
     public bool TryStartHitReaction(Vector3 attackCenter, PlayerKnockbackProfile profile, AttackIdentifier attackIdentifier = null)
     {
         if (!m_isInitialized || !isActiveAndEnabled || IsHitReacting) return false;

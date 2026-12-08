@@ -1,9 +1,14 @@
 using UnityEngine;
 using UnityEngine.Splines;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(SplineContainer))]
 public class SplineRailInfo : MonoBehaviour
 {
+    private static readonly HashSet<SplineRailInfo> s_activeRails = new HashSet<SplineRailInfo>();
+    public static IEnumerable<SplineRailInfo> ActiveRails => s_activeRails;
+    private void OnEnable() => s_activeRails.Add(this);
+    private void OnDisable() => s_activeRails.Remove(this);
     public SplineContainer Container { get; private set; }
 
     // ソニック風にするための拡張プロパティ例

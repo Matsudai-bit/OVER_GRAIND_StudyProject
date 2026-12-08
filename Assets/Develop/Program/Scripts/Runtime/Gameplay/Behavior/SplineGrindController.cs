@@ -83,6 +83,7 @@ public class SplineGrindController : MonoBehaviour
 
     private Rigidbody m_rb;
     private PlayerMotor m_motor;
+    private PlayerElectricDamageController m_electricDamageController;
 
     [SerializeField, Min(0f), Tooltip("レールからプレイヤー原点までの高さ（m）。")]
     private float rideHeight = 2.4f;
@@ -178,6 +179,7 @@ public class SplineGrindController : MonoBehaviour
 
         m_rb = GetComponent<Rigidbody>();
         m_motor = GetComponent<PlayerMotor>();
+        m_electricDamageController = GetComponent<PlayerElectricDamageController>();
         m_monitor = GetComponent<PlayerMonitor>();
         railLayer = LayerMask.NameToLayer("Rail");
     }
@@ -329,8 +331,10 @@ public class SplineGrindController : MonoBehaviour
                 ExitGrind(false);
                 return;
             }
+            float travelSpeed = m_electricDamageController != null
+                ? m_electricDamageController.GetMaximumSpeed(currentSpeed) : currentSpeed;
             Vector3 nextPosition = spline.GetPointAtLinearDistance(
-                currentT, currentSpeed * directionFactor * deltaTime, out float nextT);
+                currentT, travelSpeed * directionFactor * deltaTime, out float nextT);
             if ((directionFactor > 0 && nextT >= 1f) || (directionFactor < 0 && nextT <= 0f))
             {
                 ExitGrind(true);

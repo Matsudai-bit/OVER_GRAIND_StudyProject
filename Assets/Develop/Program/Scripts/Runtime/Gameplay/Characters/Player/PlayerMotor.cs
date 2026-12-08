@@ -118,6 +118,17 @@ public sealed class PlayerMotor : MonoBehaviour
 
     // 現在使用している最大移動速度
     private float m_currentMaxMoveSpeed;
+    private PlayerElectricDamageController m_electricDamageController;
+
+    /// <summary>電気デバフ中の最大速度低下を適用します。</summary>
+    private float GetDebuffedMaxSpeed(float baseSpeed)
+    {
+        if (m_electricDamageController == null)
+            m_electricDamageController = GetComponent<PlayerElectricDamageController>();
+        return m_electricDamageController != null
+            ? m_electricDamageController.GetMaximumSpeed(baseSpeed)
+            : Mathf.Max(0f, baseSpeed);
+    }
 
     // 現在、逆入力によるブレーキ処理中か
     private bool m_isBraking;
@@ -881,7 +892,7 @@ public sealed class PlayerMotor : MonoBehaviour
 
         float maxMoveSpeed =
             Mathf.Max(
-                parameters.MaxMoveSpeed,
+                GetDebuffedMaxSpeed(parameters.MaxMoveSpeed),
                 0.0f);
 
         m_currentMaxMoveSpeed =
@@ -1032,7 +1043,7 @@ public sealed class PlayerMotor : MonoBehaviour
 
         float maxMoveSpeed =
             Mathf.Max(
-                parameters.MaxMoveSpeed,
+                GetDebuffedMaxSpeed(parameters.MaxMoveSpeed),
                 0.0f);
 
         float inputMagnitude =
@@ -1142,7 +1153,7 @@ public sealed class PlayerMotor : MonoBehaviour
 
         float maxMoveSpeed =
             Mathf.Max(
-                parameters.MaxMoveSpeed,
+                GetDebuffedMaxSpeed(parameters.MaxMoveSpeed),
                 0.0f);
 
         m_currentMaxMoveSpeed =
@@ -2795,7 +2806,7 @@ public sealed class PlayerMotor : MonoBehaviour
 
         float maxMoveSpeed =
             Mathf.Max(
-                parameters.MaxMoveSpeed,
+                GetDebuffedMaxSpeed(parameters.MaxMoveSpeed),
                 0.0f);
 
         m_currentMaxMoveSpeed =

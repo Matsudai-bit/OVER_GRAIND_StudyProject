@@ -7,7 +7,13 @@ public sealed class PlayerRailJumpParameterAsset : ScriptableObject
     [SerializeField]
     private PlayerRailJumpParameters m_parameters = new PlayerRailJumpParameters();
 
+    [SerializeField] private PlayerRailTransferParameters m_transferParameters = new PlayerRailTransferParameters();
+
     /// <summary>ジャンプの調整値を取得します。</summary>
     public PlayerRailJumpParameters Parameters =>
         m_parameters ?? (m_parameters = new PlayerRailJumpParameters());
+
+    /// <summary>ステージ2のレール飛び移り設定を取得します。</summary>
+    public PlayerRailTransferParameters TransferParameters =>
+        m_transferParameters ?? (m_transferParameters = new PlayerRailTransferParameters());
 }

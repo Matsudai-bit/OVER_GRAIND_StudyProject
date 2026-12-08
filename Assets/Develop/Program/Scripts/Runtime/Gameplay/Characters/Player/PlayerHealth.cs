@@ -11,6 +11,7 @@ public sealed class PlayerHealth : MonoBehaviour, IDirectionalDamageable
     private Health m_health;
     private PlayerStateMachineComponent m_stateMachine;
     private PlayerInputReader m_inputReader;
+    private PlayerElectricDamageController m_electricDamageController;
 
     [SerializeField]
     private Hurtbox m_hurtbox;
@@ -26,6 +27,7 @@ public sealed class PlayerHealth : MonoBehaviour, IDirectionalDamageable
         m_health = GetComponent<Health>();
         m_stateMachine = GetComponent<PlayerStateMachineComponent>();
         m_inputReader = GetComponent<PlayerInputReader>();
+        m_electricDamageController = GetComponent<PlayerElectricDamageController>();
 
     }
 
@@ -105,12 +107,20 @@ public sealed class PlayerHealth : MonoBehaviour, IDirectionalDamageable
         }
 
         // HP変更イベントから別の攻撃が発生しても、先に無敵化して多重被弾を防ぎます。
+        bool isElectricAttack = m_electricDamageController != null &&
+            m_electricDamageController.IsElectricAttack(damageData.AttackIdentifier);
+        if (isElectricAttack)
+        {
+            // 被弾ステートがレールを解除する前に現在の場所を判定します。
+            m_electricDamageController.ApplyDebuff();
+        }
+
         if (m_stateMachine != null)
         {
-            m_stateMachine.TryStartHitReaction(
-                attackCenter,
-                profile,
-                damageData.AttackIdentifier);
+            if (isElectricAttack)
+                m_stateMachine.TryStartStationaryHitReaction(attackCenter);
+            else
+                m_stateMachine.TryStartHitReaction(attackCenter, profile, damageData.AttackIdentifier);
         }
 
         m_health.TakeDamage(damageData.Damage);
