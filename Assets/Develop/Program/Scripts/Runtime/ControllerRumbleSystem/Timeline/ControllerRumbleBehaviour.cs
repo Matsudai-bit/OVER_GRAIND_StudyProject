@@ -20,6 +20,8 @@ namespace ControllerRumbleSystem
         private ControllerRumbleClipTimeMode m_timeMode;
         // 1周期の基準長さ（秒）です。
         private float m_cycleDuration;
+        // 配置されたクリップ長に基準周期を自動一致させるかどうかです。
+        private bool m_autoSyncDurationWithClip;
 
         /// <summary>
         /// クリップの評価に必要なパラメータを初期化します。
@@ -30,13 +32,15 @@ namespace ControllerRumbleSystem
         /// <param name="followTarget">振動発生源のTransform。</param>
         /// <param name="timeMode">クリップ長に対する時間モード。</param>
         /// <param name="cycleDuration">1周期の基準時間（秒）。</param>
+        /// <param name="autoSyncDurationWithClip">クリップ長に基準周期を自動同期するか。</param>
         internal void Initialize(
             ControllerRumblePattern pattern,
             float strengthMultiplier,
             bool useDistanceAttenuation,
             Transform followTarget,
             ControllerRumbleClipTimeMode timeMode = ControllerRumbleClipTimeMode.STRETCH_TO_CLIP,
-            float cycleDuration = 0.2f)
+            float cycleDuration = 0.2f,
+            bool autoSyncDurationWithClip = false)
         {
             m_pattern = pattern;
             m_strengthMultiplier = Mathf.Clamp01(strengthMultiplier);
@@ -44,6 +48,7 @@ namespace ControllerRumbleSystem
             m_followTarget = followTarget;
             m_timeMode = timeMode;
             m_cycleDuration = Mathf.Max(ControllerRumblePreset.MIN_DURATION, cycleDuration);
+            m_autoSyncDurationWithClip = autoSyncDurationWithClip;
         }
 
         /// <summary>
@@ -71,22 +76,25 @@ namespace ControllerRumbleSystem
                 return false;
             }
 
+            // 自動調整が有効な場合はTimeline上の配置長を基準周期として扱います。
+            float activeCycleDuration = m_autoSyncDurationWithClip
+                ? Mathf.Max(ControllerRumblePreset.MIN_DURATION, (float)duration)
+                : Mathf.Max(ControllerRumblePreset.MIN_DURATION, m_cycleDuration);
+
             // 時間モードに応じて正規化進行度（0～1）を算出します。
             float progress;
             switch (m_timeMode)
             {
                 case ControllerRumbleClipTimeMode.REPEAT_BY_DURATION:
-                    float repeatCycle = Mathf.Max(ControllerRumblePreset.MIN_DURATION, m_cycleDuration);
-                    progress = Mathf.Repeat((float)localTime, repeatCycle) / repeatCycle;
+                    progress = Mathf.Repeat((float)localTime, activeCycleDuration) / activeCycleDuration;
                     break;
 
                 case ControllerRumbleClipTimeMode.CLAMP_BY_DURATION:
-                    float clampCycle = Mathf.Max(ControllerRumblePreset.MIN_DURATION, m_cycleDuration);
-                    if (localTime >= clampCycle)
+                    if (localTime >= activeCycleDuration)
                     {
                         return false;
                     }
-                    progress = (float)(localTime / clampCycle);
+                    progress = (float)(localTime / activeCycleDuration);
                     break;
 
                 default:

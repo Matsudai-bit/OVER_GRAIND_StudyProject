@@ -9,10 +9,12 @@ namespace ControllerRumbleSystem.Editor
     internal static class ControllerRumbleInspectorGUI
     {
         // 時間範囲の数値入力フィールド幅です。
-        private const float TIME_FIELD_WIDTH = 46f;
+        private const float TIME_FIELD_WIDTH = 44f;
         // リセット・コピー用ミニボタンの幅です。
-        private const float MINI_BUTTON_WIDTH = 64f;
-        private const float COPY_BUTTON_WIDTH = 148f;
+        private const float MINI_BUTTON_WIDTH = 56f;
+        private const float COPY_BUTTON_WIDTH = 132f;
+        // レスポンシブ折り返し判定の閾値幅です。
+        private const float NARROW_VIEW_THRESHOLD = 360f;
         // 初撃アタック時間割合の範囲定数です。
         private const float MIN_PUNCH_DURATION = 0.01f;
         private const float MAX_PUNCH_DURATION = 0.30f;
@@ -39,10 +41,25 @@ namespace ControllerRumbleSystem.Editor
         private static readonly Rect m_curveRange = new Rect(0f, 0f, 1f, 1f);
 
         /// <summary>
-        /// 振動パターン全体の編集UIを描画します。
+        /// 振動パターン全体の編集UIを描画します（単体プリセット編集用）。
         /// </summary>
         /// <param name="pattern">対象のControllerRumblePatternプロパティ。</param>
         internal static void DrawPattern(SerializedProperty pattern)
+        {
+            float duration = 0.2f;
+            if (pattern != null && pattern.serializedObject.targetObject is ControllerRumblePreset preset)
+            {
+                duration = preset.Duration;
+            }
+            DrawPattern(pattern, ControllerRumbleTimelineSync.CreateStandaloneContext(duration));
+        }
+
+        /// <summary>
+        /// Timeline同期コンテキストを指定して振動パターン全体の編集UIを描画します。
+        /// </summary>
+        /// <param name="pattern">対象のControllerRumblePatternプロパティ。</param>
+        /// <param name="syncContext">現在のTimeline同期コンテキスト。</param>
+        internal static void DrawPattern(SerializedProperty pattern, ControllerRumbleTimelineSync.SyncContext syncContext)
         {
             if (pattern == null)
             {
@@ -59,52 +76,77 @@ namespace ControllerRumbleSystem.Editor
                 pattern,
                 lowProfile,
                 highProfile,
-                "低周波モーター（左：重み・太い衝撃）",
+                "低周波モーター（左：重み・衝撃）",
                 "m_lowStrength",
                 "m_lowCurve",
                 "m_highStrength",
                 "m_highCurve",
-                "高周波へ設定をコピー",
-                m_lowColor);
+                "高周波へコピー",
+                m_lowColor,
+                syncContext);
 
             DrawMotorSection(
                 pattern,
                 highProfile,
                 lowProfile,
-                "高周波モーター（右：鋭さ・細かい振動）",
+                "高周波モーター（右：鋭さ・振動）",
                 "m_highStrength",
                 "m_highCurve",
                 "m_lowStrength",
                 "m_lowCurve",
-                "低周波へ設定をコピー",
-                m_highColor);
+                "低周波へコピー",
+                m_highColor,
+                syncContext);
 
             DrawPriorityAndDistanceSection(pattern);
         }
 
         /// <summary>
-        /// ワンクリックで典型的な振動波形をセットアップできるテンプレートバーを描画します。
+        /// ワンクリックで波形をセットアップできるテンプレートバーを、Inspector幅に応じて自動折り返しで描画します。
         /// </summary>
         private static void DrawQuickTemplateBar(SerializedProperty pattern)
         {
             EditorGUILayout.Space(4f);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                DrawHeading("クイック波形テンプレート（ワンクリック初期設定）", m_accentColor);
-                EditorGUILayout.LabelField("作りたい振動のイメージを選ぶと、下の各項目が自動設定されます。そこから微調整できます。", EditorStyles.wordWrappedMiniLabel);
+                DrawHeading("クイック波形テンプレート（初期設定）", m_accentColor);
+                EditorGUILayout.LabelField("作りたいイメージを選ぶと下の各項目が自動設定され、そこから微調整できます。", EditorStyles.wordWrappedMiniLabel);
 
-                using (new EditorGUILayout.HorizontalScope())
+                bool isNarrow = EditorGUIUtility.currentViewWidth < NARROW_VIEW_THRESHOLD;
+                if (isNarrow)
                 {
-                    DrawTemplateButton(pattern, "重い衝撃 (強打)", ControllerRumbleQuickTemplate.HEAVY_IMPACT);
-                    DrawTemplateButton(pattern, "鋭いヒット (斬撃)", ControllerRumbleQuickTemplate.SHARP_HIT);
-                    DrawTemplateButton(pattern, "爆発・長い余韻", ControllerRumbleQuickTemplate.EXPLOSION);
-                    DrawTemplateButton(pattern, "連続パルス (連射)", ControllerRumbleQuickTemplate.RAPID_PULSE);
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        DrawTemplateButton(pattern, "重い衝撃", ControllerRumbleQuickTemplate.HEAVY_IMPACT);
+                        DrawTemplateButton(pattern, "鋭いヒット", ControllerRumbleQuickTemplate.SHARP_HIT);
+                    }
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        DrawTemplateButton(pattern, "爆発・余韻", ControllerRumbleQuickTemplate.EXPLOSION);
+                        DrawTemplateButton(pattern, "連続パルス", ControllerRumbleQuickTemplate.RAPID_PULSE);
+                    }
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        DrawTemplateButton(pattern, "持続揺れ", ControllerRumbleQuickTemplate.CONTINUOUS_TREMOR);
+                        DrawTemplateButton(pattern, "チャージ上昇", ControllerRumbleQuickTemplate.CHARGE_UP);
+                        DrawTemplateButton(pattern, "鼓動", ControllerRumbleQuickTemplate.HEARTBEAT);
+                    }
                 }
-                using (new EditorGUILayout.HorizontalScope())
+                else
                 {
-                    DrawTemplateButton(pattern, "持続揺れ (地響き)", ControllerRumbleQuickTemplate.CONTINUOUS_TREMOR);
-                    DrawTemplateButton(pattern, "チャージ上昇", ControllerRumbleQuickTemplate.CHARGE_UP);
-                    DrawTemplateButton(pattern, "鼓動 (ドクン)", ControllerRumbleQuickTemplate.HEARTBEAT);
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        DrawTemplateButton(pattern, "重い衝撃 (強打)", ControllerRumbleQuickTemplate.HEAVY_IMPACT);
+                        DrawTemplateButton(pattern, "鋭いヒット (斬撃)", ControllerRumbleQuickTemplate.SHARP_HIT);
+                        DrawTemplateButton(pattern, "爆発・長い余韻", ControllerRumbleQuickTemplate.EXPLOSION);
+                        DrawTemplateButton(pattern, "連続パルス (連射)", ControllerRumbleQuickTemplate.RAPID_PULSE);
+                    }
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        DrawTemplateButton(pattern, "持続揺れ (地響き)", ControllerRumbleQuickTemplate.CONTINUOUS_TREMOR);
+                        DrawTemplateButton(pattern, "チャージ上昇", ControllerRumbleQuickTemplate.CHARGE_UP);
+                        DrawTemplateButton(pattern, "鼓動 (ドクン)", ControllerRumbleQuickTemplate.HEARTBEAT);
+                    }
                 }
             }
         }
@@ -139,16 +181,16 @@ namespace ControllerRumbleSystem.Editor
                     using (new EditorGUILayout.HorizontalScope())
                     {
                         toneBalance.floatValue = EditorGUILayout.Slider(
-                            new GUIContent("重み ⇔ 鋭さバランス", "負の値で低周波（重み）寄り、正の値で高周波（鋭さ）寄りに全体の質感をシフトします。"),
+                            new GUIContent("重み ⇔ 鋭さ", "負の値で低周波（重み）寄り、正の値で高周波（鋭さ）寄りに全体の質感をシフトします。"),
                             toneBalance.floatValue,
                             -1f,
                             1f);
-                        if (GUILayout.Button("中央(0)", EditorStyles.miniButton, GUILayout.Width(MINI_BUTTON_WIDTH)))
+                        if (GUILayout.Button("中央", EditorStyles.miniButton, GUILayout.Width(MINI_BUTTON_WIDTH)))
                         {
                             toneBalance.floatValue = 0f;
                         }
                     }
-                    EditorGUILayout.LabelField("← -1.0: 低周波のみ（重い塊感）   |   0: 両方100%   |   +1.0: 高周波のみ（鋭いキレ） →", EditorStyles.miniLabel);
+                    EditorGUILayout.LabelField("← -1.0: 低周波（重み） | 0: 両方100% | +1.0: 高周波（鋭さ） →", EditorStyles.wordWrappedMiniLabel);
                 }
 
                 EditorGUILayout.Space(2f);
@@ -157,20 +199,17 @@ namespace ControllerRumbleSystem.Editor
                 if (punchStrength != null && punchDuration != null)
                 {
                     punchStrength.floatValue = EditorGUILayout.Slider(
-                        new GUIContent("初撃アタック強調", "再生開始の瞬間だけモーター出力をブーストし、物理モーターの立ち上がり遅れを解消してキレを出します。"),
+                        new GUIContent("初撃アタック強調", "再生開始の瞬間だけモーター出力をブーストし、立ち上がり遅れを解消してキレを出します。"),
                         punchStrength.floatValue,
                         0f,
                         1f);
                     if (punchStrength.floatValue > 0f)
                     {
-                        using (new EditorGUI.IndentLevelScope())
-                        {
-                            punchDuration.floatValue = EditorGUILayout.Slider(
-                                new GUIContent("初撃の持続割合", "1周期に対する初撃アタックの持続時間割合です。"),
-                                punchDuration.floatValue,
-                                MIN_PUNCH_DURATION,
-                                MAX_PUNCH_DURATION);
-                        }
+                        punchDuration.floatValue = EditorGUILayout.Slider(
+                            new GUIContent("初撃の持続割合", "1周期に対する初撃アタックの持続時間割合です。"),
+                            punchDuration.floatValue,
+                            MIN_PUNCH_DURATION,
+                            MAX_PUNCH_DURATION);
                     }
                 }
             }
@@ -189,7 +228,8 @@ namespace ControllerRumbleSystem.Editor
             string otherStrengthPropName,
             string otherCurvePropName,
             string copyButtonLabel,
-            Color color)
+            Color color,
+            ControllerRumbleTimelineSync.SyncContext syncContext)
         {
             EditorGUILayout.Space(4f);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -213,28 +253,30 @@ namespace ControllerRumbleSystem.Editor
                 SerializedProperty strength = pattern.FindPropertyRelative(strengthPropName);
                 SerializedProperty curve = pattern.FindPropertyRelative(curvePropName);
                 strength.floatValue = EditorGUILayout.Slider(
-                    new GUIContent("基本強度", "このモーターの最大出力スケール（0～1）です。0にするとこのモーターは停止します。"),
+                    new GUIContent("基本強度", "このモーターの最大出力スケール（0～1）です。"),
                     strength.floatValue,
                     0f,
                     1f);
 
                 if (motorProfile == null)
                 {
-                    DrawCurve(curve, "時間変化カーブ", color);
+                    ControllerRumbleCurveEditorGUI.DrawTimelineSyncedCurve(curve, "時間変化カーブ", color, syncContext);
                     return;
                 }
 
                 EnsureProfilePropertyInitialized(motorProfile);
-                DrawMotorTimeWindow(motorProfile);
-                DrawMotorEnvelopeSettings(motorProfile, curve, color);
+                DrawMotorTimeWindow(motorProfile, syncContext);
+                DrawMotorEnvelopeSettings(motorProfile, curve, color, syncContext);
                 DrawMotorWaveSettings(motorProfile);
             }
         }
 
         /// <summary>
-        /// モーターの稼働時間ウィンドウ（開始位置～終了位置）スライダーを描画します。
+        /// モーターの稼働時間ウィンドウ（開始位置～終了位置）と対応フレーム範囲を描画します。
         /// </summary>
-        private static void DrawMotorTimeWindow(SerializedProperty motorProfile)
+        private static void DrawMotorTimeWindow(
+            SerializedProperty motorProfile,
+            ControllerRumbleTimelineSync.SyncContext syncContext)
         {
             SerializedProperty startProp = motorProfile.FindPropertyRelative("m_startTime");
             SerializedProperty endProp = motorProfile.FindPropertyRelative("m_endTime");
@@ -245,9 +287,13 @@ namespace ControllerRumbleSystem.Editor
 
             float start = startProp.floatValue;
             float end = endProp.floatValue;
+            float totalFrames = syncContext.TotalCycleFrames;
+
             using (new EditorGUILayout.HorizontalScope())
             {
-                EditorGUILayout.PrefixLabel(new GUIContent("稼働タイミング範囲", "周期内のどの区間（0～1）でこのモーターを鳴らすか指定します。左右で開始や終了をずらすと立体的な打撃感になります。"));
+                GUILayout.Label(
+                    new GUIContent("稼働範囲", $"このモーターが稼働する時間範囲（{start * totalFrames:0.0}F ～ {end * totalFrames:0.0}F）です。"),
+                    GUILayout.Width(64f));
                 EditorGUI.BeginChangeCheck();
                 start = EditorGUILayout.FloatField(start, GUILayout.Width(TIME_FIELD_WIDTH));
                 EditorGUILayout.MinMaxSlider(ref start, ref end, 0f, 1f);
@@ -261,59 +307,85 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// モーターのエンベロープ（時間変化の形状）設定を描画します。
+        /// モーターのエンベロープ（時間変化の形状）設定およびTimeline同期カーブエディタを描画します。
         /// </summary>
-        private static void DrawMotorEnvelopeSettings(SerializedProperty motorProfile, SerializedProperty curveProp, Color color)
+        private static void DrawMotorEnvelopeSettings(
+            SerializedProperty motorProfile,
+            SerializedProperty curveProp,
+            Color color,
+            ControllerRumbleTimelineSync.SyncContext syncContext)
         {
             EditorGUILayout.Space(2f);
             SerializedProperty modeProp = motorProfile.FindPropertyRelative("m_envelopeMode");
             ControllerRumbleEnvelopeMode mode = (ControllerRumbleEnvelopeMode)modeProp.enumValueIndex;
             mode = (ControllerRumbleEnvelopeMode)EditorGUILayout.EnumPopup(
-                new GUIContent("時間変化の方式 (Envelope)", "強度の時間変化をスライダーで作るか、カスタムカーブで作るかを選択します。"),
+                new GUIContent("時間変化の方式", "強度の時間変化をスライダーで作るか、Timeline同期カスタムカーブで作るかを選択します。"),
                 mode);
             modeProp.enumValueIndex = (int)mode;
 
-            using (new EditorGUI.IndentLevelScope())
+            float windowStart = motorProfile.FindPropertyRelative("m_startTime").floatValue;
+            float windowEnd = motorProfile.FindPropertyRelative("m_endTime").floatValue;
+
+            switch (mode)
             {
-                switch (mode)
-                {
-                    case ControllerRumbleEnvelopeMode.CUSTOM_CURVE:
-                        DrawCurve(curveProp, "時間変化カーブ", color);
-                        EditorGUILayout.LabelField("横軸: 稼働範囲内の進行度 0～1 / 縦軸: 強度倍率 0～1", EditorStyles.miniLabel);
-                        break;
+                case ControllerRumbleEnvelopeMode.CUSTOM_CURVE:
+                    ControllerRumbleCurveEditorGUI.DrawTimelineSyncedCurve(
+                        curveProp,
+                        "時間変化カーブ",
+                        color,
+                        syncContext,
+                        windowStart,
+                        windowEnd);
+                    break;
 
-                    case ControllerRumbleEnvelopeMode.IMPACT:
-                        DrawSlider(motorProfile, "m_attackTime", "立ち上がり (Attack)", "0で瞬間的に最大強度、値を上げると滑らかに立ち上がります。", 0f, 0.5f);
-                        DrawSlider(motorProfile, "m_holdTime", "ピーク維持 (Hold)", "最大強度をキープする芯の長さです。", 0f, 0.5f);
-                        DrawSlider(motorProfile, "m_decaySteepness", "減衰の鋭さ (Decay)", "値が大きいほど鋭くスッと消え、小さいほど重く余韻が残ります。", MIN_STEEPNESS, MAX_STEEPNESS);
-                        DrawSlider(motorProfile, "m_tailFloor", "余韻フロア強度", "減衰しきった後に残す最低強度です。", 0f, 1f);
-                        DrawCurveFilterOption(motorProfile, curveProp, color);
-                        break;
+                case ControllerRumbleEnvelopeMode.IMPACT:
+                    DrawSlider(motorProfile, "m_attackTime", "立ち上がり (Attack)", "0で瞬間的に最大強度、値を上げると滑らかに立ち上がります。", 0f, 0.5f);
+                    DrawSlider(motorProfile, "m_holdTime", "ピーク維持 (Hold)", "最大強度をキープする芯の長さです。", 0f, 0.5f);
+                    DrawSlider(motorProfile, "m_decaySteepness", "減衰の鋭さ (Decay)", "値が大きいほど鋭くスッと消え、小さいほど重く余韻が残ります。", MIN_STEEPNESS, MAX_STEEPNESS);
+                    DrawSlider(motorProfile, "m_tailFloor", "余韻フロア強度", "減衰しきった後に残す最低強度です。", 0f, 1f);
+                    DrawBakeAndCurveFilterOptions(motorProfile, curveProp, color, syncContext, windowStart, windowEnd);
+                    break;
 
-                    case ControllerRumbleEnvelopeMode.ADSR:
-                        DrawSlider(motorProfile, "m_attackTime", "立ち上がり (Attack)", "0から最大強度に達するまでの時間割合です。", 0f, 1f);
-                        DrawSlider(motorProfile, "m_decayTime", "減衰 (Decay)", "最大強度から維持レベルへ落ちるまでの時間割合です。", 0f, 1f);
-                        DrawSlider(motorProfile, "m_sustainLevel", "維持レベル (Sustain)", "中間区間でキープする強度レベルです。", 0f, 1f);
-                        DrawSlider(motorProfile, "m_releaseTime", "消え際 (Release)", "終了に向けて0へ減衰する時間割合です。", 0f, 1f);
-                        DrawSlider(motorProfile, "m_curveTension", "カーブ曲率 (Tension)", "負の値でゆっくり始まり、正の値で素早く変化します。", -1f, 1f);
-                        DrawCurveFilterOption(motorProfile, curveProp, color);
-                        break;
+                case ControllerRumbleEnvelopeMode.ADSR:
+                    DrawSlider(motorProfile, "m_attackTime", "立ち上がり (Attack)", "0から最大強度に達するまでの時間割合です。", 0f, 1f);
+                    DrawSlider(motorProfile, "m_decayTime", "減衰 (Decay)", "最大強度から維持レベルへ落ちるまでの時間割合です。", 0f, 1f);
+                    DrawSlider(motorProfile, "m_sustainLevel", "維持レベル (Sustain)", "中間区間でキープする強度レベルです。", 0f, 1f);
+                    DrawSlider(motorProfile, "m_releaseTime", "消え際 (Release)", "終了に向けて0へ減衰する時間割合です。", 0f, 1f);
+                    DrawSlider(motorProfile, "m_curveTension", "カーブ曲率 (Tension)", "負の値でゆっくり始まり、正の値で素早く変化します。", -1f, 1f);
+                    DrawBakeAndCurveFilterOptions(motorProfile, curveProp, color, syncContext, windowStart, windowEnd);
+                    break;
 
-                    case ControllerRumbleEnvelopeMode.RAMP:
-                        DrawSlider(motorProfile, "m_rampStartLevel", "開始強度レベル", "稼働開始時点での強度倍率です。", 0f, 1f);
-                        DrawSlider(motorProfile, "m_rampEndLevel", "終了強度レベル", "稼働終了時点での強度倍率です。", 0f, 1f);
-                        DrawSlider(motorProfile, "m_rampExponent", "加速カーブ指数", "1で直線変化、大きいほど後半に急激に盛り上がります。", MIN_EXPONENT, MAX_EXPONENT);
-                        DrawCurveFilterOption(motorProfile, curveProp, color);
-                        break;
-                }
+                case ControllerRumbleEnvelopeMode.RAMP:
+                    DrawSlider(motorProfile, "m_rampStartLevel", "開始強度レベル", "稼働開始時点での強度倍率です。", 0f, 1f);
+                    DrawSlider(motorProfile, "m_rampEndLevel", "終了強度レベル", "稼働終了時点での強度倍率です。", 0f, 1f);
+                    DrawSlider(motorProfile, "m_rampExponent", "加速カーブ指数", "1で直線変化、大きいほど後半に急激に盛り上がります。", MIN_EXPONENT, MAX_EXPONENT);
+                    DrawBakeAndCurveFilterOptions(motorProfile, curveProp, color, syncContext, windowStart, windowEnd);
+                    break;
             }
         }
 
         /// <summary>
-        /// カスタムカーブ以外のエンベロープモード時に、カーブを乗算フィルタとして併用するオプションを描画します。
+        /// スライダーで作ったエンベロープ波形をカスタムカーブへ焼き込むボタンと、乗算フィルタオプションを描画します。
         /// </summary>
-        private static void DrawCurveFilterOption(SerializedProperty motorProfile, SerializedProperty curveProp, Color color)
+        private static void DrawBakeAndCurveFilterOptions(
+            SerializedProperty motorProfile,
+            SerializedProperty curveProp,
+            Color color,
+            ControllerRumbleTimelineSync.SyncContext syncContext,
+            float windowStart,
+            float windowEnd)
         {
+            if (GUILayout.Button(
+                new GUIContent("この波形をカスタムカーブへ変換して微調整する", "現在のスライダー波形をキーフレーム化してCUSTOM_CURVEモードへ切り替えます。"),
+                EditorStyles.miniButton))
+            {
+                ControllerRumbleMotorProfile tempProfile = CreateProfileFromProperty(motorProfile);
+                curveProp.animationCurveValue = ControllerRumbleCurveEditorGUI.BakeEnvelopeToCurve(tempProfile, 9);
+                motorProfile.FindPropertyRelative("m_envelopeMode").enumValueIndex = (int)ControllerRumbleEnvelopeMode.CUSTOM_CURVE;
+                GUI.FocusControl(null);
+                return;
+            }
+
             SerializedProperty useFilter = motorProfile.FindPropertyRelative("m_useCurveAsFilter");
             if (useFilter == null)
             {
@@ -324,7 +396,13 @@ namespace ControllerRumbleSystem.Editor
                 useFilter.boolValue);
             if (useFilter.boolValue)
             {
-                DrawCurve(curveProp, "乗算フィルタカーブ", color);
+                ControllerRumbleCurveEditorGUI.DrawTimelineSyncedCurve(
+                    curveProp,
+                    "乗算フィルタカーブ",
+                    color,
+                    syncContext,
+                    windowStart,
+                    windowEnd);
             }
         }
 
@@ -337,7 +415,7 @@ namespace ControllerRumbleSystem.Editor
             SerializedProperty waveProp = motorProfile.FindPropertyRelative("m_waveType");
             ControllerRumbleWaveType waveType = (ControllerRumbleWaveType)waveProp.enumValueIndex;
             waveType = (ControllerRumbleWaveType)EditorGUILayout.EnumPopup(
-                new GUIContent("振動・パルス変調 (Wave)", "連打パルス（ダダダッ）やサイン波の揺れ（ブルブル）、鼓動（ドクン）を付加します。"),
+                new GUIContent("振動・パルス変調", "連打パルス（ダダダッ）やサイン波の揺れ（ブルブル）、鼓動（ドクン）を付加します。"),
                 waveType);
             waveProp.enumValueIndex = (int)waveType;
 
@@ -346,21 +424,18 @@ namespace ControllerRumbleSystem.Editor
                 return;
             }
 
-            using (new EditorGUI.IndentLevelScope())
+            DrawSlider(motorProfile, "m_cycleCount", "振動回数 (サイクル)", "稼働区間の中で何回波を繰り返すかを指定します。", MIN_CYCLE_COUNT, MAX_CYCLE_COUNT);
+            DrawSlider(motorProfile, "m_modulationDepth", "変調の深さ (Depth)", "1.0で谷が完全に0になり、0.5前後ではトレモロ揺れになります。", 0f, 1f);
+
+            if (waveType != ControllerRumbleWaveType.SINE)
             {
-                DrawSlider(motorProfile, "m_cycleCount", "振動回数 (サイクル数)", "稼働区間の中で何回波を繰り返すかを指定します。", MIN_CYCLE_COUNT, MAX_CYCLE_COUNT);
-                DrawSlider(motorProfile, "m_modulationDepth", "変調の深さ (Depth)", "1.0で谷が完全に0になり、0.5前後ではベース出力を残したトレモロ揺れになります。", 0f, 1f);
-
-                if (waveType != ControllerRumbleWaveType.SINE)
-                {
-                    string dutyLabel = waveType == ControllerRumbleWaveType.PULSE ? "パルス幅 (ON時間割合)" :
-                        waveType == ControllerRumbleWaveType.TRIANGLE ? "山の頂点位置 (ノコギリ比)" : "鼓動の間隔広がり";
-                    DrawSlider(motorProfile, "m_dutyCycle", dutyLabel, "1サイクル内でのON時間割合または波形バランスの偏りを調整します。", MIN_DUTY_CYCLE, MAX_DUTY_CYCLE);
-                }
-
-                DrawSlider(motorProfile, "m_frequencyShift", "テンポ加減速 (Shift)", "正の値で後半に向かって振動が速くなり、負の値で徐々に遅くなります。", -MAX_FREQUENCY_SHIFT, MAX_FREQUENCY_SHIFT);
-                DrawSlider(motorProfile, "m_phaseOffset", "位相オフセット", "左右のモーターで0.5ずらすと、左右交互に揺さぶる振動になります。", 0f, 1f);
+                string dutyLabel = waveType == ControllerRumbleWaveType.PULSE ? "パルス幅 (ON割合)" :
+                    waveType == ControllerRumbleWaveType.TRIANGLE ? "頂点位置 (ノコギリ比)" : "鼓動の間隔広がり";
+                DrawSlider(motorProfile, "m_dutyCycle", dutyLabel, "1サイクル内でのON時間割合または波形バランスの偏りを調整します。", MIN_DUTY_CYCLE, MAX_DUTY_CYCLE);
             }
+
+            DrawSlider(motorProfile, "m_frequencyShift", "テンポ加減速 (Shift)", "正の値で後半に向かって振動が速くなり、負の値で徐々に遅くなります。", -MAX_FREQUENCY_SHIFT, MAX_FREQUENCY_SHIFT);
+            DrawSlider(motorProfile, "m_phaseOffset", "位相オフセット", "左右のモーターで0.5ずらすと、左右交互に揺さぶる振動になります。", 0f, 1f);
         }
 
         /// <summary>
@@ -384,20 +459,34 @@ namespace ControllerRumbleSystem.Editor
                 min.floatValue = Mathf.Max(0f, EditorGUILayout.FloatField("最小距離", min.floatValue));
                 max.floatValue = Mathf.Max(min.floatValue, EditorGUILayout.FloatField("最大距離", max.floatValue));
                 DrawCurve(pattern.FindPropertyRelative("m_distanceCurve"), "距離減衰カーブ", m_distanceColor);
-                EditorGUILayout.HelpBox("最小距離までは100%、最大距離を超えると0%。カーブの横軸は距離の正規化値です。最小＝最大では境界を境に切り替えます。", MessageType.Info);
+                EditorGUILayout.HelpBox("最小距離までは100%、最大距離を超えると0%。カーブの横軸は距離の正規化値です。", MessageType.Info);
             }
         }
 
         /// <summary>
-        /// Edit Modeでのテスト振動再生ボタンとリアルタイム出力波形グラフを描画します。
+        /// Edit Modeでのテスト振動再生ボタンとリアルタイム出力波形グラフを描画します（単体プリセット用）。
         /// </summary>
         internal static void DrawPreview(UnityEditor.Editor owner, ControllerRumblePattern pattern, float duration, float strength, bool loop)
+        {
+            DrawPreview(owner, pattern, duration, strength, loop, ControllerRumbleTimelineSync.CreateStandaloneContext(duration));
+        }
+
+        /// <summary>
+        /// Timeline同期コンテキストを指定してテスト振動再生ボタンと出力波形グラフを描画します。
+        /// </summary>
+        internal static void DrawPreview(
+            UnityEditor.Editor owner,
+            ControllerRumblePattern pattern,
+            float duration,
+            float strength,
+            bool loop,
+            ControllerRumbleTimelineSync.SyncContext syncContext)
         {
             EditorGUILayout.Space(6f);
             EditorGUILayout.LabelField("テスト振動・出力波形プレビュー（Edit Mode）", EditorStyles.boldLabel);
             bool hasDevice = ControllerRumblePreviewSettings.GetGamepad() != null;
             EditorGUILayout.HelpBox("設定された周期のまま再生します。距離減衰・マスター設定は無視します。安全のため最大" +
-                $"{ControllerRumblePreview.MAX_TEST_SECONDS:0}秒で停止します。Timeline Preview再生中・Play Modeではテスト不可。", MessageType.Info);
+                $"{ControllerRumblePreview.MAX_TEST_SECONDS:0}秒で停止します。", MessageType.Info);
             EditorGUILayout.LabelField("テスト再生方式", loop ? "ループ反復" : "1周期単発");
             if (!hasDevice)
             {
@@ -418,19 +507,15 @@ namespace ControllerRumbleSystem.Editor
                 }
             }
 
-            // エンベロープ・パルス・初撃アタックをすべて合成した最終出力波形を描画します。
             if (pattern != null)
             {
-                ControllerRumblePreviewGraph.Draw(owner, pattern, duration, strength, m_lowColor, m_highColor);
+                ControllerRumblePreviewGraph.Draw(owner, pattern, duration, strength, m_lowColor, m_highColor, syncContext);
             }
         }
 
         /// <summary>
         /// ControllerRumblePatternインスタンスの値をSerializedPropertyへ転写します。
         /// </summary>
-        /// <param name="source">コピー元のパターンインスタンス。</param>
-        /// <param name="destinationPatternProp">コピー先のSerializedProperty。</param>
-        /// <param name="copyPriorityAndDistance">優先度と距離減衰設定もコピーするかどうか。</param>
         internal static void CopyPatternToProperty(
             ControllerRumblePattern source,
             SerializedProperty destinationPatternProp,
@@ -441,7 +526,6 @@ namespace ControllerRumbleSystem.Editor
                 return;
             }
 
-            // 一時的なScriptableObjectを介してSerializedProperty同士の正確なディープコピーを行います。
             ControllerRumblePreset tempPreset = ScriptableObject.CreateInstance<ControllerRumblePreset>();
             try
             {
@@ -488,6 +572,44 @@ namespace ControllerRumbleSystem.Editor
             {
                 Object.DestroyImmediate(tempPreset);
             }
+        }
+
+        /// <summary>
+        /// SerializedPropertyの現在値からベイク評価用のControllerRumbleMotorProfileインスタンスを生成します。
+        /// </summary>
+        private static ControllerRumbleMotorProfile CreateProfileFromProperty(SerializedProperty profileProp)
+        {
+            ControllerRumbleMotorProfile profile = new ControllerRumbleMotorProfile();
+            float start = profileProp.FindPropertyRelative("m_startTime").floatValue;
+            float end = profileProp.FindPropertyRelative("m_endTime").floatValue;
+            profile.SetTimeWindow(start, end);
+
+            ControllerRumbleEnvelopeMode mode = (ControllerRumbleEnvelopeMode)profileProp.FindPropertyRelative("m_envelopeMode").enumValueIndex;
+            if (mode == ControllerRumbleEnvelopeMode.IMPACT)
+            {
+                profile.ConfigureImpact(
+                    profileProp.FindPropertyRelative("m_attackTime").floatValue,
+                    profileProp.FindPropertyRelative("m_holdTime").floatValue,
+                    profileProp.FindPropertyRelative("m_decaySteepness").floatValue,
+                    profileProp.FindPropertyRelative("m_tailFloor").floatValue);
+            }
+            else if (mode == ControllerRumbleEnvelopeMode.ADSR)
+            {
+                profile.ConfigureAdsr(
+                    profileProp.FindPropertyRelative("m_attackTime").floatValue,
+                    profileProp.FindPropertyRelative("m_decayTime").floatValue,
+                    profileProp.FindPropertyRelative("m_sustainLevel").floatValue,
+                    profileProp.FindPropertyRelative("m_releaseTime").floatValue,
+                    profileProp.FindPropertyRelative("m_curveTension").floatValue);
+            }
+            else if (mode == ControllerRumbleEnvelopeMode.RAMP)
+            {
+                profile.ConfigureRamp(
+                    profileProp.FindPropertyRelative("m_rampStartLevel").floatValue,
+                    profileProp.FindPropertyRelative("m_rampEndLevel").floatValue,
+                    profileProp.FindPropertyRelative("m_rampExponent").floatValue);
+            }
+            return profile;
         }
 
         /// <summary>

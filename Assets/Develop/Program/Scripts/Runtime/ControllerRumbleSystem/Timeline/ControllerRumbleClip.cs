@@ -16,6 +16,8 @@ namespace ControllerRumbleSystem
         [Header("個別設定（プリセット未指定時）")]
         // 1周期の基準となる長さ（秒）です。
         [SerializeField, Min(ControllerRumblePreset.MIN_DURATION)] private float m_duration = 0.2f;
+        // Timeline上で配置したクリップ長に基準周期とフレーム数を自動調整するかどうかです。
+        [SerializeField] private bool m_autoSyncDurationWithClip = true;
         // クリップ固有の振動パターン設定です。
         [SerializeField] private ControllerRumblePattern m_pattern = new ControllerRumblePattern();
 
@@ -43,6 +45,9 @@ namespace ControllerRumbleSystem
             ? m_preset.Duration
             : Mathf.Max(ControllerRumblePreset.MIN_DURATION, m_duration);
 
+        /// <summary>Timeline上のクリップ長に基準周期を自動調整するかどうかを取得します。</summary>
+        public bool AutoSyncDurationWithClip => m_autoSyncDurationWithClip;
+
         /// <summary>Timelineクリップ長に対する時間モードを取得します。</summary>
         public ControllerRumbleClipTimeMode TimeMode => m_timeMode;
 
@@ -58,13 +63,15 @@ namespace ControllerRumbleSystem
         public override Playable CreatePlayable(PlayableGraph graph, GameObject owner)
         {
             ScriptPlayable<ControllerRumbleBehaviour> playable = ScriptPlayable<ControllerRumbleBehaviour>.Create(graph);
+            bool syncWithClip = m_preset == null && m_autoSyncDurationWithClip;
             playable.GetBehaviour().Initialize(
                 Pattern,
                 m_strengthMultiplier,
                 m_useDistanceAttenuation,
                 m_followTarget.Resolve(graph.GetResolver()),
                 m_timeMode,
-                CycleDuration);
+                CycleDuration,
+                syncWithClip);
             return playable;
         }
     }

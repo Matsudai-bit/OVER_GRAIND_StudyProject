@@ -4,11 +4,68 @@ using UnityEngine;
 namespace ControllerRumbleSystem.Editor
 {
     /// <summary>
-    /// Timeline振動クリップの個別設定、プリセット連携、テスト機能を提供します。
+    /// Timeline振動クリップの個別設定、周期フレーム自動同期、プリセット連携、テスト機能を提供します。
     /// </summary>
     [CustomEditor(typeof(ControllerRumbleClip))]
     public sealed class ControllerRumbleClipInspector : UnityEditor.Editor
     {
+        // 基準周期の最小値（秒）です。
+        private const float MIN_DURATION = 0.001f;
+
+        // Timeline再生ヘッドの変化を検知してInspectorを再描画するための前回時刻キャッシュです。
+        private double m_lastSyncedDirectorTime = -1.0;
+        // Timeline上のクリップ長の変化を検知するための前回クリップ長キャッシュです。
+        private double m_lastSyncedClipDuration = -1.0;
+
+        /// <summary>
+        /// Inspector有効化時にTimeline監視イベントを登録します。
+        /// </summary>
+        private void OnEnable()
+        {
+            EditorApplication.update += UpdateTimelinePlayheadSync;
+        }
+
+        /// <summary>
+        /// Inspector非表示時にテスト振動停止とイベント解除を行います。
+        /// </summary>
+        private void OnDisable()
+        {
+            EditorApplication.update -= UpdateTimelinePlayheadSync;
+            ControllerRumblePreview.Stop(this);
+        }
+
+        /// <summary>
+        /// Timeline側で再生ヘッドやクリップ長が変化した際にInspectorを即座に再描画します。
+        /// </summary>
+        private void UpdateTimelinePlayheadSync()
+        {
+            ControllerRumbleClip clip = target as ControllerRumbleClip;
+            if (clip == null)
+            {
+                return;
+            }
+
+            ControllerRumbleTimelineSync.SyncContext context = ControllerRumbleTimelineSync.GetContext(clip);
+            bool needRepaint = false;
+
+            if (context.Director != null && System.Math.Abs(context.Director.time - m_lastSyncedDirectorTime) > 0.0001)
+            {
+                m_lastSyncedDirectorTime = context.Director.time;
+                needRepaint = true;
+            }
+
+            if (context.HasTimelineClip && System.Math.Abs(context.ClipDuration - m_lastSyncedClipDuration) > 0.0001)
+            {
+                m_lastSyncedClipDuration = context.ClipDuration;
+                needRepaint = true;
+            }
+
+            if (needRepaint)
+            {
+                Repaint();
+            }
+        }
+
         /// <summary>
         /// クリップのInspector UIを描画します。
         /// </summary>
@@ -16,20 +73,35 @@ namespace ControllerRumbleSystem.Editor
         {
             serializedObject.Update();
 
+            ControllerRumbleClip clip = (ControllerRumbleClip)target;
+            ControllerRumbleTimelineSync.SyncContext syncContext = ControllerRumbleTimelineSync.GetContext(clip);
+
             SerializedProperty presetProp = serializedObject.FindProperty("m_preset");
             SerializedProperty durationProp = serializedObject.FindProperty("m_duration");
+            SerializedProperty autoSyncProp = serializedObject.FindProperty("m_autoSyncDurationWithClip");
             SerializedProperty patternProp = serializedObject.FindProperty("m_pattern");
             SerializedProperty timeModeProp = serializedObject.FindProperty("m_timeMode");
             SerializedProperty strengthProp = serializedObject.FindProperty("m_strengthMultiplier");
             SerializedProperty spatialProp = serializedObject.FindProperty("m_useDistanceAttenuation");
             SerializedProperty followTargetProp = serializedObject.FindProperty("m_followTarget");
 
+            // 自動調整が有効な場合は、Timeline上で配置されているクリップ長に基準周期を自動一致させます。
+            if (presetProp.objectReferenceValue == null && autoSyncProp != null && autoSyncProp.boolValue && syncContext.HasTimelineClip)
+            {
+                float timelineDuration = Mathf.Max(MIN_DURATION, (float)syncContext.ClipDuration);
+                if (Mathf.Abs(durationProp.floatValue - timelineDuration) > 0.0005f)
+                {
+                    durationProp.floatValue = timelineDuration;
+                }
+            }
+
+            DrawTimelineSyncStatusBox(syncContext);
             DrawPresetSection(presetProp, durationProp, patternProp);
-            DrawTimelineBehaviorSection(presetProp, durationProp, timeModeProp, strengthProp, spatialProp, followTargetProp);
+            DrawTimelineBehaviorSection(presetProp, durationProp, autoSyncProp, timeModeProp, strengthProp, spatialProp, followTargetProp, syncContext);
 
             if (presetProp.objectReferenceValue == null)
             {
-                ControllerRumbleInspectorGUI.DrawPattern(patternProp);
+                ControllerRumbleInspectorGUI.DrawPattern(patternProp, syncContext);
                 DrawSaveAsPresetButton();
             }
 
@@ -37,21 +109,67 @@ namespace ControllerRumbleSystem.Editor
             if (serializedObject.ApplyModifiedProperties())
             {
                 ControllerRumblePreview.Stop(this);
+                syncContext = ControllerRumbleTimelineSync.GetContext(clip);
             }
 
-            ControllerRumbleClip clip = (ControllerRumbleClip)target;
-            bool isLoopPreview = clip.TimeMode == ControllerRumbleClipTimeMode.REPEAT_BY_DURATION;
-            ControllerRumbleInspectorGUI.DrawPreview(this, clip.Pattern, clip.CycleDuration, clip.StrengthMultiplier, isLoopPreview);
+            bool isLoopPreview = clip.TimeMode == ControllerRumbleClipTimeMode.REPEAT_BY_DURATION && !clip.AutoSyncDurationWithClip;
+            ControllerRumbleInspectorGUI.DrawPreview(
+                this,
+                clip.Pattern,
+                syncContext.CycleDuration,
+                clip.StrengthMultiplier,
+                isLoopPreview,
+                syncContext);
+        }
+
+        /// <summary>
+        /// Timeline上のクリップ位置・フレーム数（60fps）・再生ヘッド同期ステータスと頭出しボタンを描画します。
+        /// </summary>
+        private static void DrawTimelineSyncStatusBox(ControllerRumbleTimelineSync.SyncContext syncContext)
+        {
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                if (!syncContext.HasTimelineClip)
+                {
+                    EditorGUILayout.LabelField(
+                        $"フレーム基準: {syncContext.FrameRate:0}fps | 1周期: {syncContext.TotalCycleFrames:0.0}F ({syncContext.CycleDuration:F3}秒)",
+                        EditorStyles.miniBoldLabel);
+                    EditorGUILayout.LabelField("Timelineウィンドウでこのクリップを開くと再生バーとクリップ長が同期します。", EditorStyles.wordWrappedMiniLabel);
+                    return;
+                }
+
+                float startFrame = (float)(syncContext.ClipStartTime * syncContext.FrameRate);
+                float endFrame = (float)((syncContext.ClipStartTime + syncContext.ClipDuration) * syncContext.FrameRate);
+                float clipTotalFrames = (float)(syncContext.ClipDuration * syncContext.FrameRate);
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField(
+                        $"Timeline同期 ({syncContext.FrameRate:0}fps) | 配置: {startFrame:0.0}F～{endFrame:0.0}F ({clipTotalFrames:0.0}F)",
+                        EditorStyles.miniBoldLabel);
+
+                    if (syncContext.Director != null && GUILayout.Button("先頭へ移動", EditorStyles.miniButton, GUILayout.Width(76f)))
+                    {
+                        ControllerRumbleTimelineSync.SeekTimelineToProgress(syncContext, 0f, true);
+                    }
+                }
+
+                string playheadInfo = syncContext.IsPlayheadInsideClip
+                    ? $"再生バー位置: 周期内 {syncContext.CurrentCycleFrame:0.0}F / {syncContext.TotalCycleFrames:0.0}F ({syncContext.CycleProgress:P0})"
+                    : $"再生バー位置: クリップ外（先頭から {syncContext.LocalTime * syncContext.FrameRate:+0.0;-0.0;0.0}F）";
+                EditorGUILayout.LabelField(playheadInfo, EditorStyles.miniLabel);
+            }
         }
 
         /// <summary>
         /// プリセットの選択と、プリセットから個別設定への展開ボタンを描画します。
         /// </summary>
-        private void DrawPresetSection(
+        private static void DrawPresetSection(
             SerializedProperty presetProp,
             SerializedProperty durationProp,
             SerializedProperty patternProp)
         {
+            EditorGUILayout.Space(2f);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 EditorGUILayout.LabelField("振動ソース設定", EditorStyles.boldLabel);
@@ -73,36 +191,31 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// Timelineクリップ上の時間モード、強度倍率、距離減衰設定を描画します。
+        /// 基準周期（秒・フレーム数）、クリップ長への自動調整トグル、時間モード、強度倍率、距離減衰を描画します。
         /// </summary>
         private static void DrawTimelineBehaviorSection(
             SerializedProperty presetProp,
             SerializedProperty durationProp,
+            SerializedProperty autoSyncProp,
             SerializedProperty timeModeProp,
             SerializedProperty strengthProp,
             SerializedProperty spatialProp,
-            SerializedProperty followTargetProp)
+            SerializedProperty followTargetProp,
+            ControllerRumbleTimelineSync.SyncContext syncContext)
         {
             EditorGUILayout.Space(4f);
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                EditorGUILayout.LabelField("Timelineクリップ再生設定", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Timelineクリップ周期・再生設定", EditorStyles.boldLabel);
 
-                if (presetProp.objectReferenceValue == null)
+                if (presetProp.objectReferenceValue == null && durationProp != null)
                 {
-                    EditorGUILayout.PropertyField(durationProp, new GUIContent("基準周期の長さ（秒）", "初期配置時のクリップ長、およびループ反復・単発再生モード時の1周期の長さです。"));
+                    DrawDurationAndFrameControls(durationProp, autoSyncProp, syncContext);
                 }
 
                 if (timeModeProp != null)
                 {
                     EditorGUILayout.PropertyField(timeModeProp, new GUIContent("クリップ長と周期の扱い", "クリップを伸ばした際に1周期を引き伸ばすか、基準周期でループ反復するかを選択します。"));
-                    ControllerRumbleClipTimeMode mode = (ControllerRumbleClipTimeMode)timeModeProp.enumValueIndex;
-                    string modeDescription = mode == ControllerRumbleClipTimeMode.STRETCH_TO_CLIP
-                        ? "【STRETCH_TO_CLIP】Timeline上のクリップ全体の長さを1周期（0～100%）として再生します。"
-                        : mode == ControllerRumbleClipTimeMode.REPEAT_BY_DURATION
-                        ? "【REPEAT_BY_DURATION】基準周期の長さごとに波形をループ反復します。長いクリップで一定テンポの振動を続けたい場合に適しています。"
-                        : "【CLAMP_BY_DURATION】基準周期の長さで1回だけ再生し、クリップの残り時間は無振動にします。";
-                    EditorGUILayout.HelpBox(modeDescription, MessageType.None);
                 }
 
                 EditorGUILayout.PropertyField(strengthProp, new GUIContent("クリップ強度倍率", "このクリップ全体の出力倍率（0～1）です。"));
@@ -110,6 +223,83 @@ namespace ControllerRumbleSystem.Editor
                 if (spatialProp.boolValue)
                 {
                     EditorGUILayout.PropertyField(followTargetProp, new GUIContent("振動発生源 (Transform)"));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 基準周期の秒数・フレーム数入力と、Timeline配置長への自動調整設定を描画します。
+        /// </summary>
+        private static void DrawDurationAndFrameControls(
+            SerializedProperty durationProp,
+            SerializedProperty autoSyncProp,
+            ControllerRumbleTimelineSync.SyncContext syncContext)
+        {
+            float fps = Mathf.Max(1f, syncContext.FrameRate);
+            bool isAutoSync = autoSyncProp != null && autoSyncProp.boolValue;
+
+            if (autoSyncProp != null)
+            {
+                EditorGUI.BeginChangeCheck();
+                isAutoSync = EditorGUILayout.ToggleLeft(
+                    new GUIContent(
+                        "Timeline上の配置クリップ長に基準周期・フレーム数を自動調整する",
+                        "ONにするとTimeline上でクリップの長さを伸縮した際、基準周期（秒・フレーム数）が自動的にそのクリップ長へ調整されます。"),
+                    isAutoSync);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    autoSyncProp.boolValue = isAutoSync;
+                    if (isAutoSync && syncContext.HasTimelineClip)
+                    {
+                        durationProp.floatValue = Mathf.Max(MIN_DURATION, (float)syncContext.ClipDuration);
+                    }
+                }
+            }
+
+            // 基準周期の長さ（秒）と基準周期フレーム数（F）を連動して編集できます。
+            float currentSeconds = Mathf.Max(MIN_DURATION, durationProp.floatValue);
+            float currentFrames = currentSeconds * fps;
+
+            EditorGUI.BeginChangeCheck();
+            float newSeconds = EditorGUILayout.FloatField(
+                new GUIContent("基準周期の長さ（秒）", "1周期の基準となる秒数です。自動調整ON時はTimelineクリップ長と双方向に連動します。"),
+                currentSeconds);
+            if (EditorGUI.EndChangeCheck())
+            {
+                newSeconds = Mathf.Max(MIN_DURATION, newSeconds);
+                durationProp.floatValue = newSeconds;
+                if (isAutoSync && syncContext.HasTimelineClip)
+                {
+                    ControllerRumbleTimelineSync.SetTimelineClipDuration(syncContext, newSeconds);
+                }
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUI.BeginChangeCheck();
+                float newFrames = EditorGUILayout.FloatField(
+                    new GUIContent($"基準周期フレーム数 ({fps:0}fps)", "1周期の長さをフレーム単位で指定します。"),
+                    Mathf.Round(currentFrames * 10f) / 10f);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    float syncedSeconds = Mathf.Max(MIN_DURATION, newFrames / fps);
+                    durationProp.floatValue = syncedSeconds;
+                    if (isAutoSync && syncContext.HasTimelineClip)
+                    {
+                        ControllerRumbleTimelineSync.SetTimelineClipDuration(syncContext, syncedSeconds);
+                    }
+                }
+
+                if (!isAutoSync && syncContext.HasTimelineClip)
+                {
+                    if (GUILayout.Button(
+                        new GUIContent("配置長を取得", "現在のTimelineクリップの長さを基準周期に設定します。"),
+                        EditorStyles.miniButton,
+                        GUILayout.Width(84f)))
+                    {
+                        durationProp.floatValue = Mathf.Max(MIN_DURATION, (float)syncContext.ClipDuration);
+                        GUI.FocusControl(null);
+                    }
                 }
             }
         }
@@ -131,7 +321,7 @@ namespace ControllerRumbleSystem.Editor
         /// <summary>
         /// クリップの個別設定からControllerRumblePresetアセットを生成してプロジェクトへ保存します。
         /// </summary>
-        private void SaveClipPatternAsPresetAsset(ControllerRumbleClip clip)
+        private static void SaveClipPatternAsPresetAsset(ControllerRumbleClip clip)
         {
             if (clip == null)
             {
@@ -162,14 +352,6 @@ namespace ControllerRumbleSystem.Editor
             AssetDatabase.CreateAsset(newPreset, path);
             AssetDatabase.SaveAssets();
             EditorGUIUtility.PingObject(newPreset);
-        }
-
-        /// <summary>
-        /// Inspector非表示時にテスト振動を確実に停止します。
-        /// </summary>
-        private void OnDisable()
-        {
-            ControllerRumblePreview.Stop(this);
         }
     }
 }
