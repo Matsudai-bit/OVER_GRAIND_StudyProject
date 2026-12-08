@@ -3,7 +3,57 @@ guid: a06e12e97808fcf47a699be1be7aee85
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Default_Material
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: lambert1
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_lambert2
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_lambert4
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_lambert7
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_pasted__lambert11
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_pasted__lambert17
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_pasted__pasted__lambert13
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: model_standardSurface2
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: standardSurface1
+    second: {fileID: 2100000, guid: ab481e91faadcfe4199cea24cb4cea39, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
