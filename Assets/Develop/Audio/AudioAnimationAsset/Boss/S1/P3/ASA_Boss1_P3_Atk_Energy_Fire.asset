@@ -17,10 +17,10 @@ MonoBehaviour:
   m_endAudioID: 97
   m_hasMigratedAudioIdLists: 1
   m_hasStartAudio: 1
-  m_startAudioIDs: 5f000000
-  m_loopAudioIDs: 60000000
+  m_startAudioIDs: 73000000
+  m_loopAudioIDs: 74000000
   m_hasEndAudio: 1
-  m_endAudioIDs: 61000000
+  m_endAudioIDs: 75000000
   m_spatialMode: 2
   m_scheduleLeadSeconds: 0.05
   m_endCrossfadeSeconds: 0.06
