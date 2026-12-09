@@ -107,20 +107,19 @@ public sealed class PlayerHealth : MonoBehaviour, IDirectionalDamageable
         }
 
         // HP変更イベントから別の攻撃が発生しても、先に無敵化して多重被弾を防ぎます。
-        bool isElectricAttack = m_electricDamageController != null &&
-            m_electricDamageController.IsElectricAttack(damageData.AttackIdentifier);
-        if (isElectricAttack)
-        {
-            // 被弾ステートがレールを解除する前に現在の場所を判定します。
-            m_electricDamageController.ApplyDebuff();
-        }
-
         if (m_stateMachine != null)
         {
-            if (isElectricAttack)
-                m_stateMachine.TryStartStationaryHitReaction(attackCenter);
+            if (m_electricDamageController != null &&
+                m_electricDamageController.TryGetHitType(
+                    damageData.AttackIdentifier, out PlayerElectricHitType hitType))
+            {
+                m_electricDamageController.StartHitReaction(hitType, attackCenter);
+            }
             else
-                m_stateMachine.TryStartHitReaction(attackCenter, profile, damageData.AttackIdentifier);
+            {
+                m_stateMachine.TryStartHitReaction(
+                    attackCenter, profile, damageData.AttackIdentifier);
+            }
         }
 
         m_health.TakeDamage(damageData.Damage);

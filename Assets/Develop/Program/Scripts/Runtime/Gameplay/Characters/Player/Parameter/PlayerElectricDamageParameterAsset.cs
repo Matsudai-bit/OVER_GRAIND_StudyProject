@@ -21,21 +21,30 @@ public sealed class PlayerElectricDebuffSettings
     public float MaxSpeedReduction => Mathf.Max(0f, m_maxSpeedReduction);
 }
 
-/// <summary>電気属性攻撃の識別と地上・レール上のデバフ設定を保持します。</summary>
+/// <summary>Boss2の電気攻撃と、共通のマヒ効果を設定します。</summary>
 [CreateAssetMenu(fileName = "PlayerElectricDamageParameter", menuName = "Game/Parameters/Player/Electric Damage")]
 public sealed class PlayerElectricDamageParameterAsset : ScriptableObject
 {
     [SerializeField] private AttackIdentifier m_electricAttackIdentifier;
+    [SerializeField] private AttackIdentifier m_knockbackAttackIdentifier;
+    [SerializeField] private PlayerKnockbackProfile m_knockbackProfile;
     [SerializeField] private PlayerElectricDebuffSettings m_groundSettings = new PlayerElectricDebuffSettings();
     [SerializeField] private PlayerElectricDebuffSettings m_railSettings = new PlayerElectricDebuffSettings();
     [SerializeField] private Key m_debugKey = Key.F9;
+    [SerializeField] private Key m_knockbackDebugKey = Key.N;
 
     /// <summary>電気属性攻撃のIDを取得します。</summary>
     public AttackIdentifier ElectricAttackIdentifier => m_electricAttackIdentifier;
+    /// <summary>吹き飛び後にマヒする攻撃のIDを取得します。</summary>
+    public AttackIdentifier KnockbackAttackIdentifier => m_knockbackAttackIdentifier;
+    /// <summary>吹き飛び用の被弾設定を取得します。</summary>
+    public PlayerKnockbackProfile KnockbackProfile => m_knockbackProfile;
     /// <summary>地上用の設定を取得します。</summary>
     public PlayerElectricDebuffSettings GroundSettings => m_groundSettings;
     /// <summary>レール用の設定を取得します。</summary>
     public PlayerElectricDebuffSettings RailSettings => m_railSettings;
     /// <summary>デバッグ被弾キーを取得します。</summary>
     public Key DebugKey => m_debugKey;
+    /// <summary>吹き飛び後にマヒするデバッグキーを取得します。</summary>
+    public Key KnockbackDebugKey => m_knockbackDebugKey;
 }

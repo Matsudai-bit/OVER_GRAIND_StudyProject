@@ -9,14 +9,56 @@ public sealed class PlayerElectricDamageParameterAssetEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
+        EditorGUILayout.LabelField("Boss2 電気攻撃の種類", EditorStyles.boldLabel);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("m_electricAttackIdentifier"),
-            new GUIContent("電気属性の攻撃ID", "Boss2の電気攻撃に同じAttackIdentifierを設定します。"));
+            new GUIContent("その場でマヒする攻撃ID"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("m_knockbackAttackIdentifier"),
+            new GUIContent("吹き飛び後にマヒする攻撃ID"));
+        SerializedProperty stationaryId = serializedObject.FindProperty("m_electricAttackIdentifier");
+        SerializedProperty knockbackId = serializedObject.FindProperty("m_knockbackAttackIdentifier");
+        if (stationaryId.objectReferenceValue != null &&
+            stationaryId.objectReferenceValue == knockbackId.objectReferenceValue)
+            EditorGUILayout.HelpBox("2種類の攻撃IDには別々のアセットを指定してください。", MessageType.Warning);
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("m_knockbackProfile"),
+            new GUIContent("吹き飛び設定", "未設定時はPlayerの標準ノックバック設定を使用します。"));
+        DrawKnockbackProfile();
+        EditorGUILayout.Space();
+        EditorGUILayout.HelpBox("マヒの制限時間は、その場で被弾した直後、または吹き飛び被弾が終了した時点から開始します。", MessageType.Info);
         DrawSettings("地上で被弾した場合", "m_groundSettings");
         DrawSettings("レール上で被弾した場合", "m_railSettings");
         EditorGUILayout.Space();
         EditorGUILayout.PropertyField(serializedObject.FindProperty("m_debugKey"),
-            new GUIContent("デバッグ被弾キー"));
+            new GUIContent("その場でマヒ：デバッグキー"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("m_knockbackDebugKey"),
+            new GUIContent("吹き飛び後にマヒ：デバッグキー"));
+        if (serializedObject.FindProperty("m_debugKey").intValue ==
+            serializedObject.FindProperty("m_knockbackDebugKey").intValue)
+            EditorGUILayout.HelpBox("デバッグキーを別々に設定してください。", MessageType.Warning);
         serializedObject.ApplyModifiedProperties();
+    }
+
+    /// <summary>Boss2の吹き飛び設定を同じInspectorで日本語表示します。</summary>
+    private void DrawKnockbackProfile()
+    {
+        PlayerKnockbackProfile profile = serializedObject.FindProperty("m_knockbackProfile")
+            .objectReferenceValue as PlayerKnockbackProfile;
+        if (profile == null) return;
+
+        SerializedObject profileObject = new SerializedObject(profile);
+        profileObject.Update();
+        EditorGUI.indentLevel++;
+        EditorGUILayout.PropertyField(profileObject.FindProperty("m_knockbackRate"),
+            new GUIContent("ノックバック倍率"));
+        EditorGUILayout.PropertyField(profileObject.FindProperty("m_horizontalSpeed"),
+            new GUIContent("水平吹き飛び速度"));
+        EditorGUILayout.PropertyField(profileObject.FindProperty("m_liftSpeed"),
+            new GUIContent("上方向の吹き飛び速度"));
+        EditorGUILayout.PropertyField(profileObject.FindProperty("m_duration"),
+            new GUIContent("吹き飛び最大時間（秒）"));
+        EditorGUILayout.PropertyField(profileObject.FindProperty("m_recoveryDuration"),
+            new GUIContent("吹き飛び後の復帰待機（秒）"));
+        EditorGUI.indentLevel--;
+        profileObject.ApplyModifiedProperties();
     }
 
     /// <summary>状態別の継続時間と速度低下量を表示します。</summary>

@@ -950,6 +950,9 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
     /// <summary>被弾中の無敵状態を取得します。</summary>
     public bool IsHitReacting { get; private set; }
 
+    /// <summary>被弾ステートが正常終了したときに通知します。</summary>
+    public event System.Action HitReactionEnded;
+
     /// <summary>
     /// 被弾State中か、被弾Stateへの遷移直後かを取得します。
     /// </summary>
@@ -978,7 +981,6 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
         return TryStartHitReaction(attackCenter, null);
     }
 
-    /// <summary>攻撃別設定を使って被弾を開始します。未指定時は標準設定を使用します。</summary>
     /// <summary>弱被弾をその場で開始し、ノックバックを発生させません。</summary>
     /// <param name="attackCenter">攻撃の中心位置。</param>
     /// <returns>true: 開始した。false: 被弾中または未初期化。</returns>
@@ -993,6 +995,7 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
         return true;
     }
 
+    /// <summary>攻撃別設定を使用して吹き飛び被弾を開始します。</summary>
     public bool TryStartHitReaction(Vector3 attackCenter, PlayerKnockbackProfile profile, AttackIdentifier attackIdentifier = null)
     {
         if (!m_isInitialized || !isActiveAndEnabled || IsHitReacting) return false;
@@ -1042,6 +1045,7 @@ public sealed class PlayerStateMachineComponent : MonoBehaviour
             return;
         }
 
+        HitReactionEnded?.Invoke();
         StartPostHitInvincibility();
     }
 

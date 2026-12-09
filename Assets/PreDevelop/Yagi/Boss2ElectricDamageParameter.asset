@@ -10,9 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3a27ca0d65474493bb88a4ff367f2c2d, type: 3}
-  m_Name: PlayerElectricDamageParameter
+  m_Name: Boss2ElectricDamageParameter
   m_EditorClassIdentifier: 
   m_electricAttackIdentifier: {fileID: 11400000, guid: d11e60eb8dfb448e9dd6a06453ee1463, type: 2}
+  m_knockbackAttackIdentifier: {fileID: 11400000, guid: 39b8460d504b4f15930245b6b4641e20, type: 2}
+  m_knockbackProfile: {fileID: 11400000, guid: 220c56d390b44b2e8972145e8eef8170, type: 2}
   m_groundSettings:
     m_jumpLockDuration: 3
     m_chargeLockDuration: 3
@@ -24,3 +26,4 @@ MonoBehaviour:
     m_speedSlowDuration: 3
     m_maxSpeedReduction: 15
   m_debugKey: 102
+  m_knockbackDebugKey: 28

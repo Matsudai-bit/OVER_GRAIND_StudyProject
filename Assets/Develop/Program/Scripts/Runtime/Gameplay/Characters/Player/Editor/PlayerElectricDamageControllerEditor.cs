@@ -20,7 +20,7 @@ public sealed class PlayerElectricDamageControllerEditor : Editor
             if (serializedObject.FindProperty("m_applyDebugDamage").boolValue)
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("m_debugDamage"),
                     new GUIContent("デバッグダメージ量"));
-            EditorGUILayout.HelpBox("Play中に設定アセットのキーで電気被弾を再現します。", MessageType.Info);
+            EditorGUILayout.HelpBox("Play中、F9でその場マヒ、Nで吹き飛び後マヒを再現します。キーは設定アセットで変更できます。", MessageType.Info);
         }
         serializedObject.ApplyModifiedProperties();
     }
