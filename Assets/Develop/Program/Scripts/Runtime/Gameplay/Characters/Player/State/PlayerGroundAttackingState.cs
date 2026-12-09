@@ -42,6 +42,7 @@ public abstract class PlayerGroundAttackingState
         m_attack = CreateAttackPresentation();
 
         Owner.InputReader.DiscardVBoostPendingInput();
+        Owner.InputReader.DiscardJumpPendingInput();
 
         Owner.AnimationPresenter
             .StopChargeAttackingAnimation();
@@ -357,11 +358,13 @@ public abstract class PlayerGroundAttackingState
     /// <returns>true：遷移を要求した。false：条件を満たさない。</returns>
     private bool TryTransitionToKickback()
     {
+        // 後方入力がないフレームの押下履歴も消費し、後からの誤発動を防ぎます。
+        bool hasJumpPress = Owner.InputReader.ConsumeJumpPress();
         PlayerKickbackController kickback = Owner.GetComponent<PlayerKickbackController>();
         if (m_attack == null || kickback == null || !kickback.IsConfigured ||
             Owner.InputReader.MoveInput.y > -kickback.BackwardInputThreshold ||
             Owner.VGaugePlaceModel.GaugeRate < kickback.RequiredGaugeRate ||
-            !Owner.InputReader.ConsumeJumpPress())
+            !hasJumpPress)
             return false;
 
         m_isTransitionPending = true;

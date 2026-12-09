@@ -329,6 +329,13 @@ public sealed class PlayerTargetingController : MonoBehaviour
         }
     }
 
+    /// <summary>キックバック開始時にターゲットとカメラのロックオンを即座に解除します。</summary>
+    public void CancelTargetingForKickback()
+    {
+        StopTargeting();
+        m_playerCamera?.EndTargetFocusImmediately();
+    }
+
     /// <summary>
     /// 右スティックを左へ倒してTargetPointを切り替えます。
     /// </summary>

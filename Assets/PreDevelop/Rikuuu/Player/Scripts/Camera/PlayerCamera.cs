@@ -795,6 +795,16 @@ public sealed class PlayerCamera : MonoBehaviour
         m_lockOnCamera.EndFocus();
     }
 
+    /// <summary>ロックオン制御を即座に終了し、通常の視点入力を戻します。</summary>
+    public void EndTargetFocusImmediately()
+    {
+        m_lockOnCamera?.EndFocusImmediately();
+        m_restoreInput = false;
+
+        if (m_inputAxisController != null)
+            m_inputAxisController.enabled = !m_isDriftOverrideActive;
+    }
+
     /// <summary>
     /// 互換APIとしてロックオンを開始します。
     /// </summary>

@@ -17,9 +17,10 @@ public sealed class PlayerKickbackParameterAssetEditor : Editor
 
         DrawSection("スローモーション・離脱");
         Draw("m_slowMotionScale", "ゲーム全体の時間倍率", "0.25なら通常の25%の速度になります。");
-        Draw("m_noChargeTimeout", "未チャージ時の着地待ち時間（秒）", "LTを押さない場合、ここで着地します。");
+        Draw("m_noChargeTimeout", "未チャージ時の下降開始時間（秒）", "LTを押さない場合、この時間で上昇を止めます。スローモーションは接地まで続きます。");
         Draw("m_naturalLandingDelay", "自然着地判定の開始時間（秒）", "離脱直後に接地中と判定されることを防ぎます。");
         Draw("m_launchHeight", "離脱時の上昇速度", "離脱開始時に与える上方向の初速です。");
+        Draw("m_airFacingTurnSpeed", "空中での向き変更速度（度/秒）", "Lスティック方向へPlayer本体が向く速度です。時間倍率の影響を受けません。");
 
         DrawSection("爆発");
         Draw("m_explosionForwardOffset", "爆発位置の前方距離（m）");
@@ -63,6 +64,7 @@ public sealed class PlayerKickbackParameterAssetEditor : Editor
         if (rank == null) return;
         EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_retreatDistance"), new GUIContent("離脱距離（m）"));
         EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_rechargeMultiplier"), new GUIContent("リチャージ速度倍率"));
-        EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_slowMotionDuration"), new GUIContent("スローモーション継続時間（秒）"));
+        EditorGUILayout.PropertyField(rank.FindPropertyRelative("m_slowMotionDuration"),
+            new GUIContent("離脱移動・チャージ継続時間（秒）", "離脱開始後はこの時間で水平移動を止めます。LTチャージ中はチャージ開始からこの時間で下降を始めます。着地までスローモーションを維持します。"));
     }
 }

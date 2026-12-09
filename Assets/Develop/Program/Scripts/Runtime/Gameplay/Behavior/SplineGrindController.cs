@@ -68,6 +68,7 @@ public class SplineGrindController : MonoBehaviour
     {
         FinishCollisionExit();
         collisionExitRail = null;
+        m_attackExitRail = null;
         m_motor?.RestoreRailCollisions();
     }
 
@@ -119,8 +120,10 @@ public class SplineGrindController : MonoBehaviour
     /// <summary>レールからプレイヤー原点までの高さを取得します。</summary>
     public float RideHeight => Mathf.Max(0f, rideHeight);
     private PlayerMonitor m_monitor;
+    private PlayerInputReader m_inputReader;
     private SplineRailInfo currentRail;
     private SplineRailInfo collisionExitRail;
+    private SplineRailInfo m_attackExitRail;
     private int railLayer;
 
     /// <summary>
@@ -130,7 +133,8 @@ public class SplineGrindController : MonoBehaviour
     {
         if (!CanUseRail(rail) ||
             IsCollisionExiting ||
-            rail == collisionExitRail)
+            rail == collisionExitRail ||
+            (rail == m_attackExitRail && m_inputReader != null && m_inputReader.IsAttackHeld))
         {
             return false;
         }
@@ -181,6 +185,7 @@ public class SplineGrindController : MonoBehaviour
         m_motor = GetComponent<PlayerMotor>();
         m_electricDamageController = GetComponent<PlayerElectricDamageController>();
         m_monitor = GetComponent<PlayerMonitor>();
+        m_inputReader = GetComponent<PlayerInputReader>();
         railLayer = LayerMask.NameToLayer("Rail");
     }
 
@@ -189,6 +194,12 @@ public class SplineGrindController : MonoBehaviour
     /// </summary>
     void Update()
     {
+        // Re-enable the departed rail after the attack input is released.
+        if (m_attackExitRail != null && (m_inputReader == null || !m_inputReader.IsAttackHeld))
+        {
+            m_attackExitRail = null;
+        }
+
         // Re-arm boarding only after leaving the rail that caused the collision exit.
         if (collisionExitRail != null && m_monitor != null &&
             (!m_monitor.IsRailed || m_monitor.HitRailInfo != collisionExitRail))
@@ -479,6 +490,9 @@ public class SplineGrindController : MonoBehaviour
 
         SplineRailInfo exitingRail =
             currentRail;
+
+        // Keep an air attack from snapping back onto the rail it just left.
+        m_attackExitRail = exitingRail;
 
         Vector3 exitVelocity =
             m_motor != null

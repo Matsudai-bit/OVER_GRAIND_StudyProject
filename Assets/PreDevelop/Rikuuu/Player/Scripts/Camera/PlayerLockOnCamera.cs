@@ -126,6 +126,20 @@ public sealed class PlayerLockOnCamera : CinemachineExtension
             ComponentOwner.ForceCameraPosition(m_position, m_rotation);
     }
 
+    /// <summary>現在のカメラ姿勢を維持してロックオン制御を即座に終了します。</summary>
+    public void EndFocusImmediately()
+    {
+        if (!IsControlling)
+            return;
+
+        if (m_hasOutput && ComponentOwner != null)
+            ComponentOwner.ForceCameraPosition(m_position, m_rotation);
+
+        m_active = false;
+        m_releasing = false;
+        m_target = null;
+    }
+
     /// <summary>Cinemachineの最終段階で、一貫した位置と向きを出力します。</summary>
     protected override void PostPipelineStageCallback(
         CinemachineVirtualCameraBase vcam, CinemachineCore.Stage stage,

@@ -8,10 +8,12 @@ public sealed class PlayerKickbackController : MonoBehaviour
 {
     [SerializeField] private PlayerKickbackParameterAsset m_parameterAsset;
     [SerializeField] private LocalTimeScaleManager m_timeScaleManager;
+    [SerializeField] private GameplaySequenceChangedEvent m_sequenceChangedEvent;
 
     private Rigidbody m_rigidbody;
 
     public PlayerKickbackParameterAsset Parameters => m_parameterAsset;
+    public GameplaySequenceChangedEvent SequenceChangedEvent => m_sequenceChangedEvent;
     public bool IsConfigured => m_parameterAsset != null;
     public float RequiredGaugeRate => m_parameterAsset.RequiredGaugeRate;
     public float NoChargeTimeout => m_parameterAsset.NoChargeTimeout;
@@ -61,6 +63,34 @@ public sealed class PlayerKickbackController : MonoBehaviour
         motor.SetWorldVelocity(velocity);
     }
 
+    /// <summary>制限時間後は水平移動と上昇を止め、物理演算による落下へ移します。</summary>
+    public void BeginDescent()
+    {
+        Vector3 velocity = m_rigidbody.linearVelocity;
+        m_rigidbody.linearVelocity = new Vector3(0.0f, Mathf.Min(velocity.y, 0.0f), 0.0f);
+    }
+
+    /// <summary>離脱距離に達した後は水平移動だけを止め、自然な上昇と落下を続けます。</summary>
+    public void StopRetreatHorizontal()
+    {
+        Vector3 velocity = m_rigidbody.linearVelocity;
+        m_rigidbody.linearVelocity = new Vector3(0.0f, velocity.y, 0.0f);
+    }
+
+    /// <summary>離脱速度を変えず、Lスティックの方向へPlayer本体だけを回します。</summary>
+    /// <param name="worldDirection">カメラ基準で変換した水平入力方向。</param>
+    public void TurnFacingInAir(Vector3 worldDirection)
+    {
+        worldDirection.y = 0.0f;
+        if (worldDirection.sqrMagnitude <= 0.0f) return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(worldDirection, Vector3.up);
+        Quaternion nextRotation = Quaternion.RotateTowards(
+            m_rigidbody.rotation, targetRotation,
+            m_parameterAsset.AirFacingTurnSpeed * Time.fixedUnscaledDeltaTime);
+        m_rigidbody.MoveRotation(nextRotation);
+    }
+
     /// <summary>前方へ一度だけ爆発ダメージを与えます。</summary>
     public void Explode()
     {
@@ -89,11 +119,14 @@ public sealed class PlayerKickbackController : MonoBehaviour
     }
 
     /// <summary>足元に地面があれば即座に着地位置へ移します。</summary>
+    /// <param name="groundLayers">着地先の地面レイヤー。</param>
+    /// <param name="force">true：探索距離の制限なく地面を探す。false：設定距離内を探す。</param>
     /// <returns>true：地面を検出。false：地面がない。</returns>
-    public bool TryLand(LayerMask groundLayers)
+    public bool TryLand(LayerMask groundLayers, bool force = false)
     {
         Vector3 origin = m_rigidbody.position + Vector3.up * m_parameterAsset.GroundProbeStartHeight;
-        if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, m_parameterAsset.GroundProbeDistance,
+        float probeDistance = force ? Mathf.Infinity : m_parameterAsset.GroundProbeDistance;
+        if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, probeDistance,
                 groundLayers, QueryTriggerInteraction.Ignore)) return false;
         m_rigidbody.position = hit.point + Vector3.up * m_parameterAsset.LandingClearance;
         m_rigidbody.linearVelocity = Vector3.zero;

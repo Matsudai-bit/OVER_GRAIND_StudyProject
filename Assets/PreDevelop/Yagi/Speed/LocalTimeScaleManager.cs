@@ -10,6 +10,7 @@ public sealed class LocalTimeScaleManager : SingletonMonoBehaviour<LocalTimeScal
     private readonly Dictionary<LocalTimeScale, Action<int>> m_layerHandlers = new();
     private float m_originalTimeScale;
     private float m_originalFixedDeltaTime;
+    private float m_requestedSlowScale = 1.0f;
     private bool m_isGlobalSlowMotionActive;
 
     /// <summary>全体スローモーションが有効か取得します。</summary>
@@ -58,8 +59,8 @@ public sealed class LocalTimeScaleManager : SingletonMonoBehaviour<LocalTimeScal
             m_isGlobalSlowMotionActive = true;
         }
         float appliedScale = Mathf.Clamp(scale, 0.01f, 1.0f);
-        Time.timeScale = m_originalTimeScale * appliedScale;
-        Time.fixedDeltaTime = m_originalFixedDeltaTime * appliedScale;
+        m_requestedSlowScale = appliedScale;
+        ApplyGlobalSlowMotion();
     }
 
     /// <summary>一時的な全体時間倍率を開始前の値へ戻します。</summary>
@@ -69,6 +70,22 @@ public sealed class LocalTimeScaleManager : SingletonMonoBehaviour<LocalTimeScal
         Time.timeScale = m_originalTimeScale;
         Time.fixedDeltaTime = m_originalFixedDeltaTime;
         m_isGlobalSlowMotionActive = false;
+    }
+
+    /// <summary>他の演出が時間倍率を書き換えた場合も、離脱中の倍率を維持します。</summary>
+    private void LateUpdate()
+    {
+        // ポーズ中の Time.timeScale == 0 は維持します。
+        if (m_isGlobalSlowMotionActive && Time.timeScale > 0.0f &&
+            !Mathf.Approximately(Time.timeScale, m_originalTimeScale * m_requestedSlowScale))
+            ApplyGlobalSlowMotion();
+    }
+
+    /// <summary>現在の全体スローモーション倍率を再適用します。</summary>
+    private void ApplyGlobalSlowMotion()
+    {
+        Time.timeScale = m_originalTimeScale * m_requestedSlowScale;
+        Time.fixedDeltaTime = m_originalFixedDeltaTime * m_requestedSlowScale;
     }
 
     /// <summary>マスクに一致するレイヤーの倍率を掛け合わせます。</summary>

@@ -126,6 +126,12 @@ public sealed class PlayerInputReader : MonoBehaviour
         return hasPress;
     }
 
+    /// <summary>前の状態で記録されたジャンプ押下を破棄します。</summary>
+    public void DiscardJumpPendingInput()
+    {
+        m_hasJumpPress = false;
+    }
+
     /// <summary>現在の長押しによる着地直後の再ジャンプを、ボタンを離すまで抑制します。</summary>
     public void SuppressJumpUntilRelease()
     {

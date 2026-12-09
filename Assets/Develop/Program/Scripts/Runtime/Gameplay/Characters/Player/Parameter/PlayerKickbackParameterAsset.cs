@@ -25,6 +25,7 @@ public sealed class PlayerKickbackParameterAsset : ScriptableObject
     [SerializeField, Min(0.0f)] private float m_naturalLandingDelay = 0.1f;
 
     [SerializeField, Min(0.0f)] private float m_launchHeight = 2.0f;
+    [SerializeField, Min(0.0f)] private float m_airFacingTurnSpeed = 360.0f;
     [SerializeField, Min(0.0f)] private float m_explosionForwardOffset = 1.0f;
     [SerializeField, Min(0.0f)] private float m_explosionRadius = 3.0f;
     [SerializeField, Min(0)] private int m_explosionDamage = 30;
@@ -46,6 +47,7 @@ public sealed class PlayerKickbackParameterAsset : ScriptableObject
     public float NoChargeTimeout => Mathf.Max(0.1f, m_noChargeTimeout);
     public float NaturalLandingDelay => Mathf.Max(0.0f, m_naturalLandingDelay);
     public float LaunchHeight => Mathf.Max(0.0f, m_launchHeight);
+    public float AirFacingTurnSpeed => Mathf.Max(0.0f, m_airFacingTurnSpeed);
     public float ExplosionForwardOffset => Mathf.Max(0.0f, m_explosionForwardOffset);
     public float ExplosionRadius => Mathf.Max(0.0f, m_explosionRadius);
     public int ExplosionDamage => Mathf.Max(0, m_explosionDamage);

@@ -408,6 +408,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerKickbackController
   m_parameterAsset: {fileID: 11400000, guid: e49d091a3292203f8570f1ea0f5ac66a, type: 2}
   m_timeScaleManager: {fileID: 0}
+  m_sequenceChangedEvent: {fileID: 11400000, guid: c19d0671df7fde64196577670e2de7ef, type: 2}
 --- !u!114 &7831071542829783627
 MonoBehaviour:
   m_ObjectHideFlags: 0
