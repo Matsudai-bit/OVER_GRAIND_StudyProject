@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using CurveEditState = ControllerRumbleSystem.Editor.ControllerRumbleCurveOperations.CurveEditState;
+using DragMode = ControllerRumbleSystem.Editor.ControllerRumbleCurveOperations.DragMode;
+using WaveStampType = ControllerRumbleSystem.Editor.ControllerRumbleCurveOperations.WaveStampType;
 
 namespace ControllerRumbleSystem.Editor
 {
     /// <summary>
-    /// Timeline同期、60fps目盛り、矩形まとめ選択、レスポンシブUIを備えたカスタムカーブエディタを提供します。
+    /// Timeline同期、60fps目盛り、ズーム、コピペ、4点階段パルス波スタンプ、相対強度調整のGUI描画を提供します。
     /// </summary>
     internal static class ControllerRumbleCurveEditorGUI
     {
-        // キャンバス全体の高さと内部マージン定数です（端のキーが切れず選べるよう余白を確保します）。
+        // キャンバス全体の高さと内部マージン定数です。
         private const float CANVAS_HEIGHT = 172f;
         private const float RULER_HEIGHT = 20f;
         private const float LEFT_AXIS_WIDTH = 30f;
@@ -23,49 +26,19 @@ namespace ControllerRumbleSystem.Editor
         private const float HANDLE_LENGTH = 36f;
         private const float HANDLE_HIT_RADIUS = 8f;
         private const float HANDLE_DRAW_SIZE = 5f;
-        // カーブ曲線描画のサンプリング数です。
+        // カーブ曲線描画の基本サンプリング数です。
         private const int CURVE_SAMPLE_COUNT = 129;
-
-        /// <summary>マウスドラッグの操作対象を表す列挙型です。</summary>
-        private enum DragMode
-        {
-            DRAG_NONE,
-            DRAG_KEY_MOVE,
-            DRAG_BOX_SELECT,
-            DRAG_LEFT_TANGENT,
-            DRAG_RIGHT_TANGENT,
-            DRAG_PLAYHEAD_SCRUB
-        }
-
-        /// <summary>各カーブプロパティごとの選択状態・ドラッグ状態を保持する内部クラスです。</summary>
-        private sealed class CurveEditState
-        {
-            // 複数選択されているキーのインデックスリストです。
-            internal readonly List<int> m_selectedIndices = new List<int>();
-            // 操作の基準となる代表選択キーのインデックス（未選択時は-1）です。
-            internal int m_primaryKeyIndex = -1;
-            // 現在のドラッグ操作モードです。
-            internal DragMode m_dragMode = DragMode.DRAG_NONE;
-            // 矩形まとめ選択の開始スクリーン座標です。
-            internal Vector2 m_boxStartPos;
-            // 矩形まとめ選択の現在スクリーン座標です。
-            internal Vector2 m_boxCurrentPos;
-            // 複数キードラッグ開始時点のマウス正規化座標です。
-            internal Vector2 m_dragStartNorm;
-            // 複数キードラッグ開始時点の全キー配列スナップショットです。
-            internal Keyframe[] m_dragStartKeys;
-            // キー移動時に整数フレームへスナップするかどうかです。
-            internal bool m_snapToFrame = true;
-            // キー移動時に強度（縦軸）を5%刻みでスナップするかどうかです。
-            internal bool m_snapValue = false;
-            // カーブ形状プリセットバーを展開表示するかどうかです。
-            internal bool m_showShapePresets = true;
-        }
+        // 階段補間の垂直エッジを直角に描画するための微小時間オフセットです。
+        private const float STEP_EDGE_EPSILON = 0.00001f;
 
         // プロパティパスごとのカーブ編集状態キャッシュです。
         private static readonly Dictionary<string, CurveEditState> m_states = new Dictionary<string, CurveEditState>();
-        // ポリライン描画用の頂点配列キャッシュです。
-        private static readonly Vector3[] m_curvePoints = new Vector3[CURVE_SAMPLE_COUNT];
+        // カーブ描画時のサンプル時刻リストキャッシュです。
+        private static readonly List<float> m_sampleTimes = new List<float>(256);
+        // カーブ描画時の頂点リストキャッシュです。
+        private static readonly List<Vector3> m_curvePointList = new List<Vector3>(256);
+        // ショートカット操作の対象となる最後に操作されたカーブの状態キーです。
+        private static string m_activeStateKey = string.Empty;
 
         // エディタ描画用の配色定義です。
         private static readonly Color m_bgColor = new Color(0.12f, 0.12f, 0.13f);
@@ -81,7 +54,7 @@ namespace ControllerRumbleSystem.Editor
         private static readonly Rect m_curveRange = new Rect(0f, 0f, 1f, 1f);
 
         /// <summary>
-        /// Timeline同期機能付きのインタラクティブ・カスタムカーブエディタを描画します。
+        /// Timeline同期・ズーム・コピペ・波形スタンプ機能付きのカスタムカーブエディタを描画します。
         /// </summary>
         /// <param name="curveProp">対象のAnimationCurveプロパティ。</param>
         /// <param name="label">カーブの表示ラベル。</param>
@@ -108,6 +81,10 @@ namespace ControllerRumbleSystem.Editor
                 state = new CurveEditState();
                 m_states.Add(stateKey, state);
             }
+            if (string.IsNullOrEmpty(m_activeStateKey))
+            {
+                m_activeStateKey = stateKey;
+            }
 
             windowStart = Mathf.Clamp01(windowStart);
             windowEnd = Mathf.Clamp(windowEnd, windowStart, 1f);
@@ -121,13 +98,17 @@ namespace ControllerRumbleSystem.Editor
                 windowEnd,
                 out float motorLocalProgress);
 
-            AnimationCurve curve = curveProp.animationCurveValue ?? AnimationCurve.Linear(0f, 1f, 1f, 0f);
-            SanitizeSelection(state, curve.length);
+            AnimationCurve curve = curveProp.animationCurveValue;
+            if (curve == null || curve.length == 0)
+            {
+                curve = AnimationCurve.Linear(0f, 0f, 1f, 0f);
+                curveProp.animationCurveValue = curve;
+            }
+            ControllerRumbleCurveOperations.SanitizeSelection(state, curve.length);
 
-            // 上部ヘッダー（ポップアップCurveFieldとスナップ・全選択バーを狭い幅でも収まるよう2段で配置します）。
             EditorGUI.BeginChangeCheck();
             AnimationCurve fieldCurve = EditorGUILayout.CurveField(
-                new GUIContent(label, "下のキャンバスで直接キー選択・ドラッグまとめ選択・フレーム合わせができます。"),
+                new GUIContent(label, "ホイールで拡大縮小 / 空白ドラッグで複数選択 / Ctrl+C,Vでキーのコピペ"),
                 curve,
                 curveColor,
                 m_curveRange);
@@ -137,30 +118,14 @@ namespace ControllerRumbleSystem.Editor
                 curveProp.animationCurveValue = curve;
             }
 
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                state.m_snapToFrame = GUILayout.Toggle(
-                    state.m_snapToFrame,
-                    new GUIContent($"1F吸着 ({syncContext.FrameRate:0}fps)", "キー移動時に1フレーム単位へ吸着させます。"),
-                    EditorStyles.miniButtonLeft);
+            bool curveChanged = DrawTopActionToolbar(curve, state, stateKey, syncContext, motorLocalProgress, totalWindowFrames);
 
-                state.m_snapValue = GUILayout.Toggle(
-                    state.m_snapValue,
-                    new GUIContent("強度5%刻み", "キー移動時に縦軸の強度を0.05単位に吸着させます。"),
-                    EditorStyles.miniButtonMid);
-
-                if (GUILayout.Button(new GUIContent("全キー選択", "カーブ上のすべてのキーをまとめて選択します。"), EditorStyles.miniButtonRight))
-                {
-                    SelectAllKeys(state, curve.length);
-                }
-            }
-
-            // インタラクティブ・カーブキャンバス本体を描画します。
             Rect canvasRect = EditorGUILayout.GetControlRect(false, CANVAS_HEIGHT);
-            bool curveChanged = DrawInteractiveCanvas(
+            if (DrawInteractiveCanvas(
                 canvasRect,
                 curve,
                 state,
+                stateKey,
                 curveColor,
                 syncContext,
                 windowStart,
@@ -168,22 +133,29 @@ namespace ControllerRumbleSystem.Editor
                 totalWindowFrames,
                 startFrameOffset,
                 isPlayheadInMotor,
-                motorLocalProgress);
-
-            // Timeline再生バー位置からのキー操作UI（狭い幅でも折り返してまとまります）。
-            if (DrawPlayheadKeyToolbar(curve, state, syncContext, isPlayheadInMotor, motorLocalProgress, totalWindowFrames, startFrameOffset))
+                motorLocalProgress))
             {
                 curveChanged = true;
             }
 
-            // 選択中キー（単一・複数対応）の編集パネルを描画します。
-            if (DrawSelectedKeysInspector(curve, state, totalWindowFrames, startFrameOffset, syncContext.FrameRate))
+            DrawZoomAndScrollBar(state, totalWindowFrames, startFrameOffset, motorLocalProgress);
+
+            if (HandleCurveKeyboardShortcuts(curve, state, stateKey, motorLocalProgress, totalWindowFrames))
             {
                 curveChanged = true;
             }
 
-            // カーブ形状プリセットバー（レスポンシブ自動折り返しグリッド）を描画します。
-            if (DrawCurveShapePresetsBar(curve, state))
+            if (DrawPlayheadAndStampToolbar(curve, state, stateKey, syncContext, isPlayheadInMotor, motorLocalProgress, totalWindowFrames, startFrameOffset))
+            {
+                curveChanged = true;
+            }
+
+            if (DrawSelectedKeysInspector(curve, state, stateKey, totalWindowFrames, startFrameOffset, syncContext.FrameRate))
+            {
+                curveChanged = true;
+            }
+
+            if (DrawCurveShapePresetsBar(curve, state, stateKey))
             {
                 curveChanged = true;
             }
@@ -195,35 +167,486 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// エンベロープ設定（IMPACT / ADSR / RAMP）の評価結果をカスタムカーブへキーとして焼き込みます。
+        /// エンベロープ設定の評価結果をカスタムカーブへキーとして焼き込みます。
         /// </summary>
         /// <param name="motorProfileInstance">評価元のモータープロファイル。</param>
         /// <param name="sampleKeyCount">生成するキーの数。</param>
         /// <returns>波形が焼き込まれたAnimationCurve。</returns>
         internal static AnimationCurve BakeEnvelopeToCurve(ControllerRumbleMotorProfile motorProfileInstance, int sampleKeyCount = 9)
         {
-            sampleKeyCount = Mathf.Clamp(sampleKeyCount, 3, 25);
-            Keyframe[] keys = new Keyframe[sampleKeyCount];
-            AnimationCurve dummyCurve = AnimationCurve.Linear(0f, 1f, 1f, 1f);
+            return ControllerRumbleCurveOperations.BakeEnvelopeToCurve(motorProfileInstance, sampleKeyCount);
+        }
 
-            float start = motorProfileInstance.StartTime;
-            float end = Mathf.Max(start + 0.0001f, motorProfileInstance.EndTime);
-
-            for (int i = 0; i < sampleKeyCount; ++i)
+        /// <summary>
+        /// スナップ切替、全選択、選択キーのコピー＆ペーストボタンバーを描画します。
+        /// </summary>
+        /// <returns>
+        /// true：ペースト操作によってカーブが変更されました。
+        /// false：カーブの変更はありません。
+        /// </returns>
+        private static bool DrawTopActionToolbar(
+            AnimationCurve curve,
+            CurveEditState state,
+            string stateKey,
+            ControllerRumbleTimelineSync.SyncContext syncContext,
+            float motorLocalProgress,
+            float totalWindowFrames)
+        {
+            bool changed = false;
+            using (new EditorGUILayout.HorizontalScope())
             {
-                float localT = i / (float)(sampleKeyCount - 1);
-                float globalT = Mathf.Lerp(start, end, localT);
-                float evaluated = motorProfileInstance.EvaluateMotor(globalT, 1f, dummyCurve);
-                keys[i] = new Keyframe(localT, Mathf.Clamp01(evaluated));
+                state.m_snapToFrame = GUILayout.Toggle(
+                    state.m_snapToFrame,
+                    new GUIContent($"1F吸着 ({syncContext.FrameRate:0}fps)", "キー移動やスタンプ挿入時に1フレーム単位へ吸着させます。"),
+                    EditorStyles.miniButtonLeft);
+
+                state.m_snapValue = GUILayout.Toggle(
+                    state.m_snapValue,
+                    new GUIContent("強度5%刻み", "キー移動時に縦軸の強度を0.05単位に吸着させます。"),
+                    EditorStyles.miniButtonMid);
+
+                if (GUILayout.Button(new GUIContent("全選択", "カーブ上のすべてのキーを選択します。"), EditorStyles.miniButtonMid))
+                {
+                    m_activeStateKey = stateKey;
+                    ControllerRumbleCurveOperations.SelectAllKeys(state, curve.length);
+                    GUI.FocusControl(null);
+                }
+
+                using (new EditorGUI.DisabledScope(state.m_selectedIndices.Count == 0))
+                {
+                    if (GUILayout.Button(new GUIContent("コピー", "選択中のキー（複数可）をコピーします (Ctrl+C)。"), EditorStyles.miniButtonMid))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.CopySelectedKeysToClipboard(curve, state);
+                        GUI.FocusControl(null);
+                    }
+                }
+
+                int clipCount = ControllerRumbleCurveOperations.ClipboardCount;
+                using (new EditorGUI.DisabledScope(clipCount == 0))
+                {
+                    if (GUILayout.Button(new GUIContent($"ペースト({clipCount})", "コピーしたキーを現在の再生バー位置を起点に貼り付けます (Ctrl+V)。"), EditorStyles.miniButtonRight))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.PasteKeysFromClipboard(curve, state, motorLocalProgress, totalWindowFrames);
+                        GUI.FocusControl(null);
+                        changed = true;
+                    }
+                }
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// 長いTimelineでも細かいフレーム編集ができるよう、水平ズーム＆表示範囲スクロールバーを描画します。
+        /// </summary>
+        private static void DrawZoomAndScrollBar(
+            CurveEditState state,
+            float totalWindowFrames,
+            float startFrameOffset,
+            float motorLocalProgress)
+        {
+            float viewSpan = Mathf.Max(ControllerRumbleCurveOperations.MIN_VIEW_SPAN, state.m_viewEnd - state.m_viewStart);
+            float zoomFactor = 1f / viewSpan;
+            float visibleStartF = startFrameOffset + (state.m_viewStart * totalWindowFrames);
+            float visibleEndF = startFrameOffset + (state.m_viewEnd * totalWindowFrames);
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label(
+                    new GUIContent($"表示: {visibleStartF:0}～{visibleEndF:0}F ({zoomFactor:0.0}x)", "キャンバス上でマウスホイールを回すか、スライダーで拡大・スクロールできます。"),
+                    EditorStyles.miniLabel,
+                    GUILayout.Width(122f));
+
+                float minView = state.m_viewStart;
+                float maxView = state.m_viewEnd;
+                EditorGUI.BeginChangeCheck();
+                EditorGUILayout.MinMaxSlider(ref minView, ref maxView, 0f, 1f);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    float minSpan = ControllerRumbleCurveOperations.MIN_VIEW_SPAN;
+                    if (maxView - minView < minSpan)
+                    {
+                        float center = (minView + maxView) * 0.5f;
+                        minView = Mathf.Clamp(center - (minSpan * 0.5f), 0f, 1f - minSpan);
+                        maxView = minView + minSpan;
+                    }
+                    state.m_viewStart = Mathf.Clamp01(minView);
+                    state.m_viewEnd = Mathf.Clamp(maxView, state.m_viewStart + minSpan, 1f);
+                }
+
+                if (GUILayout.Button(new GUIContent("+", "再生バー位置（または表示中央）を中心に拡大します。"), EditorStyles.miniButtonLeft, GUILayout.Width(22f)))
+                {
+                    float center = (motorLocalProgress >= state.m_viewStart && motorLocalProgress <= state.m_viewEnd)
+                        ? motorLocalProgress
+                        : (state.m_viewStart + state.m_viewEnd) * 0.5f;
+                    ControllerRumbleCurveOperations.ApplyZoomAtPivot(state, center, 0.65f);
+                }
+                if (GUILayout.Button(new GUIContent("-", "表示範囲を縮小して広く表示します。"), EditorStyles.miniButtonMid, GUILayout.Width(22f)))
+                {
+                    float center = (state.m_viewStart + state.m_viewEnd) * 0.5f;
+                    ControllerRumbleCurveOperations.ApplyZoomAtPivot(state, center, 1.5f);
+                }
+                if (GUILayout.Button(new GUIContent("全体", "ズームをリセットして周期全体（0～100%）を表示します。"), EditorStyles.miniButtonRight, GUILayout.Width(38f)))
+                {
+                    state.m_viewStart = 0f;
+                    state.m_viewEnd = 1f;
+                }
+            }
+        }
+
+        /// <summary>
+        /// キーボードの Delete（削除）、Ctrl+C（コピー）、Ctrl+V（ペースト）ショートカットを処理します。
+        /// </summary>
+        /// <returns>
+        /// true：ショートカット操作によってカーブが変更されました。
+        /// false：カーブの変更はありません。
+        /// </returns>
+        private static bool HandleCurveKeyboardShortcuts(
+            AnimationCurve curve,
+            CurveEditState state,
+            string stateKey,
+            float motorLocalProgress,
+            float totalWindowFrames)
+        {
+            if (m_activeStateKey != stateKey || EditorGUIUtility.editingTextField)
+            {
+                return false;
             }
 
-            AnimationCurve baked = new AnimationCurve(keys);
-            for (int i = 0; i < baked.length; ++i)
+            Event ev = Event.current;
+            if (ev.type == EventType.ValidateCommand || ev.type == EventType.ExecuteCommand)
             {
-                AnimationUtility.SetKeyLeftTangentMode(baked, i, AnimationUtility.TangentMode.ClampedAuto);
-                AnimationUtility.SetKeyRightTangentMode(baked, i, AnimationUtility.TangentMode.ClampedAuto);
+                if (ev.commandName == "Copy" && state.m_selectedIndices.Count > 0)
+                {
+                    if (ev.type == EventType.ExecuteCommand)
+                    {
+                        ControllerRumbleCurveOperations.CopySelectedKeysToClipboard(curve, state);
+                    }
+                    ev.Use();
+                    return false;
+                }
+                if (ev.commandName == "Paste" && ControllerRumbleCurveOperations.ClipboardCount > 0)
+                {
+                    if (ev.type == EventType.ExecuteCommand)
+                    {
+                        ControllerRumbleCurveOperations.PasteKeysFromClipboard(curve, state, motorLocalProgress, totalWindowFrames);
+                        ev.Use();
+                        HandleUtility.Repaint();
+                        return true;
+                    }
+                    ev.Use();
+                    return false;
+                }
             }
-            return baked;
+
+            if (ev.type != EventType.KeyDown)
+            {
+                return false;
+            }
+
+            bool isCtrlOrCmd = ev.control || ev.command;
+            if (isCtrlOrCmd && ev.keyCode == KeyCode.C && state.m_selectedIndices.Count > 0)
+            {
+                ControllerRumbleCurveOperations.CopySelectedKeysToClipboard(curve, state);
+                ev.Use();
+                return false;
+            }
+
+            if (isCtrlOrCmd && ev.keyCode == KeyCode.V && ControllerRumbleCurveOperations.ClipboardCount > 0)
+            {
+                ControllerRumbleCurveOperations.PasteKeysFromClipboard(curve, state, motorLocalProgress, totalWindowFrames);
+                ev.Use();
+                HandleUtility.Repaint();
+                return true;
+            }
+
+            if ((ev.keyCode == KeyCode.Delete || ev.keyCode == KeyCode.Backspace) &&
+                state.m_selectedIndices.Count > 0 && curve.length > 1)
+            {
+                ControllerRumbleCurveOperations.RemoveSelectedKeys(curve, state);
+                ev.Use();
+                HandleUtility.Repaint();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Timeline再生バー位置への単一キー打刻と、インパクト・4点階段パルス波のワンボタン追加UIを描画します。
+        /// </summary>
+        /// <returns>
+        /// true：キーまたは波形スタンプが追加されました。
+        /// false：変更はありません。
+        /// </returns>
+        private static bool DrawPlayheadAndStampToolbar(
+            AnimationCurve curve,
+            CurveEditState state,
+            string stateKey,
+            ControllerRumbleTimelineSync.SyncContext syncContext,
+            bool isPlayheadInMotor,
+            float motorLocalProgress,
+            float totalWindowFrames,
+            float startFrameOffset)
+        {
+            bool changed = false;
+            float snappedLocalProgress = state.m_snapToFrame
+                ? ControllerRumbleTimelineSync.SnapNormalizedToFrame(motorLocalProgress, totalWindowFrames)
+                : Mathf.Clamp01(motorLocalProgress);
+            float displayFrame = startFrameOffset + (snappedLocalProgress * totalWindowFrames);
+            float currentCurveValue = Mathf.Clamp01(curve.Evaluate(snappedLocalProgress));
+            bool canInsertAtBar = !syncContext.HasTimelineClip || (syncContext.IsPlayheadInsideClip && isPlayheadInMotor);
+
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                string barTitle = syncContext.HasTimelineClip
+                    ? $"現在バー位置: {displayFrame:0.0}F / {startFrameOffset + totalWindowFrames:0.0}F (出力 {currentCurveValue:P0})"
+                    : $"挿入起点フレーム: {displayFrame:0.0}F / {totalWindowFrames:0.0}F";
+                EditorGUILayout.LabelField(barTitle, EditorStyles.miniBoldLabel);
+
+                using (new EditorGUI.DisabledScope(!canInsertAtBar))
+                {
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        if (GUILayout.Button(new GUIContent("+現在値キー", "現在の再生バー位置にその時点の強度でキーを追加します。"), EditorStyles.miniButtonLeft))
+                        {
+                            m_activeStateKey = stateKey;
+                            int idx = ControllerRumbleCurveOperations.InsertOrMoveKey(curve, snappedLocalProgress, currentCurveValue);
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, idx);
+                            changed = true;
+                        }
+                        if (GUILayout.Button(new GUIContent("最大 (1.0)", "現在の再生バー位置に強度100%のキーを打ちます。"), EditorStyles.miniButtonMid))
+                        {
+                            m_activeStateKey = stateKey;
+                            int idx = ControllerRumbleCurveOperations.InsertOrMoveKey(curve, snappedLocalProgress, 1f);
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, idx);
+                            changed = true;
+                        }
+                        if (GUILayout.Button(new GUIContent("ゼロ (0.0)", "現在の再生バー位置に強度0%のキーを打ちます。"), EditorStyles.miniButtonRight))
+                        {
+                            m_activeStateKey = stateKey;
+                            int idx = ControllerRumbleCurveOperations.InsertOrMoveKey(curve, snappedLocalProgress, 0f);
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, idx);
+                            changed = true;
+                        }
+                    }
+
+                    EditorGUILayout.Space(2f);
+
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        GUILayout.Label(new GUIContent("長さ(F)", "追加する波形の長さ（フレーム数）です。"), EditorStyles.miniLabel, GUILayout.Width(42f));
+                        state.m_stampLengthFrames = Mathf.Clamp(
+                            EditorGUILayout.FloatField(state.m_stampLengthFrames, GUILayout.Width(38f)),
+                            1f,
+                            Mathf.Max(1f, totalWindowFrames));
+
+                        GUILayout.Label(new GUIContent("強度", "追加する波形のピーク強度（0.05～1.0）です。"), EditorStyles.miniLabel, GUILayout.Width(28f));
+                        state.m_stampStrength = Mathf.Clamp(
+                            EditorGUILayout.FloatField(state.m_stampStrength, GUILayout.Width(38f)),
+                            0.05f,
+                            1f);
+
+                        GUILayout.Label(new GUIContent("パルス数", "パルス波を追加する際の四角い波の個数（1～20）です。"), EditorStyles.miniLabel, GUILayout.Width(48f));
+                        state.m_stampPulseCount = Mathf.Clamp(
+                            EditorGUILayout.IntField(state.m_stampPulseCount, GUILayout.Width(28f)),
+                            1,
+                            20);
+                    }
+
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        if (GUILayout.Button(new GUIContent("+インパクト追加", "現在のバー位置から指定フレーム長で、鋭い立ち上がりと減衰を持つ衝撃波形を挿入します。"), EditorStyles.miniButtonLeft))
+                        {
+                            m_activeStateKey = stateKey;
+                            ControllerRumbleCurveOperations.InsertWaveformStampAtTime(curve, state, snappedLocalProgress, totalWindowFrames, WaveStampType.STAMP_IMPACT);
+                            changed = true;
+                        }
+                        if (GUILayout.Button(new GUIContent("+パルス波追加", "現在のバー位置から指定フレーム長で、4点(0,強度,強度,0)を階段補間した四角の波形を指定個数挿入します。"), EditorStyles.miniButtonMid))
+                        {
+                            m_activeStateKey = stateKey;
+                            ControllerRumbleCurveOperations.InsertWaveformStampAtTime(curve, state, snappedLocalProgress, totalWindowFrames, WaveStampType.STAMP_PULSE);
+                            changed = true;
+                        }
+                        if (GUILayout.Button(new GUIContent("+山型追加", "現在のバー位置から指定フレーム長で、滑らかに上がって下がる山型波形を挿入します。"), EditorStyles.miniButtonRight))
+                        {
+                            m_activeStateKey = stateKey;
+                            ControllerRumbleCurveOperations.InsertWaveformStampAtTime(curve, state, snappedLocalProgress, totalWindowFrames, WaveStampType.STAMP_SWELL);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            return changed;
+        }
+
+        /// <summary>
+        /// 選択中のキー（単一または複数まとめ選択）の編集・相対強度調整パネルを描画します。
+        /// </summary>
+        /// <returns>
+        /// true：選択キーが編集または削除されました。
+        /// false：変更はありません。
+        /// </returns>
+        private static bool DrawSelectedKeysInspector(
+            AnimationCurve curve,
+            CurveEditState state,
+            string stateKey,
+            float totalWindowFrames,
+            float startFrameOffset,
+            float frameRate)
+        {
+            ControllerRumbleCurveOperations.SanitizeSelection(state, curve.length);
+            if (state.m_selectedIndices.Count == 0)
+            {
+                return false;
+            }
+
+            bool changed = false;
+            int selectedCount = state.m_selectedIndices.Count;
+            int primaryIdx = state.m_primaryKeyIndex >= 0 ? state.m_primaryKeyIndex : state.m_selectedIndices[0];
+            Keyframe primaryKey = curve[primaryIdx];
+            float currentLocalFrame = primaryKey.time * totalWindowFrames;
+            float displayFrame = startFrameOffset + currentLocalFrame;
+
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    string title = selectedCount > 1
+                        ? $"複数選択 ({selectedCount}個)"
+                        : $"キー #{primaryIdx + 1} ({displayFrame / Mathf.Max(1f, frameRate):F2}s)";
+                    EditorGUILayout.LabelField(title, EditorStyles.miniBoldLabel, GUILayout.Width(102f));
+
+                    if (selectedCount == 1)
+                    {
+                        GUILayout.Label("位置(F)", EditorStyles.miniLabel, GUILayout.Width(40f));
+                        EditorGUI.BeginChangeCheck();
+                        float inputFrame = EditorGUILayout.FloatField(displayFrame, GUILayout.Width(46f));
+                        if (EditorGUI.EndChangeCheck())
+                        {
+                            m_activeStateKey = stateKey;
+                            float targetLocalFrame = Mathf.Clamp(inputFrame - startFrameOffset, 0f, totalWindowFrames);
+                            primaryKey.time = ControllerRumbleCurveOperations.ClampKeyTimeBetweenNeighbors(curve, primaryIdx, targetLocalFrame / totalWindowFrames);
+                            primaryIdx = curve.MoveKey(primaryIdx, primaryKey);
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, primaryIdx);
+                            changed = true;
+                        }
+                    }
+
+                    if (GUILayout.Button("-1F", EditorStyles.miniButtonLeft, GUILayout.Width(32f)))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ShiftSelectedKeysByFrame(curve, state, -1f, totalWindowFrames);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("+1F", EditorStyles.miniButtonRight, GUILayout.Width(32f)))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ShiftSelectedKeysByFrame(curve, state, 1f, totalWindowFrames);
+                        changed = true;
+                    }
+
+                    GUILayout.FlexibleSpace();
+                    using (new EditorGUI.DisabledScope(curve.length <= 1))
+                    {
+                        if (GUILayout.Button(new GUIContent("削除", "ショートカット: Deleteキーでも削除できます。"), EditorStyles.miniButton, GUILayout.Width(42f)))
+                        {
+                            m_activeStateKey = stateKey;
+                            ControllerRumbleCurveOperations.RemoveSelectedKeys(curve, state);
+                            return true;
+                        }
+                    }
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    string strengthLabel = selectedCount > 1 ? "相対強度" : "強度";
+                    GUILayout.Label(
+                        new GUIContent(strengthLabel, "複数キー選択時は、波形の形状（高低差）を保ったまま相対的に強度を上げ下げします。"),
+                        EditorStyles.miniLabel,
+                        GUILayout.Width(50f));
+
+                    EditorGUI.BeginChangeCheck();
+                    float newValue = EditorGUILayout.Slider(primaryKey.value, 0f, 1f);
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        m_activeStateKey = stateKey;
+                        float delta = newValue - primaryKey.value;
+                        ControllerRumbleCurveOperations.ApplyRelativeStrengthDelta(curve, state, delta);
+                        changed = true;
+                    }
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Label("相対増減", EditorStyles.miniLabel, GUILayout.Width(50f));
+                    if (GUILayout.Button("-10%", EditorStyles.miniButtonLeft))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ApplyRelativeStrengthDelta(curve, state, -0.10f);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("-5%", EditorStyles.miniButtonMid))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ApplyRelativeStrengthDelta(curve, state, -0.05f);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("+5%", EditorStyles.miniButtonMid))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ApplyRelativeStrengthDelta(curve, state, 0.05f);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("+10%", EditorStyles.miniButtonRight))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ApplyRelativeStrengthDelta(curve, state, 0.10f);
+                        changed = true;
+                    }
+
+                    if (selectedCount > 1)
+                    {
+                        if (GUILayout.Button(new GUIContent("揃える", "選択中のすべてのキーを代表キーと同じ強度に統一します。"), EditorStyles.miniButton, GUILayout.Width(48f)))
+                        {
+                            m_activeStateKey = stateKey;
+                            ControllerRumbleCurveOperations.UniformSelectedKeysStrength(curve, state, primaryKey.value);
+                            changed = true;
+                        }
+                    }
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    GUILayout.Label("補間形状", EditorStyles.miniLabel, GUILayout.Width(50f));
+                    if (GUILayout.Button("滑らか", EditorStyles.miniButtonLeft))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.ClampedAuto, false);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("直線", EditorStyles.miniButtonMid))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.Linear, false);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("水平", EditorStyles.miniButtonMid))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.Free, true);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("階段", EditorStyles.miniButtonRight))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.Constant, false);
+                        changed = true;
+                    }
+                }
+            }
+            return changed;
         }
 
         /// <summary>
@@ -237,6 +660,7 @@ namespace ControllerRumbleSystem.Editor
             Rect canvasRect,
             AnimationCurve curve,
             CurveEditState state,
+            string stateKey,
             Color curveColor,
             ControllerRumbleTimelineSync.SyncContext syncContext,
             float windowStart,
@@ -246,7 +670,6 @@ namespace ControllerRumbleSystem.Editor
             bool isPlayheadInMotor,
             float motorLocalProgress)
         {
-            // 端のポイント（time=0, time=1, value=0, value=1）も内側に入って選びやすいようパディングを設けます。
             Rect rulerRect = new Rect(
                 canvasRect.x + LEFT_AXIS_WIDTH + PLOT_PAD_LEFT,
                 canvasRect.y,
@@ -261,10 +684,10 @@ namespace ControllerRumbleSystem.Editor
 
             bool changed = HandleCanvasMouseInput(
                 canvasRect,
-                rulerRect,
                 plotRect,
                 curve,
                 state,
+                stateKey,
                 syncContext,
                 windowStart,
                 windowEnd,
@@ -272,9 +695,9 @@ namespace ControllerRumbleSystem.Editor
 
             if (Event.current.type == EventType.Repaint)
             {
-                DrawCanvasBackgroundAndGrid(canvasRect, rulerRect, plotRect, totalWindowFrames, startFrameOffset, syncContext.FrameRate);
-                DrawCurveLine(plotRect, curve, curveColor);
-                DrawPlayheadLine(rulerRect, plotRect, syncContext, isPlayheadInMotor, motorLocalProgress, totalWindowFrames, startFrameOffset);
+                DrawCanvasBackgroundAndGrid(canvasRect, rulerRect, plotRect, state, totalWindowFrames, startFrameOffset, syncContext.FrameRate);
+                DrawCurveLine(plotRect, curve, state, curveColor);
+                DrawPlayheadLine(rulerRect, plotRect, state, syncContext, isPlayheadInMotor, motorLocalProgress, totalWindowFrames, startFrameOffset);
                 DrawKeysAndTangents(plotRect, curve, state);
                 DrawBoxSelectionMarquee(state);
             }
@@ -283,12 +706,13 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// 背景、60fpsフレーム目盛りルーラー、グリッド線を描画します。
+        /// 背景、ズーム範囲に応じた60fpsフレーム目盛りルーラー、グリッド線を描画します。
         /// </summary>
         private static void DrawCanvasBackgroundAndGrid(
             Rect canvasRect,
             Rect rulerRect,
             Rect plotRect,
+            CurveEditState state,
             float totalWindowFrames,
             float startFrameOffset,
             float frameRate)
@@ -309,75 +733,117 @@ namespace ControllerRumbleSystem.Editor
                 }
             }
 
-            int roundedTotalFrames = Mathf.Max(1, Mathf.RoundToInt(totalWindowFrames));
-            int majorFrameStep = CalculateMajorFrameStep(roundedTotalFrames);
+            float viewSpan = Mathf.Max(ControllerRumbleCurveOperations.MIN_VIEW_SPAN, state.m_viewEnd - state.m_viewStart);
+            float visibleFrameCount = Mathf.Max(1f, totalWindowFrames * viewSpan);
+            int majorFrameStep = CalculateMajorFrameStep(Mathf.RoundToInt(visibleFrameCount));
 
-            float pixelsPerFrame = plotRect.width / Mathf.Max(1f, totalWindowFrames);
+            int firstFrame = Mathf.Max(0, Mathf.FloorToInt(state.m_viewStart * totalWindowFrames));
+            int lastFrame = Mathf.CeilToInt(state.m_viewEnd * totalWindowFrames);
+            float pixelsPerFrame = plotRect.width / visibleFrameCount;
+
             if (pixelsPerFrame >= 4.5f)
             {
-                for (int f = 1; f < roundedTotalFrames; ++f)
+                for (int f = firstFrame; f <= lastFrame; ++f)
                 {
                     if (f % majorFrameStep == 0)
                     {
                         continue;
                     }
-                    float t = f / totalWindowFrames;
-                    float x = Mathf.Lerp(plotRect.xMin, plotRect.xMax, t);
+                    float normT = f / totalWindowFrames;
+                    if (normT < state.m_viewStart - 0.0001f || normT > state.m_viewEnd + 0.0001f)
+                    {
+                        continue;
+                    }
+                    float x = ConvertTimeToScreenX(plotRect, normT, state);
                     EditorGUI.DrawRect(new Rect(x, plotRect.yMin, 1f, plotRect.height), m_subFrameGridColor);
                     EditorGUI.DrawRect(new Rect(x, rulerRect.yMax - 4f, 1f, 4f), m_majorGridColor);
                 }
             }
 
-            for (int f = 0; f <= roundedTotalFrames; f += majorFrameStep)
+            int firstMajor = (firstFrame / majorFrameStep) * majorFrameStep;
+            for (int f = firstMajor; f <= lastFrame; f += majorFrameStep)
             {
-                float t = Mathf.Clamp01(f / totalWindowFrames);
-                float x = Mathf.Lerp(plotRect.xMin, plotRect.xMax, t);
+                float normT = f / totalWindowFrames;
+                if (normT < state.m_viewStart - 0.0001f || normT > state.m_viewEnd + 0.0001f)
+                {
+                    continue;
+                }
+                float x = ConvertTimeToScreenX(plotRect, normT, state);
                 EditorGUI.DrawRect(new Rect(x, plotRect.yMin, 1f, plotRect.height), m_majorGridColor);
                 EditorGUI.DrawRect(new Rect(x, rulerRect.yMax - 8f, 1f, 8f), Color.gray);
 
                 float displayFrame = startFrameOffset + f;
-                float labelX = Mathf.Clamp(x - 10f, rulerRect.xMin, rulerRect.xMax - 24f);
-                GUI.Label(new Rect(labelX, rulerRect.y + 1f, 34f, 14f), $"{displayFrame:0}F", EditorStyles.miniLabel);
+                float labelX = Mathf.Clamp(x - 10f, rulerRect.xMin, rulerRect.xMax - 26f);
+                GUI.Label(new Rect(labelX, rulerRect.y + 1f, 36f, 14f), $"{displayFrame:0}F", EditorStyles.miniLabel);
             }
 
+            EditorGUI.DrawRect(new Rect(plotRect.xMin, plotRect.yMin, 1f, plotRect.height), m_majorGridColor);
             EditorGUI.DrawRect(new Rect(plotRect.xMax, plotRect.yMin, 1f, plotRect.height), m_majorGridColor);
             GUI.Label(new Rect(canvasRect.x + 2f, rulerRect.y + 1f, LEFT_AXIS_WIDTH + 6f, 14f), $"{frameRate:0}fps", EditorStyles.miniLabel);
             GUI.contentColor = oldContentColor;
         }
 
         /// <summary>
-        /// 総フレーム数から見やすい主要フレーム目盛り間隔を算出します。
+        /// 現在表示中のフレーム数から見やすい主要フレーム目盛り間隔を算出します。
         /// </summary>
-        private static int CalculateMajorFrameStep(int totalFrames)
+        private static int CalculateMajorFrameStep(int visibleFrames)
         {
-            if (totalFrames <= 10) return 1;
-            if (totalFrames <= 20) return 2;
-            if (totalFrames <= 45) return 5;
-            if (totalFrames <= 90) return 10;
-            if (totalFrames <= 180) return 15;
-            if (totalFrames <= 360) return 30;
+            if (visibleFrames <= 10) return 1;
+            if (visibleFrames <= 20) return 2;
+            if (visibleFrames <= 45) return 5;
+            if (visibleFrames <= 90) return 10;
+            if (visibleFrames <= 180) return 15;
+            if (visibleFrames <= 360) return 30;
             return 60;
         }
 
         /// <summary>
-        /// AnimationCurveの波形曲線を描画します。
+        /// 階段補間（Constant）の垂直エッジも含め、表示範囲内のAnimationCurve波形を直角に描画します。
         /// </summary>
-        private static void DrawCurveLine(Rect plotRect, AnimationCurve curve, Color curveColor)
+        private static void DrawCurveLine(Rect plotRect, AnimationCurve curve, CurveEditState state, Color curveColor)
         {
+            m_sampleTimes.Clear();
             for (int i = 0; i < CURVE_SAMPLE_COUNT; ++i)
             {
-                float t = i / (float)(CURVE_SAMPLE_COUNT - 1);
+                float viewRatio = i / (float)(CURVE_SAMPLE_COUNT - 1);
+                m_sampleTimes.Add(Mathf.Lerp(state.m_viewStart, state.m_viewEnd, viewRatio));
+            }
+
+            // 階段補間による四角い波形の垂直立ち上がり・立ち下がりが直角に描画されるよう、キー直前・直後の時刻を追加します。
+            Keyframe[] keys = curve.keys;
+            for (int i = 0; i < keys.Length; ++i)
+            {
+                float kt = keys[i].time;
+                if (kt >= state.m_viewStart && kt <= state.m_viewEnd)
+                {
+                    if (kt - STEP_EDGE_EPSILON >= state.m_viewStart)
+                    {
+                        m_sampleTimes.Add(kt - STEP_EDGE_EPSILON);
+                    }
+                    m_sampleTimes.Add(kt);
+                    if (kt + STEP_EDGE_EPSILON <= state.m_viewEnd)
+                    {
+                        m_sampleTimes.Add(kt + STEP_EDGE_EPSILON);
+                    }
+                }
+            }
+
+            m_sampleTimes.Sort();
+            m_curvePointList.Clear();
+
+            for (int i = 0; i < m_sampleTimes.Count; ++i)
+            {
+                float t = m_sampleTimes[i];
                 float v = Mathf.Clamp01(curve.Evaluate(t));
-                m_curvePoints[i] = new Vector3(
-                    Mathf.Lerp(plotRect.xMin, plotRect.xMax, t),
-                    Mathf.Lerp(plotRect.yMax, plotRect.yMin, v),
-                    0f);
+                float x = ConvertTimeToScreenX(plotRect, t, state);
+                float y = Mathf.Lerp(plotRect.yMax, plotRect.yMin, v);
+                m_curvePointList.Add(new Vector3(x, y, 0f));
             }
 
             Handles.BeginGUI();
             Color prevColor = Handles.color;
             Handles.color = curveColor;
-            Handles.DrawAAPolyLine(2.2f, m_curvePoints);
+            Handles.DrawAAPolyLine(2.2f, m_curvePointList.ToArray());
             Handles.color = prevColor;
             Handles.EndGUI();
         }
@@ -388,6 +854,7 @@ namespace ControllerRumbleSystem.Editor
         private static void DrawPlayheadLine(
             Rect rulerRect,
             Rect plotRect,
+            CurveEditState state,
             ControllerRumbleTimelineSync.SyncContext syncContext,
             bool isPlayheadInMotor,
             float motorLocalProgress,
@@ -400,14 +867,27 @@ namespace ControllerRumbleSystem.Editor
             }
 
             float clampedProgress = Mathf.Clamp01(motorLocalProgress);
-            float playheadX = Mathf.Lerp(plotRect.xMin, plotRect.xMax, clampedProgress);
+            float currentFrame = startFrameOffset + (clampedProgress * totalWindowFrames);
+
+            if (clampedProgress < state.m_viewStart || clampedProgress > state.m_viewEnd)
+            {
+                bool isLeft = clampedProgress < state.m_viewStart;
+                Rect outBadge = new Rect(isLeft ? rulerRect.xMin : rulerRect.xMax - 44f, rulerRect.yMin + 1f, 44f, 13f);
+                EditorGUI.DrawRect(outBadge, new Color(0.08f, 0.28f, 0.35f, 0.75f));
+                Color oldCol = GUI.contentColor;
+                GUI.contentColor = m_playheadColor;
+                GUI.Label(outBadge, isLeft ? $"<{currentFrame:0}F" : $"{currentFrame:0}F>", EditorStyles.miniLabel);
+                GUI.contentColor = oldCol;
+                return;
+            }
+
+            float playheadX = ConvertTimeToScreenX(plotRect, clampedProgress, state);
             Color lineColor = (syncContext.IsPlayheadInsideClip && isPlayheadInMotor)
                 ? m_playheadColor
                 : new Color(m_playheadColor.r, m_playheadColor.g, m_playheadColor.b, 0.35f);
 
             EditorGUI.DrawRect(new Rect(playheadX - 1f, rulerRect.yMin, 2f, (plotRect.yMax - rulerRect.yMin) + 4f), lineColor);
 
-            float currentFrame = startFrameOffset + (clampedProgress * totalWindowFrames);
             Rect headBadge = new Rect(Mathf.Clamp(playheadX - 18f, rulerRect.xMin, rulerRect.xMax - 36f), rulerRect.yMin + 1f, 36f, 13f);
             EditorGUI.DrawRect(headBadge, new Color(0.08f, 0.28f, 0.35f, 0.92f));
 
@@ -418,44 +898,50 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// カーブ上のすべてのキーポイントと、代表選択キーの左右接線ハンドルを描画します。
+        /// 表示範囲内にあるキーポイントと、代表選択キーの左右接線ハンドルを描画します。
         /// </summary>
         private static void DrawKeysAndTangents(Rect plotRect, AnimationCurve curve, CurveEditState state)
         {
             Keyframe[] keys = curve.keys;
+            float viewSpan = Mathf.Max(ControllerRumbleCurveOperations.MIN_VIEW_SPAN, state.m_viewEnd - state.m_viewStart);
 
-            // 単一選択または代表キーの接線ハンドルを描画します。
             if (state.m_primaryKeyIndex >= 0 && state.m_primaryKeyIndex < keys.Length)
             {
                 Keyframe primaryKey = keys[state.m_primaryKeyIndex];
-                Vector2 keyPos = ConvertNormalizedToScreen(plotRect, primaryKey.time, primaryKey.value);
-
-                Handles.BeginGUI();
-                Color prevColor = Handles.color;
-                Handles.color = m_tangentColor;
-
-                if (state.m_primaryKeyIndex > 0 && !float.IsInfinity(primaryKey.inTangent))
+                if (primaryKey.time >= state.m_viewStart - 0.001f && primaryKey.time <= state.m_viewEnd + 0.001f)
                 {
-                    Vector2 leftHandle = GetTangentHandlePosition(plotRect, keyPos, primaryKey.inTangent, true);
-                    Handles.DrawLine(keyPos, leftHandle);
-                    EditorGUI.DrawRect(new Rect(leftHandle.x - (HANDLE_DRAW_SIZE * 0.5f), leftHandle.y - (HANDLE_DRAW_SIZE * 0.5f), HANDLE_DRAW_SIZE, HANDLE_DRAW_SIZE), m_tangentColor);
-                }
+                    Vector2 keyPos = ConvertNormalizedToScreen(plotRect, primaryKey.time, primaryKey.value, state);
 
-                if (state.m_primaryKeyIndex < keys.Length - 1 && !float.IsInfinity(primaryKey.outTangent))
-                {
-                    Vector2 rightHandle = GetTangentHandlePosition(plotRect, keyPos, primaryKey.outTangent, false);
-                    Handles.DrawLine(keyPos, rightHandle);
-                    EditorGUI.DrawRect(new Rect(rightHandle.x - (HANDLE_DRAW_SIZE * 0.5f), rightHandle.y - (HANDLE_DRAW_SIZE * 0.5f), HANDLE_DRAW_SIZE, HANDLE_DRAW_SIZE), m_tangentColor);
-                }
+                    Handles.BeginGUI();
+                    Color prevColor = Handles.color;
+                    Handles.color = m_tangentColor;
 
-                Handles.color = prevColor;
-                Handles.EndGUI();
+                    if (state.m_primaryKeyIndex > 0 && !float.IsInfinity(primaryKey.inTangent))
+                    {
+                        Vector2 leftHandle = GetTangentHandlePosition(plotRect, keyPos, primaryKey.inTangent * viewSpan, true);
+                        Handles.DrawLine(keyPos, leftHandle);
+                        EditorGUI.DrawRect(new Rect(leftHandle.x - (HANDLE_DRAW_SIZE * 0.5f), leftHandle.y - (HANDLE_DRAW_SIZE * 0.5f), HANDLE_DRAW_SIZE, HANDLE_DRAW_SIZE), m_tangentColor);
+                    }
+
+                    if (state.m_primaryKeyIndex < keys.Length - 1 && !float.IsInfinity(primaryKey.outTangent))
+                    {
+                        Vector2 rightHandle = GetTangentHandlePosition(plotRect, keyPos, primaryKey.outTangent * viewSpan, false);
+                        Handles.DrawLine(keyPos, rightHandle);
+                        EditorGUI.DrawRect(new Rect(rightHandle.x - (HANDLE_DRAW_SIZE * 0.5f), rightHandle.y - (HANDLE_DRAW_SIZE * 0.5f), HANDLE_DRAW_SIZE, HANDLE_DRAW_SIZE), m_tangentColor);
+                    }
+
+                    Handles.color = prevColor;
+                    Handles.EndGUI();
+                }
             }
 
-            // 各キーポイントを描画します（選択されているキーは大きく黄色で強調表示します）。
             for (int i = 0; i < keys.Length; ++i)
             {
-                Vector2 pos = ConvertNormalizedToScreen(plotRect, keys[i].time, keys[i].value);
+                if (keys[i].time < state.m_viewStart - 0.001f || keys[i].time > state.m_viewEnd + 0.001f)
+                {
+                    continue;
+                }
+                Vector2 pos = ConvertNormalizedToScreen(plotRect, keys[i].time, keys[i].value, state);
                 bool isSelected = state.m_selectedIndices.Contains(i);
                 float size = isSelected ? KEY_DRAW_SIZE + 2f : KEY_DRAW_SIZE;
                 Color keyColor = isSelected ? m_keySelectedColor : m_keyNormalColor;
@@ -466,7 +952,7 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// ドラッグによる矩形まとめ選択（ボックス選択）の半透明枠を描画します。
+        /// ドラッグによる矩形まとめ選択の半透明枠を描画します。
         /// </summary>
         private static void DrawBoxSelectionMarquee(CurveEditState state)
         {
@@ -483,7 +969,7 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// キャンバス内のマウス操作（端のポイント選択、ドラッグまとめ選択、複数キー移動、接線調整、スクラブ）を処理します。
+        /// キャンバス内のマウス操作（ホイール拡縮、中ボタンスクロール、端のポイント選択、まとめ選択、移動）を処理します。
         /// </summary>
         /// <returns>
         /// true：マウス操作によってカーブが変更されました。
@@ -491,10 +977,10 @@ namespace ControllerRumbleSystem.Editor
         /// </returns>
         private static bool HandleCanvasMouseInput(
             Rect canvasRect,
-            Rect rulerRect,
             Rect plotRect,
             AnimationCurve curve,
             CurveEditState state,
+            string stateKey,
             ControllerRumbleTimelineSync.SyncContext syncContext,
             float windowStart,
             float windowEnd,
@@ -505,12 +991,21 @@ namespace ControllerRumbleSystem.Editor
             Keyframe[] keys = curve.keys;
             bool changed = false;
 
-            // 端にあるキーの外周をクリックしても確実に反応するよう、プロット領域を拡張したヒット領域を用意します。
             Rect expandedPlotRect = new Rect(
                 plotRect.xMin - KEY_HIT_RADIUS,
                 plotRect.yMin - KEY_HIT_RADIUS,
                 plotRect.width + (KEY_HIT_RADIUS * 2f),
                 plotRect.height + (KEY_HIT_RADIUS * 2f));
+
+            if (ev.type == EventType.ScrollWheel && canvasRect.Contains(mousePos))
+            {
+                m_activeStateKey = stateKey;
+                Vector2 mouseNorm = ConvertScreenToNormalized(plotRect, mousePos, state);
+                float zoomMultiplier = ev.delta.y > 0f ? 1.18f : 0.84f;
+                ControllerRumbleCurveOperations.ApplyZoomAtPivot(state, mouseNorm.x, zoomMultiplier);
+                ev.Use();
+                return false;
+            }
 
             switch (ev.type)
             {
@@ -520,26 +1015,39 @@ namespace ControllerRumbleSystem.Editor
                         break;
                     }
 
-                    // 1. まず最優先で接線ハンドルとキーポイント（一番端のポイント含む）のヒット判定を行います。
+                    m_activeStateKey = stateKey;
+                    GUI.FocusControl(null);
+                    GUIUtility.keyboardControl = 0;
+
+                    if (ev.button == 2 || (ev.button == 0 && ev.alt))
+                    {
+                        state.m_dragMode = DragMode.DRAG_VIEW_PAN;
+                        state.m_panStartMouseX = mousePos.x;
+                        state.m_panStartViewMin = state.m_viewStart;
+                        state.m_panStartViewMax = state.m_viewEnd;
+                        ev.Use();
+                        break;
+                    }
+
                     if (ev.button == 0 && expandedPlotRect.Contains(mousePos))
                     {
-                        if (TryHitTangentHandle(plotRect, keys, state.m_primaryKeyIndex, mousePos, out DragMode tangentDragMode))
+                        if (TryHitTangentHandle(plotRect, keys, state, mousePos, out DragMode tangentDragMode))
                         {
                             state.m_dragMode = tangentDragMode;
                             ev.Use();
                             break;
                         }
 
-                        int hitKey = FindHoveredKeyIndex(plotRect, keys, mousePos);
+                        int hitKey = FindHoveredKeyIndex(plotRect, keys, state, mousePos);
                         if (hitKey >= 0)
                         {
                             if (ev.shift)
                             {
-                                ToggleKeySelection(state, hitKey);
+                                ControllerRumbleCurveOperations.ToggleKeySelection(state, hitKey);
                             }
                             else if (!state.m_selectedIndices.Contains(hitKey))
                             {
-                                SelectSingleKey(state, hitKey);
+                                ControllerRumbleCurveOperations.SelectSingleKey(state, hitKey);
                             }
                             else
                             {
@@ -547,60 +1055,57 @@ namespace ControllerRumbleSystem.Editor
                             }
 
                             state.m_dragMode = DragMode.DRAG_KEY_MOVE;
-                            state.m_dragStartNorm = ConvertScreenToNormalized(plotRect, mousePos);
+                            state.m_dragStartNorm = ConvertScreenToNormalized(plotRect, mousePos, state);
                             state.m_dragStartKeys = curve.keys;
                             ev.Use();
                             break;
                         }
                     }
 
-                    // 2. キーに当たっておらず、上部ルーラー内をクリックした場合はTimeline再生バーをスクラブします。
                     if (ev.button == 0 && mousePos.y <= canvasRect.yMin + RULER_HEIGHT)
                     {
                         state.m_dragMode = DragMode.DRAG_PLAYHEAD_SCRUB;
-                        ScrubTimelineFromMouse(plotRect, mousePos.x, syncContext, windowStart, windowEnd, state.m_snapToFrame);
+                        ScrubTimelineFromMouse(plotRect, mousePos.x, state, syncContext, windowStart, windowEnd, state.m_snapToFrame);
                         ev.Use();
                         break;
                     }
 
-                    // 3. 右クリック時はキー上の場合は削除、空白部の場合は新規キーを追加します。
                     if (ev.button == 1 && expandedPlotRect.Contains(mousePos))
                     {
-                        int hitRightKey = FindHoveredKeyIndex(plotRect, keys, mousePos);
+                        int hitRightKey = FindHoveredKeyIndex(plotRect, keys, state, mousePos);
                         if (hitRightKey >= 0 && keys.Length > 1)
                         {
                             curve.RemoveKey(hitRightKey);
-                            SelectSingleKey(state, Mathf.Clamp(hitRightKey - 1, 0, curve.length - 1));
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, Mathf.Clamp(hitRightKey - 1, 0, curve.length - 1));
                             changed = true;
                         }
                         else
                         {
-                            Vector2 norm = ConvertScreenToNormalized(plotRect, mousePos);
+                            Vector2 norm = ConvertScreenToNormalized(plotRect, mousePos, state);
                             float newTime = state.m_snapToFrame
                                 ? ControllerRumbleTimelineSync.SnapNormalizedToFrame(norm.x, totalWindowFrames)
                                 : norm.x;
-                            int addedIdx = InsertOrMoveKey(curve, newTime, norm.y);
-                            SelectSingleKey(state, addedIdx);
+                            int addedIdx = ControllerRumbleCurveOperations.InsertOrMoveKey(curve, newTime, norm.y);
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, addedIdx);
                             changed = true;
                         }
                         ev.Use();
                         break;
                     }
 
-                    // 4. 空白部分の左ダブルクリックで新規キー追加、シングルクリック＆ドラッグで矩形まとめ選択を開始します。
                     if (ev.button == 0)
                     {
                         if (ev.clickCount >= 2)
                         {
-                            Vector2 norm = ConvertScreenToNormalized(plotRect, mousePos);
+                            Vector2 norm = ConvertScreenToNormalized(plotRect, mousePos, state);
                             float newTime = state.m_snapToFrame
                                 ? ControllerRumbleTimelineSync.SnapNormalizedToFrame(norm.x, totalWindowFrames)
                                 : norm.x;
                             float newValue = state.m_snapValue ? Mathf.Round(norm.y * 20f) / 20f : norm.y;
-                            int addedIdx = InsertOrMoveKey(curve, newTime, newValue);
-                            SelectSingleKey(state, addedIdx);
+                            int addedIdx = ControllerRumbleCurveOperations.InsertOrMoveKey(curve, newTime, newValue);
+                            ControllerRumbleCurveOperations.SelectSingleKey(state, addedIdx);
                             state.m_dragMode = DragMode.DRAG_KEY_MOVE;
-                            state.m_dragStartNorm = ConvertScreenToNormalized(plotRect, mousePos);
+                            state.m_dragStartNorm = ConvertScreenToNormalized(plotRect, mousePos, state);
                             state.m_dragStartKeys = curve.keys;
                             changed = true;
                         }
@@ -608,7 +1113,7 @@ namespace ControllerRumbleSystem.Editor
                         {
                             if (!ev.shift)
                             {
-                                ClearSelection(state);
+                                ControllerRumbleCurveOperations.ClearSelection(state);
                             }
                             state.m_dragMode = DragMode.DRAG_BOX_SELECT;
                             state.m_boxStartPos = mousePos;
@@ -624,9 +1129,22 @@ namespace ControllerRumbleSystem.Editor
                         break;
                     }
 
+                    if (state.m_dragMode == DragMode.DRAG_VIEW_PAN)
+                    {
+                        float span = state.m_panStartViewMax - state.m_panStartViewMin;
+                        float pixelDelta = mousePos.x - state.m_panStartMouseX;
+                        float normDelta = -(pixelDelta / Mathf.Max(1f, plotRect.width)) * span;
+                        float newMin = Mathf.Clamp(state.m_panStartViewMin + normDelta, 0f, 1f - span);
+                        state.m_viewStart = newMin;
+                        state.m_viewEnd = Mathf.Clamp01(newMin + span);
+                        HandleUtility.Repaint();
+                        ev.Use();
+                        break;
+                    }
+
                     if (state.m_dragMode == DragMode.DRAG_PLAYHEAD_SCRUB)
                     {
-                        ScrubTimelineFromMouse(plotRect, mousePos.x, syncContext, windowStart, windowEnd, state.m_snapToFrame);
+                        ScrubTimelineFromMouse(plotRect, mousePos.x, state, syncContext, windowStart, windowEnd, state.m_snapToFrame);
                         ev.Use();
                         break;
                     }
@@ -642,7 +1160,8 @@ namespace ControllerRumbleSystem.Editor
 
                     if (state.m_dragMode == DragMode.DRAG_KEY_MOVE)
                     {
-                        if (MoveSelectedKeysByDrag(plotRect, curve, state, mousePos, totalWindowFrames))
+                        Vector2 currentNorm = ConvertScreenToNormalized(plotRect, mousePos, state);
+                        if (ControllerRumbleCurveOperations.MoveSelectedKeysByDrag(curve, state, currentNorm, totalWindowFrames))
                         {
                             changed = true;
                         }
@@ -654,22 +1173,24 @@ namespace ControllerRumbleSystem.Editor
                     {
                         if (state.m_primaryKeyIndex >= 0 && state.m_primaryKeyIndex < curve.length)
                         {
+                            float viewSpan = Mathf.Max(ControllerRumbleCurveOperations.MIN_VIEW_SPAN, state.m_viewEnd - state.m_viewStart);
                             Keyframe tangentKey = curve[state.m_primaryKeyIndex];
-                            Vector2 keyScreen = ConvertNormalizedToScreen(plotRect, tangentKey.time, tangentKey.value);
-                            float slope = CalculateTangentFromScreen(plotRect, keyScreen, mousePos, state.m_dragMode == DragMode.DRAG_LEFT_TANGENT);
+                            Vector2 keyScreen = ConvertNormalizedToScreen(plotRect, tangentKey.time, tangentKey.value, state);
+                            float visualSlope = CalculateTangentFromScreen(plotRect, keyScreen, mousePos, state.m_dragMode == DragMode.DRAG_LEFT_TANGENT);
+                            float actualSlope = Mathf.Clamp(visualSlope / viewSpan, -60f, 60f);
 
                             AnimationUtility.SetKeyBroken(curve, state.m_primaryKeyIndex, true);
                             if (state.m_dragMode == DragMode.DRAG_LEFT_TANGENT)
                             {
                                 AnimationUtility.SetKeyLeftTangentMode(curve, state.m_primaryKeyIndex, AnimationUtility.TangentMode.Free);
                                 tangentKey = curve[state.m_primaryKeyIndex];
-                                tangentKey.inTangent = slope;
+                                tangentKey.inTangent = actualSlope;
                             }
                             else
                             {
                                 AnimationUtility.SetKeyRightTangentMode(curve, state.m_primaryKeyIndex, AnimationUtility.TangentMode.Free);
                                 tangentKey = curve[state.m_primaryKeyIndex];
-                                tangentKey.outTangent = slope;
+                                tangentKey.outTangent = actualSlope;
                             }
 
                             state.m_primaryKeyIndex = curve.MoveKey(state.m_primaryKeyIndex, tangentKey);
@@ -694,269 +1215,13 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// 選択中の単一または複数のキーをドラッグ移動量に応じてまとめて移動します。
-        /// </summary>
-        /// <returns>
-        /// true：キーの位置が更新されました。
-        /// false：移動対象がないため更新されませんでした。
-        /// </returns>
-        private static bool MoveSelectedKeysByDrag(
-            Rect plotRect,
-            AnimationCurve curve,
-            CurveEditState state,
-            Vector2 mousePos,
-            float totalWindowFrames)
-        {
-            if (state.m_dragStartKeys == null || state.m_selectedIndices.Count == 0 ||
-                state.m_dragStartKeys.Length != curve.length)
-            {
-                return false;
-            }
-
-            Vector2 currentNorm = ConvertScreenToNormalized(plotRect, mousePos);
-            float deltaTime = currentNorm.x - state.m_dragStartNorm.x;
-            float deltaValue = currentNorm.y - state.m_dragStartNorm.y;
-
-            state.m_selectedIndices.Sort();
-            int firstSel = state.m_selectedIndices[0];
-            int lastSel = state.m_selectedIndices[state.m_selectedIndices.Count - 1];
-
-            // 代表キーを基準にフレームスナップと強度スナップを適用します。
-            int refIdx = state.m_primaryKeyIndex >= 0 && state.m_selectedIndices.Contains(state.m_primaryKeyIndex)
-                ? state.m_primaryKeyIndex
-                : firstSel;
-
-            if (state.m_snapToFrame && totalWindowFrames > 0.001f)
-            {
-                float snappedRefTime = ControllerRumbleTimelineSync.SnapNormalizedToFrame(
-                    state.m_dragStartKeys[refIdx].time + deltaTime,
-                    totalWindowFrames);
-                deltaTime = snappedRefTime - state.m_dragStartKeys[refIdx].time;
-            }
-            if (state.m_snapValue)
-            {
-                float snappedRefVal = Mathf.Round((state.m_dragStartKeys[refIdx].value + deltaValue) * 20f) / 20f;
-                deltaValue = snappedRefVal - state.m_dragStartKeys[refIdx].value;
-            }
-
-            // 選択グループ全体が非選択の前後キーを追い越さないように移動量（deltaTime）を制限します。
-            float minAllowedTime = firstSel > 0 ? state.m_dragStartKeys[firstSel - 1].time + 0.001f : 0f;
-            float maxAllowedTime = lastSel < state.m_dragStartKeys.Length - 1 ? state.m_dragStartKeys[lastSel + 1].time - 0.001f : 1f;
-            float minDelta = minAllowedTime - state.m_dragStartKeys[firstSel].time;
-            float maxDelta = maxAllowedTime - state.m_dragStartKeys[lastSel].time;
-            deltaTime = Mathf.Clamp(deltaTime, minDelta, maxDelta);
-
-            Keyframe[] updatedKeys = (Keyframe[])state.m_dragStartKeys.Clone();
-            for (int i = 0; i < state.m_selectedIndices.Count; ++i)
-            {
-                int idx = state.m_selectedIndices[i];
-                if (idx >= 0 && idx < updatedKeys.Length)
-                {
-                    updatedKeys[idx].time = Mathf.Clamp01(state.m_dragStartKeys[idx].time + deltaTime);
-                    updatedKeys[idx].value = Mathf.Clamp01(state.m_dragStartKeys[idx].value + deltaValue);
-                }
-            }
-
-            curve.keys = updatedKeys;
-            return true;
-        }
-
-        /// <summary>
-        /// Timelineの再生バー位置からキーを打刻するUIを、狭いInspectorでもはみ出ない2段レイアウトで描画します。
-        /// </summary>
-        /// <returns>
-        /// true：ボタン操作でキーが追加または更新されました。
-        /// false：変更はありません。
-        /// </returns>
-        private static bool DrawPlayheadKeyToolbar(
-            AnimationCurve curve,
-            CurveEditState state,
-            ControllerRumbleTimelineSync.SyncContext syncContext,
-            bool isPlayheadInMotor,
-            float motorLocalProgress,
-            float totalWindowFrames,
-            float startFrameOffset)
-        {
-            if (!syncContext.HasTimelineClip)
-            {
-                EditorGUILayout.LabelField("操作: 空白ドラッグで複数まとめ選択 / ダブルクリックで追加 / 右クリックで削除", EditorStyles.wordWrappedMiniLabel);
-                return false;
-            }
-
-            bool changed = false;
-            float snappedLocalProgress = state.m_snapToFrame
-                ? ControllerRumbleTimelineSync.SnapNormalizedToFrame(motorLocalProgress, totalWindowFrames)
-                : Mathf.Clamp01(motorLocalProgress);
-            float displayFrame = startFrameOffset + (snappedLocalProgress * totalWindowFrames);
-            float currentCurveValue = Mathf.Clamp01(curve.Evaluate(snappedLocalProgress));
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                EditorGUILayout.LabelField(
-                    $"Timeline再生バー位置: {displayFrame:0.0}F / {startFrameOffset + totalWindowFrames:0.0}F (現在値 {currentCurveValue:P0})",
-                    EditorStyles.miniBoldLabel);
-
-                using (new EditorGUI.DisabledScope(!syncContext.IsPlayheadInsideClip || !isPlayheadInMotor))
-                {
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        if (GUILayout.Button(new GUIContent("+現在位置にキー", "再生バーのフレーム位置に現在の値でキーを打ちます。"), EditorStyles.miniButtonLeft))
-                        {
-                            int idx = InsertOrMoveKey(curve, snappedLocalProgress, currentCurveValue);
-                            SelectSingleKey(state, idx);
-                            changed = true;
-                        }
-                        if (GUILayout.Button(new GUIContent("最大 (1.0)", "再生バーのフレームに強度100%のピークキーを打ちます。"), EditorStyles.miniButtonMid))
-                        {
-                            int idx = InsertOrMoveKey(curve, snappedLocalProgress, 1f);
-                            SelectSingleKey(state, idx);
-                            changed = true;
-                        }
-                        if (GUILayout.Button(new GUIContent("ゼロ (0.0)", "再生バーのフレームに強度0%のキーを打ちます。"), EditorStyles.miniButtonRight))
-                        {
-                            int idx = InsertOrMoveKey(curve, snappedLocalProgress, 0f);
-                            SelectSingleKey(state, idx);
-                            changed = true;
-                        }
-                    }
-                }
-            }
-            return changed;
-        }
-
-        /// <summary>
-        /// 選択中のキー（単一または複数まとめ選択）のフレーム移動・強度・補間形状パネルをコンパクトに描画します。
-        /// </summary>
-        /// <returns>
-        /// true：選択キーが編集または削除されました。
-        /// false：変更はありません。
-        /// </returns>
-        private static bool DrawSelectedKeysInspector(
-            AnimationCurve curve,
-            CurveEditState state,
-            float totalWindowFrames,
-            float startFrameOffset,
-            float frameRate)
-        {
-            SanitizeSelection(state, curve.length);
-            if (state.m_selectedIndices.Count == 0)
-            {
-                return false;
-            }
-
-            bool changed = false;
-            int selectedCount = state.m_selectedIndices.Count;
-            int primaryIdx = state.m_primaryKeyIndex >= 0 ? state.m_primaryKeyIndex : state.m_selectedIndices[0];
-            Keyframe primaryKey = curve[primaryIdx];
-            float currentLocalFrame = primaryKey.time * totalWindowFrames;
-            float displayFrame = startFrameOffset + currentLocalFrame;
-
-            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
-            {
-                // 1段目：選択状態ラベルとフレーム移動・削除ボタン（固定ラベル幅を使わず狭い幅でも収めます）。
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    string title = selectedCount > 1
-                        ? $"複数選択 ({selectedCount}個)"
-                        : $"キー #{primaryIdx + 1} ({displayFrame / Mathf.Max(1f, frameRate):F2}s)";
-                    EditorGUILayout.LabelField(title, EditorStyles.miniBoldLabel, GUILayout.Width(102f));
-
-                    if (selectedCount == 1)
-                    {
-                        GUILayout.Label("位置(F)", EditorStyles.miniLabel, GUILayout.Width(40f));
-                        EditorGUI.BeginChangeCheck();
-                        float inputFrame = EditorGUILayout.FloatField(displayFrame, GUILayout.Width(46f));
-                        if (EditorGUI.EndChangeCheck())
-                        {
-                            float targetLocalFrame = Mathf.Clamp(inputFrame - startFrameOffset, 0f, totalWindowFrames);
-                            primaryKey.time = ClampKeyTimeBetweenNeighbors(curve, primaryIdx, targetLocalFrame / totalWindowFrames);
-                            primaryIdx = curve.MoveKey(primaryIdx, primaryKey);
-                            SelectSingleKey(state, primaryIdx);
-                            changed = true;
-                        }
-                    }
-
-                    if (GUILayout.Button("-1F", EditorStyles.miniButtonLeft, GUILayout.Width(32f)))
-                    {
-                        ShiftSelectedKeysByFrame(curve, state, -1f, totalWindowFrames);
-                        changed = true;
-                    }
-                    if (GUILayout.Button("+1F", EditorStyles.miniButtonRight, GUILayout.Width(32f)))
-                    {
-                        ShiftSelectedKeysByFrame(curve, state, 1f, totalWindowFrames);
-                        changed = true;
-                    }
-
-                    GUILayout.FlexibleSpace();
-                    using (new EditorGUI.DisabledScope(curve.length <= 1))
-                    {
-                        if (GUILayout.Button("削除", EditorStyles.miniButton, GUILayout.Width(42f)))
-                        {
-                            RemoveSelectedKeys(curve, state);
-                            return true;
-                        }
-                    }
-                }
-
-                // 2段目：強度スライダー（複数選択時は選択中の全キーの強度を一括設定します）。
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    GUILayout.Label("強度", EditorStyles.miniLabel, GUILayout.Width(32f));
-                    EditorGUI.BeginChangeCheck();
-                    float newValue = EditorGUILayout.Slider(primaryKey.value, 0f, 1f);
-                    if (EditorGUI.EndChangeCheck())
-                    {
-                        Keyframe[] allKeys = curve.keys;
-                        for (int i = 0; i < state.m_selectedIndices.Count; ++i)
-                        {
-                            int idx = state.m_selectedIndices[i];
-                            if (idx >= 0 && idx < allKeys.Length)
-                            {
-                                allKeys[idx].value = Mathf.Clamp01(newValue);
-                            }
-                        }
-                        curve.keys = allKeys;
-                        changed = true;
-                    }
-                }
-
-                // 3段目：補間形状（Tangent）切替ボタン（選択中の全キーへ一括適用します）。
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    GUILayout.Label("補間", EditorStyles.miniLabel, GUILayout.Width(32f));
-                    if (GUILayout.Button("滑らか", EditorStyles.miniButtonLeft))
-                    {
-                        SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.ClampedAuto, false);
-                        changed = true;
-                    }
-                    if (GUILayout.Button("直線", EditorStyles.miniButtonMid))
-                    {
-                        SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.Linear, false);
-                        changed = true;
-                    }
-                    if (GUILayout.Button("水平", EditorStyles.miniButtonMid))
-                    {
-                        SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.Free, true);
-                        changed = true;
-                    }
-                    if (GUILayout.Button("階段", EditorStyles.miniButtonRight))
-                    {
-                        SetSelectedKeysTangentPreset(curve, state, AnimationUtility.TangentMode.Constant, false);
-                        changed = true;
-                    }
-                }
-            }
-            return changed;
-        }
-
-        /// <summary>
-        /// カーブ形状プリセットと反転ボタンを、Inspectorの幅に合わせて自動折り返しグリッドで描画します。
+        /// カーブ形状プリセットと反転ボタンをコンパクトな折り返しグリッドで描画します。
         /// </summary>
         /// <returns>
         /// true：カーブ形状または反転が適用されました。
         /// false：変更はありません。
         /// </returns>
-        private static bool DrawCurveShapePresetsBar(AnimationCurve curve, CurveEditState state)
+        private static bool DrawCurveShapePresetsBar(AnimationCurve curve, CurveEditState state, string stateKey)
         {
             bool changed = false;
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
@@ -967,25 +1232,34 @@ namespace ControllerRumbleSystem.Editor
                     return false;
                 }
 
-                // 狭いウィンドウでも絶対にはみ出ないよう、3列×2段のグリッドで配置します。
                 using (new EditorGUILayout.HorizontalScope())
                 {
-                    if (GUILayout.Button("減衰 (1→0)", EditorStyles.miniButtonLeft))
+                    if (GUILayout.Button("ゼロ (0→0)", EditorStyles.miniButtonLeft))
                     {
-                        ReplaceCurveKeys(curve, new Keyframe(0f, 1f, 0f, -2f), new Keyframe(1f, 0f, 0f, 0f));
-                        SelectSingleKey(state, 0);
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ReplaceCurveKeys(curve, new Keyframe(0f, 0f), new Keyframe(1f, 0f));
+                        ControllerRumbleCurveOperations.SelectSingleKey(state, 0);
+                        changed = true;
+                    }
+                    if (GUILayout.Button("減衰 (1→0)", EditorStyles.miniButtonMid))
+                    {
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ReplaceCurveKeys(curve, new Keyframe(0f, 1f, 0f, -2f), new Keyframe(1f, 0f, 0f, 0f));
+                        ControllerRumbleCurveOperations.SelectSingleKey(state, 0);
                         changed = true;
                     }
                     if (GUILayout.Button("上昇 (0→1)", EditorStyles.miniButtonMid))
                     {
-                        ReplaceCurveKeys(curve, new Keyframe(0f, 0f, 0f, 0f), new Keyframe(1f, 1f, 2f, 0f));
-                        SelectSingleKey(state, 1);
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ReplaceCurveKeys(curve, new Keyframe(0f, 0f, 0f, 0f), new Keyframe(1f, 1f, 2f, 0f));
+                        ControllerRumbleCurveOperations.SelectSingleKey(state, 1);
                         changed = true;
                     }
                     if (GUILayout.Button("山型 (0→1→0)", EditorStyles.miniButtonRight))
                     {
-                        ReplaceCurveKeys(curve, new Keyframe(0f, 0f), new Keyframe(0.35f, 1f), new Keyframe(1f, 0f));
-                        SelectSingleKey(state, 1);
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ReplaceCurveKeys(curve, new Keyframe(0f, 0f), new Keyframe(0.35f, 1f), new Keyframe(1f, 0f));
+                        ControllerRumbleCurveOperations.SelectSingleKey(state, 1);
                         changed = true;
                     }
                 }
@@ -994,18 +1268,21 @@ namespace ControllerRumbleSystem.Editor
                 {
                     if (GUILayout.Button("一定 (1.0)", EditorStyles.miniButtonLeft))
                     {
-                        ReplaceCurveKeys(curve, new Keyframe(0f, 1f), new Keyframe(1f, 1f));
-                        SelectSingleKey(state, 0);
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ReplaceCurveKeys(curve, new Keyframe(0f, 1f), new Keyframe(1f, 1f));
+                        ControllerRumbleCurveOperations.SelectSingleKey(state, 0);
                         changed = true;
                     }
                     if (GUILayout.Button("時間反転 (左右)", EditorStyles.miniButtonMid))
                     {
-                        ReverseCurveTime(curve);
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.ReverseCurveTime(curve);
                         changed = true;
                     }
                     if (GUILayout.Button("強度反転 (上下)", EditorStyles.miniButtonRight))
                     {
-                        InvertCurveValue(curve);
+                        m_activeStateKey = stateKey;
+                        ControllerRumbleCurveOperations.InvertCurveValue(curve);
                         changed = true;
                     }
                 }
@@ -1026,7 +1303,11 @@ namespace ControllerRumbleSystem.Editor
             Rect selectionBox = GetNormalizedRect(state.m_boxStartPos, state.m_boxCurrentPos);
             for (int i = 0; i < keys.Length; ++i)
             {
-                Vector2 keyScreenPos = ConvertNormalizedToScreen(plotRect, keys[i].time, keys[i].value);
+                if (keys[i].time < state.m_viewStart - 0.001f || keys[i].time > state.m_viewEnd + 0.001f)
+                {
+                    continue;
+                }
+                Vector2 keyScreenPos = ConvertNormalizedToScreen(plotRect, keys[i].time, keys[i].value, state);
                 if (selectionBox.Contains(keyScreenPos) && !state.m_selectedIndices.Contains(i))
                 {
                     state.m_selectedIndices.Add(i);
@@ -1043,11 +1324,11 @@ namespace ControllerRumbleSystem.Editor
         /// </summary>
         private static Rect GetNormalizedRect(Vector2 a, Vector2 b)
         {
-            float xMin = Mathf.Min(a.x, b.x);
-            float yMin = Mathf.Min(a.y, b.y);
-            float width = Mathf.Abs(a.x - b.x);
-            float height = Mathf.Abs(a.y - b.y);
-            return new Rect(xMin, yMin, width, height);
+            return new Rect(
+                Mathf.Min(a.x, b.x),
+                Mathf.Min(a.y, b.y),
+                Mathf.Abs(a.x - b.x),
+                Mathf.Abs(a.y - b.y));
         }
 
         /// <summary>
@@ -1060,22 +1341,29 @@ namespace ControllerRumbleSystem.Editor
         private static bool TryHitTangentHandle(
             Rect plotRect,
             Keyframe[] keys,
-            int primaryIndex,
+            CurveEditState state,
             Vector2 mousePos,
             out DragMode dragMode)
         {
             dragMode = DragMode.DRAG_NONE;
+            int primaryIndex = state.m_primaryKeyIndex;
             if (primaryIndex < 0 || primaryIndex >= keys.Length)
             {
                 return false;
             }
 
             Keyframe selKey = keys[primaryIndex];
-            Vector2 keyScreenPos = ConvertNormalizedToScreen(plotRect, selKey.time, selKey.value);
+            if (selKey.time < state.m_viewStart - 0.001f || selKey.time > state.m_viewEnd + 0.001f)
+            {
+                return false;
+            }
+
+            float viewSpan = Mathf.Max(ControllerRumbleCurveOperations.MIN_VIEW_SPAN, state.m_viewEnd - state.m_viewStart);
+            Vector2 keyScreenPos = ConvertNormalizedToScreen(plotRect, selKey.time, selKey.value, state);
 
             if (primaryIndex > 0 && !float.IsInfinity(selKey.inTangent))
             {
-                Vector2 leftHandle = GetTangentHandlePosition(plotRect, keyScreenPos, selKey.inTangent, true);
+                Vector2 leftHandle = GetTangentHandlePosition(plotRect, keyScreenPos, selKey.inTangent * viewSpan, true);
                 if (Vector2.Distance(mousePos, leftHandle) <= HANDLE_HIT_RADIUS)
                 {
                     dragMode = DragMode.DRAG_LEFT_TANGENT;
@@ -1085,7 +1373,7 @@ namespace ControllerRumbleSystem.Editor
 
             if (primaryIndex < keys.Length - 1 && !float.IsInfinity(selKey.outTangent))
             {
-                Vector2 rightHandle = GetTangentHandlePosition(plotRect, keyScreenPos, selKey.outTangent, false);
+                Vector2 rightHandle = GetTangentHandlePosition(plotRect, keyScreenPos, selKey.outTangent * viewSpan, false);
                 if (Vector2.Distance(mousePos, rightHandle) <= HANDLE_HIT_RADIUS)
                 {
                     dragMode = DragMode.DRAG_RIGHT_TANGENT;
@@ -1097,262 +1385,37 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// 選択中の全キーを指定フレーム数だけ左右にシフトします。
-        /// </summary>
-        private static void ShiftSelectedKeysByFrame(
-            AnimationCurve curve,
-            CurveEditState state,
-            float frameDelta,
-            float totalWindowFrames)
-        {
-            if (state.m_selectedIndices.Count == 0 || totalWindowFrames <= 0.001f)
-            {
-                return;
-            }
-
-            Keyframe[] keys = curve.keys;
-            state.m_selectedIndices.Sort();
-            int firstSel = state.m_selectedIndices[0];
-            int lastSel = state.m_selectedIndices[state.m_selectedIndices.Count - 1];
-
-            float timeDelta = frameDelta / totalWindowFrames;
-            float minAllowedTime = firstSel > 0 ? keys[firstSel - 1].time + 0.001f : 0f;
-            float maxAllowedTime = lastSel < keys.Length - 1 ? keys[lastSel + 1].time - 0.001f : 1f;
-            timeDelta = Mathf.Clamp(timeDelta, minAllowedTime - keys[firstSel].time, maxAllowedTime - keys[lastSel].time);
-
-            for (int i = 0; i < state.m_selectedIndices.Count; ++i)
-            {
-                int idx = state.m_selectedIndices[i];
-                if (idx >= 0 && idx < keys.Length)
-                {
-                    keys[idx].time = Mathf.Clamp01(keys[idx].time + timeDelta);
-                }
-            }
-            curve.keys = keys;
-        }
-
-        /// <summary>
-        /// 選択中のキーをまとめて削除します（最低1つのキーは残します）。
-        /// </summary>
-        private static void RemoveSelectedKeys(AnimationCurve curve, CurveEditState state)
-        {
-            state.m_selectedIndices.Sort();
-            for (int i = state.m_selectedIndices.Count - 1; i >= 0; --i)
-            {
-                if (curve.length <= 1)
-                {
-                    break;
-                }
-                int idx = state.m_selectedIndices[i];
-                if (idx >= 0 && idx < curve.length)
-                {
-                    curve.RemoveKey(idx);
-                }
-            }
-            SelectSingleKey(state, Mathf.Clamp(state.m_primaryKeyIndex - 1, 0, curve.length - 1));
-        }
-
-        /// <summary>
-        /// 選択中の全キーに対して指定したタンジェント補間モードを一括適用します。
-        /// </summary>
-        private static void SetSelectedKeysTangentPreset(
-            AnimationCurve curve,
-            CurveEditState state,
-            AnimationUtility.TangentMode mode,
-            bool flatZeroSlope)
-        {
-            for (int i = 0; i < state.m_selectedIndices.Count; ++i)
-            {
-                int index = state.m_selectedIndices[i];
-                if (index < 0 || index >= curve.length)
-                {
-                    continue;
-                }
-                AnimationUtility.SetKeyBroken(curve, index, flatZeroSlope);
-                AnimationUtility.SetKeyLeftTangentMode(curve, index, mode);
-                AnimationUtility.SetKeyRightTangentMode(curve, index, mode);
-                if (flatZeroSlope)
-                {
-                    Keyframe key = curve[index];
-                    key.inTangent = 0f;
-                    key.outTangent = 0f;
-                    curve.MoveKey(index, key);
-                }
-            }
-        }
-
-        /// <summary>単一キーのみを選択状態にします。</summary>
-        private static void SelectSingleKey(CurveEditState state, int keyIndex)
-        {
-            state.m_selectedIndices.Clear();
-            if (keyIndex >= 0)
-            {
-                state.m_selectedIndices.Add(keyIndex);
-            }
-            state.m_primaryKeyIndex = keyIndex;
-        }
-
-        /// <summary>指定したキーの選択状態をトグル（追加または解除）します。</summary>
-        private static void ToggleKeySelection(CurveEditState state, int keyIndex)
-        {
-            if (state.m_selectedIndices.Contains(keyIndex))
-            {
-                state.m_selectedIndices.Remove(keyIndex);
-                state.m_primaryKeyIndex = state.m_selectedIndices.Count > 0
-                    ? state.m_selectedIndices[state.m_selectedIndices.Count - 1]
-                    : -1;
-            }
-            else
-            {
-                state.m_selectedIndices.Add(keyIndex);
-                state.m_primaryKeyIndex = keyIndex;
-            }
-        }
-
-        /// <summary>すべてのキーを選択状態にします。</summary>
-        private static void SelectAllKeys(CurveEditState state, int keyCount)
-        {
-            state.m_selectedIndices.Clear();
-            for (int i = 0; i < keyCount; ++i)
-            {
-                state.m_selectedIndices.Add(i);
-            }
-            state.m_primaryKeyIndex = keyCount > 0 ? 0 : -1;
-        }
-
-        /// <summary>キー選択をすべて解除します。</summary>
-        private static void ClearSelection(CurveEditState state)
-        {
-            state.m_selectedIndices.Clear();
-            state.m_primaryKeyIndex = -1;
-        }
-
-        /// <summary>範囲外のインデックスを選択リストから除外します。</summary>
-        private static void SanitizeSelection(CurveEditState state, int keyCount)
-        {
-            for (int i = state.m_selectedIndices.Count - 1; i >= 0; --i)
-            {
-                if (state.m_selectedIndices[i] < 0 || state.m_selectedIndices[i] >= keyCount)
-                {
-                    state.m_selectedIndices.RemoveAt(i);
-                }
-            }
-            if (state.m_primaryKeyIndex < 0 || state.m_primaryKeyIndex >= keyCount)
-            {
-                state.m_primaryKeyIndex = state.m_selectedIndices.Count > 0 ? state.m_selectedIndices[0] : -1;
-            }
-        }
-
-        /// <summary>
-        /// マウスX座標からTimelineの再生ヘッドを双方向スクラブします。
+        /// マウスX座標からズーム範囲を考慮してTimelineの再生ヘッドを双方向スクラブします。
         /// </summary>
         private static void ScrubTimelineFromMouse(
             Rect plotRect,
             float mouseX,
+            CurveEditState state,
             ControllerRumbleTimelineSync.SyncContext syncContext,
             float windowStart,
             float windowEnd,
             bool snapToFrame)
         {
-            float localNorm = Mathf.Clamp01(Mathf.InverseLerp(plotRect.xMin, plotRect.xMax, mouseX));
+            float viewRatio = Mathf.Clamp01(Mathf.InverseLerp(plotRect.xMin, plotRect.xMax, mouseX));
+            float localNorm = Mathf.Clamp01(Mathf.Lerp(state.m_viewStart, state.m_viewEnd, viewRatio));
             float cycleProgress = Mathf.Lerp(windowStart, windowEnd, localNorm);
             ControllerRumbleTimelineSync.SeekTimelineToProgress(syncContext, cycleProgress, snapToFrame);
         }
 
         /// <summary>
-        /// 指定した正規化時刻に既存キーがあれば更新し、なければ新規キーを挿入します。
+        /// マウス座標の近くにある表示範囲内のキーインデックスを検索します。
         /// </summary>
-        private static int InsertOrMoveKey(AnimationCurve curve, float time, float value)
-        {
-            time = Mathf.Clamp01(time);
-            value = Mathf.Clamp01(value);
-            Keyframe[] keys = curve.keys;
-            for (int i = 0; i < keys.Length; ++i)
-            {
-                if (Mathf.Abs(keys[i].time - time) < 0.002f)
-                {
-                    Keyframe existing = keys[i];
-                    existing.time = time;
-                    existing.value = value;
-                    return curve.MoveKey(i, existing);
-                }
-            }
-            int newIndex = curve.AddKey(new Keyframe(time, value));
-            if (newIndex >= 0)
-            {
-                AnimationUtility.SetKeyLeftTangentMode(curve, newIndex, AnimationUtility.TangentMode.ClampedAuto);
-                AnimationUtility.SetKeyRightTangentMode(curve, newIndex, AnimationUtility.TangentMode.ClampedAuto);
-            }
-            return newIndex;
-        }
-
-        /// <summary>
-        /// キー移動時に前後のキーを追い越して順序が壊れないよう時間をクランプします。
-        /// </summary>
-        private static float ClampKeyTimeBetweenNeighbors(AnimationCurve curve, int keyIndex, float targetTime)
-        {
-            float minTime = keyIndex > 0 ? curve[keyIndex - 1].time + 0.001f : 0f;
-            float maxTime = keyIndex < curve.length - 1 ? curve[keyIndex + 1].time - 0.001f : 1f;
-            if (minTime > maxTime)
-            {
-                return curve[keyIndex].time;
-            }
-            return Mathf.Clamp(targetTime, minTime, maxTime);
-        }
-
-        /// <summary>
-        /// カーブの全キーを指定したキー配列で置き換えます。
-        /// </summary>
-        private static void ReplaceCurveKeys(AnimationCurve curve, params Keyframe[] newKeys)
-        {
-            curve.keys = newKeys;
-            for (int i = 0; i < curve.length; ++i)
-            {
-                AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
-                AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.ClampedAuto);
-            }
-        }
-
-        /// <summary>
-        /// カーブの時間軸（左右）を反転します。
-        /// </summary>
-        private static void ReverseCurveTime(AnimationCurve curve)
-        {
-            Keyframe[] oldKeys = curve.keys;
-            Keyframe[] newKeys = new Keyframe[oldKeys.Length];
-            for (int i = 0; i < oldKeys.Length; ++i)
-            {
-                Keyframe src = oldKeys[oldKeys.Length - 1 - i];
-                newKeys[i] = new Keyframe(1f - src.time, src.value, -src.outTangent, -src.inTangent);
-            }
-            curve.keys = newKeys;
-        }
-
-        /// <summary>
-        /// カーブの強度軸（上下）を反転します。
-        /// </summary>
-        private static void InvertCurveValue(AnimationCurve curve)
-        {
-            Keyframe[] keys = curve.keys;
-            for (int i = 0; i < keys.Length; ++i)
-            {
-                keys[i].value = 1f - Mathf.Clamp01(keys[i].value);
-                keys[i].inTangent = -keys[i].inTangent;
-                keys[i].outTangent = -keys[i].outTangent;
-            }
-            curve.keys = keys;
-        }
-
-        /// <summary>
-        /// マウス座標の近くにあるキーのインデックスを検索します。
-        /// </summary>
-        private static int FindHoveredKeyIndex(Rect plotRect, Keyframe[] keys, Vector2 mousePos)
+        private static int FindHoveredKeyIndex(Rect plotRect, Keyframe[] keys, CurveEditState state, Vector2 mousePos)
         {
             int bestIndex = -1;
             float bestDist = KEY_HIT_RADIUS;
             for (int i = 0; i < keys.Length; ++i)
             {
-                Vector2 keyPos = ConvertNormalizedToScreen(plotRect, keys[i].time, keys[i].value);
+                if (keys[i].time < state.m_viewStart - 0.001f || keys[i].time > state.m_viewEnd + 0.001f)
+                {
+                    continue;
+                }
+                Vector2 keyPos = ConvertNormalizedToScreen(plotRect, keys[i].time, keys[i].value, state);
                 float dist = Vector2.Distance(mousePos, keyPos);
                 if (dist <= bestDist)
                 {
@@ -1364,31 +1427,41 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// 正規化座標（0～1）をプロット領域内のスクリーン座標へ変換します。
+        /// 正規化時間（0～1）を現在のズーム範囲に基づいてスクリーンX座標へ変換します。
         /// </summary>
-        private static Vector2 ConvertNormalizedToScreen(Rect plotRect, float time, float value)
+        private static float ConvertTimeToScreenX(Rect plotRect, float normalizedTime, CurveEditState state)
+        {
+            float viewRatio = Mathf.InverseLerp(state.m_viewStart, state.m_viewEnd, normalizedTime);
+            return Mathf.Lerp(plotRect.xMin, plotRect.xMax, viewRatio);
+        }
+
+        /// <summary>
+        /// 正規化座標（0～1）を現在のズーム範囲を考慮してプロット領域内のスクリーン座標へ変換します。
+        /// </summary>
+        private static Vector2 ConvertNormalizedToScreen(Rect plotRect, float time, float value, CurveEditState state)
         {
             return new Vector2(
-                Mathf.Lerp(plotRect.xMin, plotRect.xMax, Mathf.Clamp01(time)),
+                ConvertTimeToScreenX(plotRect, time, state),
                 Mathf.Lerp(plotRect.yMax, plotRect.yMin, Mathf.Clamp01(value)));
         }
 
         /// <summary>
-        /// プロット領域内のスクリーン座標を正規化座標（0～1）へ変換します。
+        /// プロット領域内のスクリーン座標を現在のズーム範囲を考慮して正規化座標（0～1）へ変換します。
         /// </summary>
-        private static Vector2 ConvertScreenToNormalized(Rect plotRect, Vector2 screenPos)
+        private static Vector2 ConvertScreenToNormalized(Rect plotRect, Vector2 screenPos, CurveEditState state)
         {
-            return new Vector2(
-                Mathf.Clamp01(Mathf.InverseLerp(plotRect.xMin, plotRect.xMax, screenPos.x)),
-                Mathf.Clamp01(Mathf.InverseLerp(plotRect.yMax, plotRect.yMin, screenPos.y)));
+            float viewRatio = Mathf.Clamp01(Mathf.InverseLerp(plotRect.xMin, plotRect.xMax, screenPos.x));
+            float normalizedTime = Mathf.Clamp01(Mathf.Lerp(state.m_viewStart, state.m_viewEnd, viewRatio));
+            float normalizedValue = Mathf.Clamp01(Mathf.InverseLerp(plotRect.yMax, plotRect.yMin, screenPos.y));
+            return new Vector2(normalizedTime, normalizedValue);
         }
 
         /// <summary>
         /// キーの傾き（tangent）からスクリーン上の接線ハンドル描画位置を算出します。
         /// </summary>
-        private static Vector2 GetTangentHandlePosition(Rect plotRect, Vector2 keyScreenPos, float tangent, bool isLeft)
+        private static Vector2 GetTangentHandlePosition(Rect plotRect, Vector2 keyScreenPos, float visualTangent, bool isLeft)
         {
-            Vector2 dir = new Vector2(plotRect.width, -tangent * plotRect.height).normalized;
+            Vector2 dir = new Vector2(plotRect.width, -visualTangent * plotRect.height).normalized;
             if (isLeft)
             {
                 dir = -dir;
@@ -1397,7 +1470,7 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// マウス位置からキーの接線傾き（tangent）を算出します。
+        /// マウス位置からキーの表示上の接線傾きを算出します。
         /// </summary>
         private static float CalculateTangentFromScreen(Rect plotRect, Vector2 keyScreenPos, Vector2 mousePos, bool isLeft)
         {

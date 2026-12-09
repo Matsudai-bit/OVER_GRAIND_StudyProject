@@ -24,16 +24,16 @@ namespace ControllerRumbleSystem
         [Header("低周波モーター（通常は左：重み・衝撃）")]
         // 低周波モーターの基本強度です。
         [SerializeField, Range(0f, 1f)] private float m_lowStrength = 0.5f;
-        // 低周波モーターのカスタム時間変化カーブです。
-        [SerializeField] private AnimationCurve m_lowCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        // 低周波モーターのカスタム時間変化カーブ（既定は始まり0・終わり0）です。
+        [SerializeField] private AnimationCurve m_lowCurve = AnimationCurve.Linear(0f, 0f, 1f, 0f);
         // 低周波モーターの詳細エンベロープ・パルス変調プロファイルです。
         [SerializeField] private ControllerRumbleMotorProfile m_lowProfile = new ControllerRumbleMotorProfile();
 
         [Header("高周波モーター（通常は右：鋭さ・振動）")]
         // 高周波モーターの基本強度です。
         [SerializeField, Range(0f, 1f)] private float m_highStrength = 0.5f;
-        // 高周波モーターのカスタム時間変化カーブです。
-        [SerializeField] private AnimationCurve m_highCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        // 高周波モーターのカスタム時間変化カーブ（既定は始まり0・終わり0）です。
+        [SerializeField] private AnimationCurve m_highCurve = AnimationCurve.Linear(0f, 0f, 1f, 0f);
         // 高周波モーターの詳細エンベロープ・パルス変調プロファイルです。
         [SerializeField] private ControllerRumbleMotorProfile m_highProfile = new ControllerRumbleMotorProfile();
 
@@ -166,7 +166,6 @@ namespace ControllerRumbleSystem
             switch (template)
             {
                 case ControllerRumbleQuickTemplate.HEAVY_IMPACT:
-                    // 高周波で瞬間的なアタックを作り、低周波で太く重い減衰を残します。
                     m_punchStrength = 0.35f;
                     m_punchDuration = 0.06f;
                     m_lowStrength = 0.95f;
@@ -180,7 +179,6 @@ namespace ControllerRumbleSystem
                     break;
 
                 case ControllerRumbleQuickTemplate.SHARP_HIT:
-                    // 高周波主体でキレのある短い打撃感を作ります。
                     m_punchStrength = 0.45f;
                     m_punchDuration = 0.04f;
                     m_lowStrength = 0.45f;
@@ -194,7 +192,6 @@ namespace ControllerRumbleSystem
                     break;
 
                 case ControllerRumbleQuickTemplate.EXPLOSION:
-                    // 強烈な初撃の後、低周波の長い揺れと高周波の減速パルスで余韻を表現します。
                     m_punchStrength = 0.60f;
                     m_punchDuration = 0.08f;
                     m_lowStrength = 1.0f;
@@ -208,7 +205,6 @@ namespace ControllerRumbleSystem
                     break;
 
                 case ControllerRumbleQuickTemplate.RAPID_PULSE:
-                    // 矩形パルスでハッキリと刻む連打・連射振動を作ります。
                     m_punchStrength = 0f;
                     m_punchDuration = 0.05f;
                     m_lowStrength = 0.65f;
@@ -222,7 +218,6 @@ namespace ControllerRumbleSystem
                     break;
 
                 case ControllerRumbleQuickTemplate.CONTINUOUS_TREMOR:
-                    // 左右で位相をずらしたサイン波で、手元が揺さぶられる持続振動を作ります。
                     m_punchStrength = 0.15f;
                     m_punchDuration = 0.05f;
                     m_lowStrength = 0.80f;
@@ -236,7 +231,6 @@ namespace ControllerRumbleSystem
                     break;
 
                 case ControllerRumbleQuickTemplate.CHARGE_UP:
-                    // 強度が二次関数的に上昇しながらパルス密度も加速するチャージ演出を作ります。
                     m_punchStrength = 0f;
                     m_punchDuration = 0.05f;
                     m_lowStrength = 0.85f;
@@ -250,7 +244,6 @@ namespace ControllerRumbleSystem
                     break;
 
                 case ControllerRumbleQuickTemplate.HEARTBEAT:
-                    // 「ドクン、ドクン」という二段鼓動波形を作ります。
                     m_punchStrength = 0f;
                     m_punchDuration = 0.05f;
                     m_lowStrength = 0.90f;
@@ -270,7 +263,7 @@ namespace ControllerRumbleSystem
         /// </summary>
         private static float EvaluateCurve(AnimationCurve curve, float progress)
         {
-            return Mathf.Clamp01(curve == null ? 1f : curve.Evaluate(progress));
+            return Mathf.Clamp01(curve == null ? 0f : curve.Evaluate(progress));
         }
 
         /// <summary>
@@ -280,7 +273,7 @@ namespace ControllerRumbleSystem
         {
             if (source == null)
             {
-                return AnimationCurve.Linear(0f, 1f, 1f, 0f);
+                return AnimationCurve.Linear(0f, 0f, 1f, 0f);
             }
             return new AnimationCurve(source.keys)
             {

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace ControllerRumbleSystem.Editor
 {
     /// <summary>
-    /// Timeline振動クリップの個別設定、周期フレーム自動同期、プリセット連携、テスト機能を提供します。
+    /// Timeline振動クリップの個別設定、周期フレーム自動同期、ショートカット再生操作、テスト機能を提供します。
     /// </summary>
     [CustomEditor(typeof(ControllerRumbleClip))]
     public sealed class ControllerRumbleClipInspector : UnityEditor.Editor
@@ -67,7 +67,7 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
-        /// クリップのInspector UIを描画します。
+        /// クリップのInspector UIを描画し、キーボードショートカットを処理します。
         /// </summary>
         public override void OnInspectorGUI()
         {
@@ -75,6 +75,7 @@ namespace ControllerRumbleSystem.Editor
 
             ControllerRumbleClip clip = (ControllerRumbleClip)target;
             ControllerRumbleTimelineSync.SyncContext syncContext = ControllerRumbleTimelineSync.GetContext(clip);
+            bool isLoopPreview = clip.TimeMode == ControllerRumbleClipTimeMode.REPEAT_BY_DURATION && !clip.AutoSyncDurationWithClip;
 
             SerializedProperty presetProp = serializedObject.FindProperty("m_preset");
             SerializedProperty durationProp = serializedObject.FindProperty("m_duration");
@@ -112,7 +113,6 @@ namespace ControllerRumbleSystem.Editor
                 syncContext = ControllerRumbleTimelineSync.GetContext(clip);
             }
 
-            bool isLoopPreview = clip.TimeMode == ControllerRumbleClipTimeMode.REPEAT_BY_DURATION && !clip.AutoSyncDurationWithClip;
             ControllerRumbleInspectorGUI.DrawPreview(
                 this,
                 clip.Pattern,
@@ -120,6 +120,65 @@ namespace ControllerRumbleSystem.Editor
                 clip.StrengthMultiplier,
                 isLoopPreview,
                 syncContext);
+
+            // Inspector選択中のキーボード操作（Spaceで再生/停止、矢印でコマ送り、Home/Endで頭出し）を処理します。
+            HandleInspectorKeyboardShortcuts(clip, syncContext, isLoopPreview);
+        }
+
+        /// <summary>
+        /// Inspectorフォーカス中のキーボードショートカット（Space再生、フレーム送り、頭出し）を処理します。
+        /// </summary>
+        private void HandleInspectorKeyboardShortcuts(
+            ControllerRumbleClip clip,
+            ControllerRumbleTimelineSync.SyncContext syncContext,
+            bool isLoopPreview)
+        {
+            Event ev = Event.current;
+            if (ev.type != EventType.KeyDown || EditorGUIUtility.editingTextField)
+            {
+                return;
+            }
+
+            switch (ev.keyCode)
+            {
+                case KeyCode.Space:
+                    ControllerRumbleTimelineSync.TogglePlayback(
+                        syncContext,
+                        this,
+                        clip.Pattern,
+                        syncContext.CycleDuration,
+                        clip.StrengthMultiplier,
+                        isLoopPreview);
+                    ev.Use();
+                    Repaint();
+                    break;
+
+                case KeyCode.LeftArrow:
+                case KeyCode.Comma:
+                    ControllerRumbleTimelineSync.StepTimelineFrames(syncContext, -1);
+                    ev.Use();
+                    Repaint();
+                    break;
+
+                case KeyCode.RightArrow:
+                case KeyCode.Period:
+                    ControllerRumbleTimelineSync.StepTimelineFrames(syncContext, 1);
+                    ev.Use();
+                    Repaint();
+                    break;
+
+                case KeyCode.Home:
+                    ControllerRumbleTimelineSync.SeekTimelineToProgress(syncContext, 0f, true);
+                    ev.Use();
+                    Repaint();
+                    break;
+
+                case KeyCode.End:
+                    ControllerRumbleTimelineSync.SeekTimelineToProgress(syncContext, 1f, true);
+                    ev.Use();
+                    Repaint();
+                    break;
+            }
         }
 
         /// <summary>
@@ -134,7 +193,7 @@ namespace ControllerRumbleSystem.Editor
                     EditorGUILayout.LabelField(
                         $"フレーム基準: {syncContext.FrameRate:0}fps | 1周期: {syncContext.TotalCycleFrames:0.0}F ({syncContext.CycleDuration:F3}秒)",
                         EditorStyles.miniBoldLabel);
-                    EditorGUILayout.LabelField("Timelineウィンドウでこのクリップを開くと再生バーとクリップ長が同期します。", EditorStyles.wordWrappedMiniLabel);
+                    EditorGUILayout.LabelField("ショートカット: [Space] テスト再生/停止 | [Delete] 選択キー削除", EditorStyles.wordWrappedMiniLabel);
                     return;
                 }
 
@@ -158,6 +217,7 @@ namespace ControllerRumbleSystem.Editor
                     ? $"再生バー位置: 周期内 {syncContext.CurrentCycleFrame:0.0}F / {syncContext.TotalCycleFrames:0.0}F ({syncContext.CycleProgress:P0})"
                     : $"再生バー位置: クリップ外（先頭から {syncContext.LocalTime * syncContext.FrameRate:+0.0;-0.0;0.0}F）";
                 EditorGUILayout.LabelField(playheadInfo, EditorStyles.miniLabel);
+                EditorGUILayout.LabelField("ショートカット: [Space] 再生/一時停止 | [←/→] 1F移動 | [Home/End] 先頭/末尾 | [Delete] 選択キー削除", EditorStyles.wordWrappedMiniLabel);
             }
         }
 
@@ -256,7 +316,6 @@ namespace ControllerRumbleSystem.Editor
                 }
             }
 
-            // 基準周期の長さ（秒）と基準周期フレーム数（F）を連動して編集できます。
             float currentSeconds = Mathf.Max(MIN_DURATION, durationProp.floatValue);
             float currentFrames = currentSeconds * fps;
 

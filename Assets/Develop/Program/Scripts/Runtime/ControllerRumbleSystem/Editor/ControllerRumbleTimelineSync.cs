@@ -1,3 +1,4 @@
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Timeline;
 using UnityEngine;
@@ -7,7 +8,7 @@ using UnityEngine.Timeline;
 namespace ControllerRumbleSystem.Editor
 {
     /// <summary>
-    /// Timelineウィンドウの再生ヘッド・フレームレート・クリップ長と振動クリップの同期情報を管理します。
+    /// Timelineウィンドウの再生ヘッド・フレームレート・再生制御と振動クリップの同期情報を管理します。
     /// </summary>
     internal static class ControllerRumbleTimelineSync
     {
@@ -207,6 +208,64 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
+        /// Inspector上でスペースバーが押された際に、Timelineの再生／一時停止（またはテスト振動）を切り替えます。
+        /// </summary>
+        /// <param name="context">現在の同期コンテキスト。</param>
+        /// <param name="inspectorOwner">呼び出し元のInspector。</param>
+        /// <param name="pattern">テスト再生用のフォールバックパターン。</param>
+        /// <param name="duration">テスト再生用の周期長（秒）。</param>
+        /// <param name="strength">テスト再生用の強度倍率。</param>
+        /// <param name="loop">テスト再生時にループするかどうか。</param>
+        internal static void TogglePlayback(
+            SyncContext context,
+            UnityEditor.Editor inspectorOwner,
+            ControllerRumblePattern pattern,
+            float duration,
+            float strength,
+            bool loop)
+        {
+            // 1. Timelineウィンドウが開いておりDirectorと連携している場合はTimelineの再生／停止を切り替えます。
+            if (TryToggleTimelineWindowPlayState(context))
+            {
+                return;
+            }
+
+            // 2. Timelineウィンドウが未接続の場合はInspectorのテスト振動再生／停止を切り替えます。
+            if (inspectorOwner != null && pattern != null)
+            {
+                if (ControllerRumblePreview.IsPlayingFor(inspectorOwner))
+                {
+                    ControllerRumblePreview.Stop(inspectorOwner);
+                }
+                else
+                {
+                    ControllerRumblePreview.Play(inspectorOwner, pattern, duration, strength, loop);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Timelineの再生ヘッドを指定フレーム数だけ前後へコマ送りします。
+        /// </summary>
+        /// <param name="context">現在の同期コンテキスト。</param>
+        /// <param name="frameDelta">移動するフレーム数（例: -1 または +1）。</param>
+        internal static void StepTimelineFrames(SyncContext context, int frameDelta)
+        {
+            PlayableDirector director = context.Director ?? TimelineEditor.inspectedDirector ?? TimelineEditor.masterDirector;
+            if (director == null)
+            {
+                return;
+            }
+
+            float fps = Mathf.Max(1f, context.FrameRate);
+            double currentFrame = System.Math.Round(director.time * fps);
+            double targetFrame = System.Math.Max(0.0, currentFrame + frameDelta);
+            director.time = targetFrame / fps;
+            director.Evaluate();
+            TimelineEditor.Refresh(RefreshReason.WindowNeedsRedraw);
+        }
+
+        /// <summary>
         /// Timeline上のクリップ配置長（秒）を新しい値へ変更し、Timelineウィンドウを更新します。
         /// </summary>
         /// <param name="context">現在の同期コンテキスト。</param>
@@ -311,11 +370,65 @@ namespace ControllerRumbleSystem.Editor
         }
 
         /// <summary>
+        /// Timelineウィンドウの再生状態をリフレクションまたはPlayableDirector経由でトグルします。
+        /// </summary>
+        /// <returns>
+        /// true：Timeline側の再生／一時停止を切り替えました。
+        /// false：TimelineウィンドウまたはDirectorが利用できません。
+        /// </returns>
+        private static bool TryToggleTimelineWindowPlayState(SyncContext context)
+        {
+            TimelineEditorWindow timelineWindow = TimelineEditor.GetWindow();
+            if (timelineWindow != null)
+            {
+                // TimelineWindow.state.playing または SetPlaying(bool) を呼び出してInspectorからフォーカスを移さずに再生切替します。
+                BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                PropertyInfo stateProp = timelineWindow.GetType().GetProperty("state", flags);
+                object windowState = stateProp?.GetValue(timelineWindow);
+                if (windowState != null)
+                {
+                    PropertyInfo playingProp = windowState.GetType().GetProperty("playing", flags);
+                    if (playingProp != null && playingProp.CanRead)
+                    {
+                        bool isPlaying = (bool)playingProp.GetValue(windowState);
+                        MethodInfo setPlayingMethod = windowState.GetType().GetMethod("SetPlaying", flags, null, new[] { typeof(bool) }, null);
+                        if (setPlayingMethod != null)
+                        {
+                            setPlayingMethod.Invoke(windowState, new object[] { !isPlaying });
+                            timelineWindow.Repaint();
+                            return true;
+                        }
+                        if (playingProp.CanWrite)
+                        {
+                            playingProp.SetValue(windowState, !isPlaying);
+                            timelineWindow.Repaint();
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            PlayableDirector director = TimelineEditor.masterDirector ?? context.Director ?? TimelineEditor.inspectedDirector;
+            if (director != null)
+            {
+                if (director.state == PlayState.Playing)
+                {
+                    director.Pause();
+                }
+                else
+                {
+                    director.Play();
+                }
+                TimelineEditor.Refresh(RefreshReason.WindowNeedsRedraw);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// TimelineAsset内から指定したControllerRumbleClipを保持するTimelineClipを検索します。
         /// </summary>
-        /// <param name="targetClip">検索対象のクリップアセット。</param>
-        /// <param name="timelineAsset">検索対象のTimelineAsset。</param>
-        /// <param name="foundClip">見つかったTimelineClip。</param>
         /// <returns>
         /// true：対応するTimelineClipが見つかりました。
         /// false：対応するTimelineClipが見つかりませんでした。
