@@ -1,5 +1,5 @@
 ﻿// 自動生成用ファイルです。直接編集しないでください。
-// Next AudioID Value: 114
+// Next AudioID Value: 118
 
 public enum AudioID
 {
@@ -114,4 +114,8 @@ public enum AudioID
     SE_BOSS1_ATK_STOMP_TAIL = 111,
     SE_BOSS1_ATK_STOMP_TAIL_I = 112,
     SE_BOSS1_ATK_BOSS_TURBO_PRE_L = 113,
+    SE_BOSS1_ATK_ENERGYCANNONV2_CHARGE = 114,
+    SE_BOSS1_ATK_ENERGYCANNONV2_I = 115,
+    SE_BOSS1_ATK_ENERGYCANNONV2_L = 116,
+    SE_BOSS1_ATK_ENERGYCANNONV2_O = 117,
 }

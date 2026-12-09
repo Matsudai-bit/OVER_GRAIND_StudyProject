@@ -3863,3 +3863,143 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
+  - m_id: 114
+    m_clip: {fileID: 8300000, guid: 3cad32d7701e24149a97a2e5e05d6e27, type: 3}
+    m_category: 1
+    m_volume: 0.84999996
+    m_pitch: 1
+    m_loop: 0
+    m_is3D: 0
+    m_minDistance: 1
+    m_maxDistance: 30
+    m_rolloffMode: 0
+    m_spread: 0
+    m_customRolloffCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  - m_id: 115
+    m_clip: {fileID: 8300000, guid: e8f66e2bb55f73b41a232c32a5a8eecb, type: 3}
+    m_category: 1
+    m_volume: 0.84999996
+    m_pitch: 1
+    m_loop: 0
+    m_is3D: 0
+    m_minDistance: 1
+    m_maxDistance: 30
+    m_rolloffMode: 0
+    m_spread: 0
+    m_customRolloffCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  - m_id: 116
+    m_clip: {fileID: 8300000, guid: 00b48a7f6df52874b9dd78b4775f42ef, type: 3}
+    m_category: 1
+    m_volume: 0.84999996
+    m_pitch: 1
+    m_loop: 0
+    m_is3D: 0
+    m_minDistance: 1
+    m_maxDistance: 30
+    m_rolloffMode: 0
+    m_spread: 0
+    m_customRolloffCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  - m_id: 117
+    m_clip: {fileID: 8300000, guid: be3ad2742edb8084db8a913ea054e7ce, type: 3}
+    m_category: 1
+    m_volume: 0.84999996
+    m_pitch: 1
+    m_loop: 0
+    m_is3D: 0
+    m_minDistance: 1
+    m_maxDistance: 30
+    m_rolloffMode: 0
+    m_spread: 0
+    m_customRolloffCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
