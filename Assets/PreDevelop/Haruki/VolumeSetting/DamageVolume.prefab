@@ -47,5 +47,5 @@ MonoBehaviour:
   m_IsGlobal: 1
   priority: 100
   blendDistance: 0
-  weight: 0.952
+  weight: 1
   sharedProfile: {fileID: 11400000, guid: 568021942da59944c8b541e01cac7d7f, type: 2}
