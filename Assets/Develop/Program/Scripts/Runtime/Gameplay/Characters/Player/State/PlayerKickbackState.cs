@@ -3,6 +3,9 @@ using UnityEngine;
 /// <summary>爆発離脱、スローモーション中の再チャージ、着地後のダッシュを制御します。</summary>
 public sealed class PlayerKickbackState : StateBase<PlayerStateMachineComponent>
 {
+    private readonly SplineRailInfo m_returnRail;
+    private readonly int m_railDirection;
+    private readonly float m_railSpeed;
     private PlayerKickbackController m_kickback;
     private PlayerKickbackParameterAsset.RankSettings m_settings;
     private float m_elapsedTime;
@@ -15,6 +18,20 @@ public sealed class PlayerKickbackState : StateBase<PlayerStateMachineComponent>
     private bool m_isDashRequested;
     private bool m_isFinishing;
     private bool m_isCutsceneLandingRequested;
+
+    /// <summary>通常攻撃からのキックバックを開始します。</summary>
+    public PlayerKickbackState() { }
+
+    /// <summary>レールジャンプ攻撃からのキックバックに復帰先を渡します。</summary>
+    /// <param name="returnRail">ジャンプ元のレール。</param>
+    /// <param name="railDirection">元の滑走方向。</param>
+    /// <param name="railSpeed">元の滑走速度。</param>
+    public PlayerKickbackState(SplineRailInfo returnRail, int railDirection, float railSpeed)
+    {
+        m_returnRail = returnRail;
+        m_railDirection = railDirection;
+        m_railSpeed = railSpeed;
+    }
 
     /// <summary>ゲージ消費、爆発、離脱、時間制御を開始します。</summary>
     protected override void OnStartState()
@@ -107,6 +124,15 @@ public sealed class PlayerKickbackState : StateBase<PlayerStateMachineComponent>
             m_kickback.TurnFacingInAir(facingDirection);
         }
 
+        if (m_kickback.CanLandOnRail(m_returnRail))
+        {
+            if (m_elapsedTime >= m_kickback.Parameters.NaturalLandingDelay &&
+                m_kickback.TryLandOnRail(m_returnRail, Owner.GrindController.RideHeight,
+                    false, out float positionT))
+                CompleteRailLanding(positionT, m_isDashRequested || m_hasStartedCharge);
+            return;
+        }
+
         // 発動直後は足元の接地判定球がまだ地面に重なるため、
         // 一度空中に出たことを確認してから着地判定を有効にします。
         if (!Owner.Monitor.IsGrounded)
@@ -136,8 +162,36 @@ public sealed class PlayerKickbackState : StateBase<PlayerStateMachineComponent>
     /// <summary>地面を検出できた時だけ着地を完了します。</summary>
     private void TryCompleteRequestedLanding()
     {
+        if (m_kickback.CanLandOnRail(m_returnRail))
+        {
+            if (m_kickback.TryLandOnRail(m_returnRail, Owner.GrindController.RideHeight,
+                    true, out float positionT))
+                CompleteRailLanding(positionT, m_isDashRequested);
+            return;
+        }
+
         if (m_kickback.TryLand(Owner.Monitor.GroundLayerMask))
             CompleteLanding(m_isDashRequested);
+    }
+
+    /// <summary>チャージ量と元の滑走速度を引き継ぎ、レール上のグラインドを再開します。</summary>
+    /// <param name="positionT">着地したレール位置。</param>
+    /// <param name="requestedDash">チャージをレール上の加速に使う場合はtrue。</param>
+    private void CompleteRailLanding(float positionT, bool requestedDash)
+    {
+        if (m_isFinishing) return;
+        m_isFinishing = true;
+
+        float chargeRate = Owner.VGaugePlaceModel.ChargingRate;
+        float boostRate = requestedDash && chargeRate > 0.0f ? chargeRate : 0.0f;
+        m_kickback.EndSlowMotion();
+        Owner.InputReader.SuppressRailChargeUntilRelease();
+        Owner.CarriedBoostGaugeRate = boostRate;
+        Owner.SuspendedBoostGaugeRate = boostRate;
+        Owner.IsBoostSuspended = boostRate > 0.0f;
+        Owner.VGaugePlaceModel.SetGaugeRate(boostRate);
+        Machine.ChangeState<PlayerGrindingState>(
+            m_returnRail, positionT, m_railDirection, m_railSpeed, boostRate);
     }
 
     /// <summary>着地後に時間倍率を戻し、必要に応じてダッシュを開始します。</summary>

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Splines;
 
 /// <summary>キックバックのランク設定、爆発、着地を担当します。</summary>
 [DisallowMultipleComponent]
@@ -132,4 +134,43 @@ public sealed class PlayerKickbackController : MonoBehaviour
         m_rigidbody.linearVelocity = Vector3.zero;
         return true;
     }
+
+    /// <summary>ジャンプ元レールの最寄り位置へ着地します。</summary>
+    /// <param name="rail">着地するレール。</param>
+    /// <param name="rideHeight">レールからPlayer原点までの高さ。</param>
+    /// <param name="force">true：高度に関係なく即座に着地。false：下降してレールの高さに達した時だけ着地。</param>
+    /// <param name="positionT">着地したスプライン位置。</param>
+    /// <returns>true：着地した。false：レールが無効、または着地前。</returns>
+    public bool TryLandOnRail(SplineRailInfo rail, float rideHeight, bool force, out float positionT)
+    {
+        positionT = 0.0f;
+        if (!CanLandOnRail(rail))
+            return false;
+
+        using (var spline = new NativeSpline(rail.Container.Splines[0],
+                   rail.Container.transform.localToWorldMatrix))
+        {
+            if (spline.GetLength() <= Mathf.Epsilon) return false;
+
+            Vector3 searchPosition = m_rigidbody.position - Vector3.up * rideHeight;
+            SplineUtility.GetNearestPoint(spline, (float3)searchPosition,
+                out float3 railPoint, out positionT);
+            Vector3 landingPosition = (Vector3)railPoint + Vector3.up * rideHeight;
+            if (!force && (m_rigidbody.linearVelocity.y > 0.0f ||
+                           m_rigidbody.position.y > landingPosition.y + m_parameterAsset.LandingClearance))
+                return false;
+
+            m_rigidbody.position = landingPosition;
+            m_rigidbody.linearVelocity = Vector3.zero;
+            return true;
+        }
+    }
+
+    /// <summary>復帰先のレールが有効か確認します。</summary>
+    /// <param name="rail">復帰先のレール。</param>
+    /// <returns>true：着地可能。false：レールが無効。</returns>
+    public bool CanLandOnRail(SplineRailInfo rail) =>
+        rail != null && rail.isActiveAndEnabled && rail.Container != null &&
+        rail.Container.Splines.Count > 0 && rail.Container.Splines[0].Count >= 2 &&
+        rail.Container.CalculateLength() > Mathf.Epsilon;
 }

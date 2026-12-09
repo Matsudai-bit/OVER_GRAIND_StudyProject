@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class PlayerGrindingState
     : StateBase<PlayerStateMachineComponent>
 {
+    private const float MIN_BOOST_DURATION = 0.01f;
     // 搭乗中のレール
     private SplineRailInfo m_rail;
 
@@ -20,6 +21,7 @@ public sealed class PlayerGrindingState
 
     // 復帰時の移動速度
     private readonly float m_speed;
+    private readonly float m_resumedBoostGaugeRate;
 
     // グラインド開始済みか
     private bool m_hasStarted;
@@ -76,6 +78,19 @@ public sealed class PlayerGrindingState
         m_isResuming = true;
     }
 
+    /// <summary>キックバックで蓄積したゲージを使ってレール滑走を再開します。</summary>
+    /// <param name="rail">復帰先のレール。</param>
+    /// <param name="positionT">レール上の復帰位置。</param>
+    /// <param name="direction">元の滑走方向。</param>
+    /// <param name="speed">元の滑走速度。</param>
+    /// <param name="boostGaugeRate">レール上の加速へ引き継ぐチャージ割合。</param>
+    public PlayerGrindingState(
+        SplineRailInfo rail, float positionT, int direction, float speed, float boostGaugeRate)
+        : this(rail, positionT, direction, speed)
+    {
+        m_resumedBoostGaugeRate = Mathf.Clamp01(boostGaugeRate);
+    }
+
     /// <summary>
     /// 搭乗先を確定し、グラインドアニメーションを開始します。
     /// </summary>
@@ -121,6 +136,20 @@ public sealed class PlayerGrindingState
                     m_positionT,
                     m_direction,
                     m_speed);
+
+                if (m_resumedBoostGaugeRate > 0.0f && Owner.GrindController.IsGrinding)
+                {
+                    m_speedBeforeCharge = m_speed;
+                    Owner.GrindController.SetGrindSpeed(GetRailDashSpeed(m_resumedBoostGaugeRate));
+                    PlayerRailGrindChargeParameterAsset chargeParameters =
+                        Owner.GrindController.ChargeParameterAsset;
+                    float duration = chargeParameters != null
+                        ? chargeParameters.DashDuration
+                        : Owner.VBoostMovementParameterAsset.StableBoostDuration;
+                    Owner.SetBoostGaugeDepletionRate(1.0f /
+                        Mathf.Max(MIN_BOOST_DURATION, duration));
+                    m_isRailDashActive = true;
+                }
             }
             else
             {

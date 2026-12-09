@@ -206,6 +206,11 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
 
         TryStartAirAttack();
 
+        if (TryTransitionToKickback())
+        {
+            return;
+        }
+
         if (m_airAttack.IsActive &&
             !m_airAttack.UpdateAttack(deltaTime))
         {
@@ -459,6 +464,26 @@ public sealed class PlayerRailJumpingState : StateBase<PlayerStateMachineCompone
         // START付きでクロスフェードします。
         m_airAttack.StartAttack(
             PlayerAudioActionID.RAIL_JUMPING);
+    }
+
+    /// <summary>レールジャンプ後のブースト空中攻撃からキックバックへ移ります。</summary>
+    /// <returns>true：遷移を要求。false：発動条件を満たさない。</returns>
+    private bool TryTransitionToKickback()
+    {
+        bool hasJumpPress = Owner.InputReader.ConsumeJumpPress();
+        PlayerKickbackController kickback = Owner.GetComponent<PlayerKickbackController>();
+        if (!hasJumpPress || !m_airAttack.IsBoostAttack || m_sourceRail == null ||
+            kickback == null || !kickback.IsConfigured ||
+            Owner.InputReader.MoveInput.y > -kickback.BackwardInputThreshold ||
+            Owner.VGaugePlaceModel.GaugeRate < kickback.RequiredGaugeRate)
+        {
+            return false;
+        }
+
+        m_isTransitionPending = true;
+        Machine.ChangeState<PlayerKickbackState>(
+            m_sourceRail, m_path.Direction, m_path.Speed);
+        return true;
     }
 
     /// <summary>

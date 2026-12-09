@@ -5,11 +5,14 @@ public sealed class PlayerAirAttackingState
     private readonly PlayerRumbleController m_rumbleController;
 
     private PlayerAirAttack m_attack;
+    private bool m_isBoostAttack;
     private PlayerAudioActionID m_audioActionID =
         PlayerAudioActionID.NONE;
 
     /// <summary>空中攻撃中か取得します。</summary>
     public bool IsActive => m_attack != null;
+    /// <summary>現在の空中攻撃がブースト攻撃か取得します。</summary>
+    public bool IsBoostAttack => IsActive && m_isBoostAttack;
 
     /// <summary>命中時の滞空処理が有効か取得します。</summary>
     public bool IsAirHitStopping => m_attack != null && m_attack.IsAirHitStopping;
@@ -45,13 +48,13 @@ public sealed class PlayerAirAttackingState
             return;
         }
 
-        bool isBoostAttack =
+        m_isBoostAttack =
             m_owner.IsBoostSuspended &&
             m_owner.SuspendedBoostGaugeRate > 0.0f;
 
         m_audioActionID =
             PlayerAudioActionUtility.GetAttackActionID(
-                isBoostAttack);
+                m_isBoostAttack);
 
         StartAttackAudio(
             crossFadeFromActionID);
@@ -65,7 +68,7 @@ public sealed class PlayerAirAttackingState
         // 地上攻撃と同様に、
         // 通常攻撃 / ブースト攻撃に対応した振動を開始します。
         m_rumbleController?.StartAttackRumble(
-            isBoostAttack);
+            m_isBoostAttack);
     }
 
     /// <summary>
@@ -128,6 +131,7 @@ public sealed class PlayerAirAttackingState
 
         m_attack.StopAttack();
         m_attack = null;
+        m_isBoostAttack = false;
 
         // 空中攻撃終了時に基本振動を停止します。
         m_rumbleController?.StopAttackRumble();
