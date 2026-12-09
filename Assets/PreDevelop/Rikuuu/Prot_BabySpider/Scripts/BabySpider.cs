@@ -24,6 +24,10 @@ public class BabySpider : MonoBehaviour
 
         // UŒ‚”»’è‚Ì–³Œø‰»
         AttackHitbox.DisableHitbox();
+        // UŒ‚”»’è‚Ì”ÍˆÍ‚ğİ’è
+        Transform attackTransform = AttackHitbox.GetComponent<Transform>();
+        attackTransform.localScale = 
+            Vector3.one * Parameter.ExplodeAttackRange;
     }
 
     private void Update()
