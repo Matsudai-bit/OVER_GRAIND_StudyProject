@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1443890637981574961}
   - component: {fileID: 4663756523329857384}
   m_Layer: 0
-  m_Name: Global Volume
+  m_Name: VolumeStage01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
