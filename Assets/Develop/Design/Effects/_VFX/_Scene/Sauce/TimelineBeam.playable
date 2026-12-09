@@ -1378,6 +1378,7 @@ MonoBehaviour:
   - {fileID: -3829764516147641625}
   - {fileID: -5933960226801185555}
   - {fileID: 6641262156112286114}
+  - {fileID: 8218968876616976084}
   m_FixedDuration: 0
   m_EditorSettings:
     m_Framerate: 60
@@ -1462,6 +1463,262 @@ MonoBehaviour:
   m_OpenClipOffsetRotation: {x: 0, y: 0, z: 0, w: 1}
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
   m_ApplyOffsets: 0
+--- !u!114 &1170613306132769005
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db0cac859d094b2448c443857fb02af0, type: 3}
+  m_Name: ControllerRumbleClip
+  m_EditorClassIdentifier: Assembly-CSharp::ControllerRumbleSystem.ControllerRumbleClip
+  m_preset: {fileID: 0}
+  m_duration: 10.2
+  m_autoSyncDurationWithClip: 1
+  m_pattern:
+    m_toneBalance: 0
+    m_punchStrength: 0
+    m_punchDuration: 0.06
+    m_lowStrength: 1
+    m_lowCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0.022875817
+        value: 0
+        inSlope: 0
+        outSlope: -0.055186566
+        tangentMode: 5
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.1127451
+        value: 0.059701473
+        inSlope: 1.6831095
+        outSlope: 1.5777476
+        tangentMode: 129
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.3137255
+        value: 0.44776115
+        inSlope: 0
+        outSlope: -8.491654
+        tangentMode: 9
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.33333334
+        value: 0.00746271
+        inSlope: -0.087830015
+        outSlope: -0.087830015
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.4101307
+        value: 0
+        inSlope: 0
+        outSlope: 25.486744
+        tangentMode: 9
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.41993463
+        value: 0.6268656
+        inSlope: 19.207777
+        outSlope: 0
+        tangentMode: 129
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.9183006
+        value: 0.38059703
+        inSlope: -1.4707817
+        outSlope: -4.0753145
+        tangentMode: 9
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -0
+        outSlope: -1
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_lowProfile:
+      m_isInitialized: 1
+      m_startTime: 0
+      m_endTime: 1
+      m_envelopeMode: 0
+      m_useCurveAsFilter: 0
+      m_attackTime: 0.02
+      m_holdTime: 0.08
+      m_decaySteepness: 2.5
+      m_tailFloor: 0
+      m_decayTime: 0.2
+      m_sustainLevel: 0.5
+      m_releaseTime: 0.3
+      m_curveTension: 0
+      m_rampStartLevel: 0
+      m_rampEndLevel: 1
+      m_rampExponent: 2
+      m_waveType: 0
+      m_cycleCount: 4
+      m_modulationDepth: 1
+      m_dutyCycle: 0.5
+      m_frequencyShift: 0
+      m_phaseOffset: 0
+    m_highStrength: 1
+    m_highCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.3055554
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.33006528
+        value: 0.8134329
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.34803906
+        value: 0
+        inSlope: -0.18314464
+        outSlope: -0.18314464
+        tangentMode: 137
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.40686274
+        value: 0
+        inSlope: 0
+        outSlope: 10.787606
+        tangentMode: 9
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.42156863
+        value: 0.85820895
+        inSlope: 30
+        outSlope: 0
+        tangentMode: 129
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.8856209
+        value: 0.5597015
+        inSlope: -1.5006397
+        outSlope: -9.316666
+        tangentMode: 9
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -0
+        outSlope: -1
+        tangentMode: 69
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_highProfile:
+      m_isInitialized: 1
+      m_startTime: 0
+      m_endTime: 1
+      m_envelopeMode: 0
+      m_useCurveAsFilter: 0
+      m_attackTime: 0.02
+      m_holdTime: 0.08
+      m_decaySteepness: 2.5
+      m_tailFloor: 0
+      m_decayTime: 0.2
+      m_sustainLevel: 0.5
+      m_releaseTime: 0.3
+      m_curveTension: 0
+      m_rampStartLevel: 0
+      m_rampEndLevel: 1
+      m_rampExponent: 2
+      m_waveType: 0
+      m_cycleCount: 4
+      m_modulationDepth: 1
+      m_dutyCycle: 0.5
+      m_frequencyShift: 0
+      m_phaseOffset: 0
+    m_priority: 0
+    m_minDistance: 30
+    m_maxDistance: 200
+    m_distanceCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: -1
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  m_timeMode: 0
+  m_strengthMultiplier: 1
+  m_useDistanceAttenuation: 1
+  m_followTarget:
+    exposedName: eba48b435c57055489c8d1d6fac951db
+    defaultValue: {fileID: 0}
 --- !u!114 &1399593524684129663
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -2054,25 +2311,7 @@ MonoBehaviour:
     m_BlendOutDuration: -1
     m_MixInCurve:
       serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
+      m_Curve: []
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -2482,6 +2721,98 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events: []
+--- !u!114 &8218968876616976084
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d5dc09ebbef70447adce6c0092248c8, type: 3}
+  m_Name: Controller Rumble Track
+  m_EditorClassIdentifier: Assembly-CSharp::ControllerRumbleSystem.ControllerRumbleTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0
+    m_ClipIn: 0
+    m_Asset: {fileID: 1170613306132769005}
+    m_Duration: 10.199999999999998
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 8218968876616976084}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: ControllerRumbleClip
+  m_Markers:
+    m_Objects: []
 --- !u!74 &8554921065420924393
 AnimationClip:
   m_ObjectHideFlags: 0
