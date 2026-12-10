@@ -43,6 +43,8 @@ public class BabySpiderExploding : StateBase<BabySpider>
         {
             // UŒ‚”»’è‚Ì–³Œø‰»
             Owner.AttackHitbox.DisableHitbox();
+            // ©g‚Ìíœ
+            Object.Destroy(Owner.gameObject);
         }
 
     }
