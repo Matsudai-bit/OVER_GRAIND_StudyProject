@@ -12,17 +12,6 @@ public sealed class PlayerWalkingState
     private Vector3 m_movingChargeStartDirection;
     private bool m_isWaitingForMovingCharge;
 
-    // 現在、MOVE_BRAKEシーケンスをブレーキ音として使用中か
-    private bool m_isBrakeAudioActive;
-
-    // MOVE_BRAKEのEND完了後、
-    // WALKING LOOPへ戻る遷移を待機中か
-    private bool m_isBrakeAudioEnding;
-
-    // State終了後もBrake ENDまたはWalking復帰を
-    // 継続させる必要があるか
-    private bool m_allowBrakeAudioAfterExit;
-
     /// <summary>
     /// 状態開始時に移動パラメータを取得し、
     /// 歩行アニメーションと歩行SEを開始します。
@@ -30,30 +19,17 @@ public sealed class PlayerWalkingState
     protected override void OnStartState()
     {
         m_isWaitingForMovingCharge = false;
-        m_isBrakeAudioActive = false;
-        m_isBrakeAudioEnding = false;
-        m_allowBrakeAudioAfterExit = false;
 
         m_moveParameters =
             Owner.MovementParameterAsset.CreateMoveParameters();
 
         Owner.AnimationPresenter.PlayWalkAnimation();
 
-        // 歩行音を再生します。
-        bool hasPlayed = PlayerAudioActionUtility.PlaySequential(
+        // 歩行SEはジャンプ中も継続するため、
+        // State単位ではなくActionID単位で管理します。
+        PlayerAudioActionUtility.PlaySequential(
             Owner,
             PlayerAudioActionID.WALKING);
-
-        if (!hasPlayed)
-        {
-            Debug.LogWarning(
-                "[PlayerWalkingState] 歩行音の再生に失敗しました。");
-        }
-        else
-        {
-            Debug.Log(
-                "[PlayerWalkingState] 歩行音の再生に成功しました。");
-        }
     }
 
     /// <summary>
@@ -73,12 +49,11 @@ public sealed class PlayerWalkingState
              (Owner.IsBoostSuspended && Owner.SuspendedBoostGaugeRate > 0.0f)) &&
             Owner.InputReader.ConsumeAttackInput())
         {
-            PrepareBrakeAudioForActionTransition();
+            // 攻撃状態へ遷移する前に攻撃SEを再生し、
+            // 歩行SEとの切り替えを行います。
+            StartAttackAudioBeforeTransition();
 
-            // 攻撃音へのクロスフェードは
-            // PlayerGroundAttackingState側で開始します。
-            if (Owner.IsBoostSuspended &&
-                Owner.SuspendedBoostGaugeRate > 0.0f)
+            if (Owner.IsBoostSuspended && Owner.SuspendedBoostGaugeRate > 0.0f)
                 Machine.ChangeState<PlayerChargeAttackingState>();
             else
                 Machine.ChangeState<PlayerAttackingState>();
@@ -90,8 +65,6 @@ public sealed class PlayerWalkingState
         if (Owner.Monitor.CanStartJump &&
             Owner.InputReader.HasJumpInput)
         {
-            PrepareBrakeAudioForJumpTransition();
-
             Machine.ChangeState<PlayerJumpingState>();
             return;
         }
@@ -102,10 +75,11 @@ public sealed class PlayerWalkingState
                 ? Owner.Monitor.HitRailInfo
                 : null))
         {
-            PrepareBrakeAudioForActionTransition();
+            // グラインド中に歩行SEが残らないよう停止します。
+            PlayerAudioActionUtility.StopSequential(
+                Owner,
+                PlayerAudioActionID.WALKING);
 
-            // 歩行音からレール音への切り替えは、
-            // PlayerGrindingState開始時にクロスフェードします。
             Machine.ChangeState<PlayerGrindingState>(
                 Owner.Monitor.HitRailInfo);
 
@@ -116,8 +90,6 @@ public sealed class PlayerWalkingState
         // 移動入力がなくなった場合は待機状態へ遷移します。
         if (!Owner.InputReader.HasMoveInput)
         {
-            PrepareBrakeAudioForIdleTransition();
-
             // 待機状態への遷移時に歩行SEを停止します。
             // ジャンプ時はこの処理を通らないため、
             // ジャンプ中の歩行SEは継続します。
@@ -148,8 +120,6 @@ public sealed class PlayerWalkingState
                 Owner.Motor.HorizontalDirection) &&
             Owner.InputReader.ConsumeVBoostHoldStarted())
         {
-            PrepareBrakeAudioForActionTransition();
-
             Machine.ChangeState<PlayerDynamicChargeState>();
             return;
         }
@@ -159,185 +129,44 @@ public sealed class PlayerWalkingState
             Owner.InputReader.MoveInput,
             m_moveParameters,
             Time.fixedDeltaTime);
-
-        UpdateBrakeAudio();
     }
 
     /// <summary>
-    /// Motorのブレーキ状態に応じて
-    /// WALKINGとMOVE_BRAKEのシーケンスを切り替えます。
+    /// 攻撃状態への遷移前に攻撃SEを開始し、
+    /// 歩行SEを停止します。
     /// </summary>
-    private void UpdateBrakeAudio()
+    private void StartAttackAudioBeforeTransition()
     {
-        if (m_isBrakeAudioEnding &&
-            !PlayerAudioActionUtility.IsSequentialPlaying(
+        bool isBoostAttack =
+            Owner.IsBoostSuspended &&
+            Owner.SuspendedBoostGaugeRate > 0.0f;
+
+        PlayerAudioActionID attackActionID =
+            PlayerAudioActionUtility.GetAttackActionID(
+                isBoostAttack);
+
+        bool hasPlayedAttackAudio =
+            PlayerAudioActionUtility.PlaySequential(
                 Owner,
-                PlayerAudioActionID.MOVE_BRAKE))
+                attackActionID);
+
+        // ブースト攻撃SEが未登録の場合は、
+        // 通常攻撃SEへフォールバックします。
+        if (!hasPlayedAttackAudio &&
+            attackActionID ==
+                PlayerAudioActionID.ATTACKING_BOOST)
         {
-            m_isBrakeAudioEnding = false;
-        }
-
-        if (Owner.Motor.IsBraking)
-        {
-            if (m_isBrakeAudioEnding)
-            {
-                PlayerAudioActionUtility
-                    .CancelEndSequentialTransition(
-                        Owner,
-                        PlayerAudioActionID.MOVE_BRAKE,
-                        true);
-
-                m_isBrakeAudioEnding = false;
-            }
-
-            if (m_isBrakeAudioActive)
-            {
-                return;
-            }
-
-            bool hasStartedBrake =
-                PlayerAudioActionUtility.CrossFadeSequential(
-                    Owner,
-                    PlayerAudioActionID.WALKING,
-                    PlayerAudioActionID.MOVE_BRAKE);
-
-            if (!hasStartedBrake)
-            {
-                hasStartedBrake =
-                    PlayerAudioActionUtility.PlaySequential(
-                        Owner,
-                        PlayerAudioActionID.MOVE_BRAKE);
-            }
-
-            m_isBrakeAudioActive =
-                hasStartedBrake;
-
-            return;
-        }
-
-        if (!m_isBrakeAudioActive)
-        {
-            return;
-        }
-
-        bool hasStartedEndCrossFade =
-            PlayerAudioActionUtility
-                .CrossFadeSequentialEndToLoop(
-                    Owner,
-                    PlayerAudioActionID.MOVE_BRAKE,
-                    PlayerAudioActionID.WALKING);
-
-        if (!hasStartedEndCrossFade)
-        {
-            PlayerAudioActionUtility.StopSequential(
+            PlayerAudioActionUtility.PlaySequential(
                 Owner,
-                PlayerAudioActionID.MOVE_BRAKE);
-
-            PlayerAudioActionUtility.PlaySequentialFromLoop(
-                Owner,
-                PlayerAudioActionID.WALKING);
+                PlayerAudioActionID.ATTACKING_NORMAL);
         }
 
-        m_isBrakeAudioActive = false;
-        m_isBrakeAudioEnding = false;
-    }
-
-    /// <summary>
-    /// 攻撃・レール・移動チャージなど別の継続音へ移る前に、
-    /// Brake音を即時停止してWalking LOOPを復元します。
-    /// </summary>
-    private void PrepareBrakeAudioForActionTransition()
-    {
-        if (!m_isBrakeAudioActive &&
-            !m_isBrakeAudioEnding &&
-            !PlayerAudioActionUtility.IsSequentialPlaying(
-                Owner,
-                PlayerAudioActionID.MOVE_BRAKE))
-        {
-            return;
-        }
-
-        PlayerAudioActionUtility.CancelEndSequentialTransition(
-            Owner,
-            PlayerAudioActionID.MOVE_BRAKE,
-            true);
-
+        // 攻撃SEの開始時に歩行SEを即座に停止します。
+        // 終了音は鳴らしません。
         PlayerAudioActionUtility.StopSequential(
             Owner,
-            PlayerAudioActionID.MOVE_BRAKE,
+            PlayerAudioActionID.WALKING,
             true);
-
-        PlayerAudioActionUtility.PlaySequentialFromLoop(
-            Owner,
-            PlayerAudioActionID.WALKING);
-
-        m_isBrakeAudioActive = false;
-        m_isBrakeAudioEnding = false;
-    }
-
-    /// <summary>
-    /// Jumpへ移る際、Brake ENDからWalking LOOPへクロスフェードします。
-    /// </summary>
-    private void PrepareBrakeAudioForJumpTransition()
-    {
-        if (m_isBrakeAudioEnding)
-        {
-            m_allowBrakeAudioAfterExit = true;
-            return;
-        }
-
-        if (!m_isBrakeAudioActive)
-        {
-            return;
-        }
-
-        bool hasStartedEndCrossFade =
-            PlayerAudioActionUtility
-                .CrossFadeSequentialEndToLoop(
-                    Owner,
-                    PlayerAudioActionID.MOVE_BRAKE,
-                    PlayerAudioActionID.WALKING);
-
-        if (hasStartedEndCrossFade)
-        {
-            m_isBrakeAudioActive = false;
-            m_isBrakeAudioEnding = false;
-            m_allowBrakeAudioAfterExit = true;
-            return;
-        }
-
-        PrepareBrakeAudioForActionTransition();
-    }
-
-    /// <summary>
-    /// Idleへ移る際はBrake ENDのみを残し、
-    /// Walking LOOPへの復帰予約を解除します。
-    /// </summary>
-    private void PrepareBrakeAudioForIdleTransition()
-    {
-        if (m_isBrakeAudioEnding)
-        {
-            PlayerAudioActionUtility.CancelEndSequentialTransition(
-                Owner,
-                PlayerAudioActionID.MOVE_BRAKE,
-                false);
-
-            m_isBrakeAudioEnding = false;
-            m_allowBrakeAudioAfterExit = true;
-            return;
-        }
-
-        if (!m_isBrakeAudioActive)
-        {
-            return;
-        }
-
-        PlayerAudioActionUtility.StopSequential(
-            Owner,
-            PlayerAudioActionID.MOVE_BRAKE);
-
-        m_isBrakeAudioActive = false;
-        m_allowBrakeAudioAfterExit = true;
     }
 
     /// <summary>
@@ -369,19 +198,6 @@ public sealed class PlayerWalkingState
     /// </summary>
     protected override void OnExitState()
     {
-        if (!m_allowBrakeAudioAfterExit)
-        {
-            PlayerAudioActionUtility.CancelEndSequentialTransition(
-                Owner,
-                PlayerAudioActionID.MOVE_BRAKE,
-                true);
-
-            PlayerAudioActionUtility.StopSequential(
-                Owner,
-                PlayerAudioActionID.MOVE_BRAKE,
-                true);
-        }
-
         // 歩行SEはここでは停止しません。
         // ・JumpingStateでは歩行SEを継続します。
         // ・IdlingStateへの遷移前に停止します。

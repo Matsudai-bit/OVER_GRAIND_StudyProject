@@ -1676,7 +1676,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9070147804923163793}
   - component: {fileID: 7395354867318257813}
-  - component: {fileID: 5634143183689749876}
+  - component: {fileID: 5503977737543045053}
   m_Layer: 5
   m_Name: Cursor
   m_TagString: Untagged
@@ -1713,7 +1713,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5583318333691690060}
   m_CullTransparentMesh: 1
---- !u!114 &5634143183689749876
+--- !u!114 &5503977737543045053
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1726,7 +1726,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2252,33 +2252,48 @@ MonoBehaviour:
       m_Calls: []
   m_isInvokeOnStart: 0
   m_isCallCursorExitForAllButtons: 0
-  m_cursor: {fileID: 5634143183689749876}
-  m_moveAction:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1492327108641823824}
-        m_TargetAssemblyTypeName: TitleButtonManager, Assembly-CSharp
-        m_MethodName: MoveCursor
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  m_stopMoveAction:
-    m_PersistentCalls:
-      m_Calls: []
-  m_keepSelectionWhenLocked: 0
+  m_cursorData:
+  - Cursor: {fileID: 5503977737543045053}
+    CursorMoveAxis: 2
+    MoveAction:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 0}
+          m_TargetAssemblyTypeName: CursorSwayAnimator, Assembly-CSharp
+          m_MethodName: MoveCursor
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    StopMoveAction:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 0}
+          m_TargetAssemblyTypeName: CursorSwayAnimator, Assembly-CSharp
+          m_MethodName: Stop
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  m_cursorMoveType: 2
+  m_cursorMoveSpeed: 400
+  m_cursorMaxMoveTime: 0.15
   m_resetCursorPositionOnLock: 0
   m_lockOnStart: 0
   m_isVerticalNavigation: 1
   m_isLockedCursorAnimation: 0
   m_navigateActionRef: {fileID: -8784545083839296357, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_enterActionRef: {fileID: 392368643174621059, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_isLockCursor: 0
 --- !u!114 &1492327108641823824
 MonoBehaviour:
   m_ObjectHideFlags: 0

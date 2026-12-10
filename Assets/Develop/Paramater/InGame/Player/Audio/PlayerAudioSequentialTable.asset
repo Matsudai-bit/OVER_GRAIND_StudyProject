@@ -33,7 +33,7 @@ MonoBehaviour:
     m_audioOneShotAsset: {fileID: 0}
   - m_actionID: 8
     m_audioSequentialAsset: {fileID: 0}
-    m_audioOneShotAsset: {fileID: 11400000, guid: 0a1e5f94db56c8d49bb0787826914a8f, type: 2}
+    m_audioOneShotAsset: {fileID: 11400000, guid: bc80cffb67a3f324580000bf82b8b800, type: 2}
   - m_actionID: 9
     m_audioSequentialAsset: {fileID: 0}
     m_audioOneShotAsset: {fileID: 11400000, guid: 0a1e5f94db56c8d49bb0787826914a8f, type: 2}
@@ -47,17 +47,8 @@ MonoBehaviour:
     m_audioSequentialAsset: {fileID: 0}
     m_audioOneShotAsset: {fileID: 11400000, guid: 0ed4786e7c2bc9a41bece5f7608f3895, type: 2}
   - m_actionID: 13
-    m_audioSequentialAsset: {fileID: 11400000, guid: 9e05cff6c753f0546903124fb8f90fd5, type: 2}
+    m_audioSequentialAsset: {fileID: 11400000, guid: bf3d99708e7b8ba40a6ecb52e7b2f969, type: 2}
     m_audioOneShotAsset: {fileID: 0}
   - m_actionID: 14
     m_audioSequentialAsset: {fileID: 11400000, guid: 1f1d02ef4a367bf469b5c6f49a83090d, type: 2}
-    m_audioOneShotAsset: {fileID: 0}
-  - m_actionID: 15
-    m_audioSequentialAsset: {fileID: 11400000, guid: bf3d99708e7b8ba40a6ecb52e7b2f969, type: 2}
-    m_audioOneShotAsset: {fileID: 0}
-  - m_actionID: 16
-    m_audioSequentialAsset: {fileID: 0}
-    m_audioOneShotAsset: {fileID: 11400000, guid: bf20ab12ba68bb1438fbf61e22841b81, type: 2}
-  - m_actionID: 17
-    m_audioSequentialAsset: {fileID: 11400000, guid: b1e7f3ec85f3dbf4caac2dec2fe66702, type: 2}
     m_audioOneShotAsset: {fileID: 0}

@@ -551,6 +551,13 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  m_leftArrowImage: {fileID: 5145613424320799939}
+  m_rightArrowImage: {fileID: 1793866115891439352}
+  m_defaultLeftArrow: {fileID: 21300000, guid: e218d0c3d6e2dfd41b2f1029b6e80661, type: 3}
+  m_OnClickLeftArrow: {fileID: 21300000, guid: a68d01cf58f452a45bd6b0b6d92ed312, type: 3}
+  m_defaultRightArrow: {fileID: 21300000, guid: ad1e6e908a0dffe45bf776b0d52fc924, type: 3}
+  m_OnClickRightArrow: {fileID: 21300000, guid: b6121e0fa69e0e04f81a0c46b0d87432, type: 3}
+  m_arrowPressDuration: 0.1
   m_navigateActionRef: {fileID: -8784545083839296357, guid: 052faaac586de48259a63d0c4782560b, type: 3}
 --- !u!1 &8161194235603126612
 GameObject:
@@ -701,8 +708,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4289249480
+  m_fontColor: {r: 0.78431374, g: 0.7529412, b: 0.65882355, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -719,8 +726,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

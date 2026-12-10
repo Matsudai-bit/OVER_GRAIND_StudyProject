@@ -15,7 +15,7 @@ public enum StageType
     TUTORIAL = 0,
     STAGE_1 = 1,
     STAGE_2 = 2,
-    STAGE_3 = 3
+    ENDING = 3
 }
 
 /// <summary>
@@ -285,7 +285,7 @@ public sealed class StageSelectManager : MonoBehaviour
             progress);
 
         ApplyStageProgress(
-            StageType.STAGE_3,
+            StageType.ENDING,
             progress);
     }
 
@@ -327,6 +327,26 @@ public sealed class StageSelectManager : MonoBehaviour
         int stageNumber =
             (int)stageType;
 
+        // エンディングの場合
+        if (stageType == StageType.ENDING)
+        {
+            // 解放状態とクリア状態を設定する
+            m_stagePoints[stageIndex].canPlay =
+                progress.ClearedStage
+                >= (int)StageType.STAGE_2;
+
+            m_stagePoints[stageIndex].isCleared =
+                true;
+
+            m_stagePoints[stageIndex].rank =
+                m_defaultRank;
+
+            m_stagePoints[stageIndex].bestTime =
+                -1;
+
+            return;
+        }
+
         /*
          * Tutorialは最初からプレイ可能。
          *
@@ -336,7 +356,6 @@ public sealed class StageSelectManager : MonoBehaviour
          * Tutorial : 常時解放
          * Stage1   : ClearedStage >= 0
          * Stage2   : ClearedStage >= 1
-         * Stage3   : ClearedStage >= 2
          */
         bool canPlay =
             stageNumber == 0
@@ -437,9 +456,7 @@ public sealed class StageSelectManager : MonoBehaviour
         else
         {
             stageInfo.stagePoint.sprite = m_clearedButtonTexture;
-
         }
-
 
         ApplyStagePointSize(
             stageInfo.stagePoint,

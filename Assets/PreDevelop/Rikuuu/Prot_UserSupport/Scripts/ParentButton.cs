@@ -33,10 +33,8 @@ public class ParentButton : MonoBehaviour
     private Ease m_expandEase = Ease.OutCubic;
 
     // 展開前の位置（ローカル座標）
-    private Vector3[] m_childOriginalPositions;
-    private Vector3[] m_underOriginalPositions;
-    // 展開開始時のカーソル位置
-    private float m_cursorStartY;
+    private Vector2[] m_childOriginalPositions;
+    private Vector2[] m_underOriginalPositions;
 
     // 展開中かどうか
     private bool m_isExpanded;
@@ -67,14 +65,14 @@ public class ParentButton : MonoBehaviour
         else
         {
             // 展開前の位置を保存（収縮中は保存済みの値を使うので上書きしない）
-            m_childOriginalPositions = new Vector3[m_childButtons.Length];
+            m_childOriginalPositions = new Vector2[m_childButtons.Length];
             for (int i = 0; i < m_childButtons.Length; i++)
             {
                 m_childOriginalPositions[i] =
                     m_childButtons[i].GetRectTransform().localPosition;
             }
 
-            m_underOriginalPositions = new Vector3[m_underParentButtons.Length];
+            m_underOriginalPositions = new Vector2[m_underParentButtons.Length];
             for (int i = 0; i < m_underParentButtons.Length; i++)
             {
                 m_underOriginalPositions[i] =
@@ -84,20 +82,6 @@ public class ParentButton : MonoBehaviour
 
         // 子ボタンを表示する
         SetChildActive(true);
-
-        RectTransform cursor = m_childButtonSelector.CursorRect;
-        if (cursor != null)
-        {
-            // セレクターによる座標更新を止める
-            m_childButtonSelector.LockCursorAnimation();
-            cursor.DOKill();
-
-            // 収縮途中からの再展開でなければ、親ボタンの下端から開始する
-            if (!wasCollapsing)
-            {
-                m_cursorStartY = cursor.position.y;
-            }
-        }
 
         if (m_childButtons.Length > 0)
         {
@@ -119,23 +103,6 @@ public class ParentButton : MonoBehaviour
 
                 Vector3 target = m_childOriginalPositions[i];
                 target.y = nextTop - child.rect.height * (1.0f - child.pivot.y);
-
-                if (cursor != null && i == m_childButtonSelector.SelectedIndex)
-                {
-                    // 子ボタンが目標位置に来たときの中心Y（ワールド座標）
-                    float centerY = target.y + child.rect.center.y * child.localScale.y;
-                    float targetWorldY = child.parent.TransformPoint(new Vector3(0.0f, centerY, 0.0f)).y;
-
-                    cursor.DOMoveY(targetWorldY, m_expandDuration)
-                        .SetEase(m_expandEase)
-                        .SetUpdate(true)
-                        .OnComplete(() => m_childButtonSelector.UnLockCursorAnimation());
-                }
-
-                // 親ボタンの位置から滑り出すようにしたい場合は、先に開始位置をセットする
-                // Vector3 start = target;
-                // start.y = <親ボタン下端のy>;
-                // child.localPosition = start;
 
                 child.DOLocalMove(target, m_expandDuration)
                     .SetEase(m_expandEase)
@@ -169,6 +136,8 @@ public class ParentButton : MonoBehaviour
 
     public void OnCursorExit()
     {
+        Debug.LogWarning($"[ParentButton] OnCursorExit {name} expanded={m_isExpanded}");
+
         if (!m_isExpanded)
         {
             return;
@@ -177,7 +146,8 @@ public class ParentButton : MonoBehaviour
         m_isExpanded = false;
         m_isCollapsing = true;
 
-        // セレクターの切り替えは先に行う
+        // セレクターの切り替えを行う
+        m_childButtonSelector.ResetCursor();
         m_childButtonSelector.LockCursor();
         m_parentButtonSelector.UnLockCursor();
 
@@ -187,19 +157,6 @@ public class ParentButton : MonoBehaviour
             RectTransform child = m_childButtons[i].GetRectTransform();
             child.DOKill();
             child.DOLocalMove(m_childOriginalPositions[i], m_expandDuration)
-                .SetEase(m_expandEase)
-                .SetUpdate(true);
-        }
-
-        // カーソルを元の位置に戻す
-        RectTransform cursor = m_childButtonSelector.CursorRect;
-        if (cursor != null)
-        {
-            // 展開途中で閉じた場合もセレクターに上書きされないようにする
-            m_childButtonSelector.LockCursorAnimation();
-
-            cursor.DOKill();
-            cursor.DOMoveY(m_cursorStartY, m_expandDuration)
                 .SetEase(m_expandEase)
                 .SetUpdate(true);
         }
@@ -221,6 +178,8 @@ public class ParentButton : MonoBehaviour
             {
                 return;
             }
+
+            m_childButtonSelector.SnapCursorToFirst();
 
             SetChildActive(false);
             m_isCollapsing = false;

@@ -49,8 +49,6 @@ public sealed class SoundDatabase : ScriptableObject
         [Min(0.01f)] public float m_minDistance = DEFAULT_MIN_DISTANCE;
         [Min(0.02f)] public float m_maxDistance = DEFAULT_MAX_DISTANCE;
         public AudioRolloffMode m_rolloffMode = AudioRolloffMode.Logarithmic;
-        // 3Dステレオ／マルチチャンネル音声の広がり角度（0～360度）。
-        [Range(0.0f, 360.0f)] public float m_spread = 0.0f;
         // Customの横軸は距離の正規化値(0～1)、縦軸は音量倍率です。
         public AnimationCurve m_customRolloffCurve = AnimationCurve.Linear(0.0f, 1.0f, 1.0f, 0.0f);
     }
