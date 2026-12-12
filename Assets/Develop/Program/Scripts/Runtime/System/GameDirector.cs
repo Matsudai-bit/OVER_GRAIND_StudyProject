@@ -59,10 +59,8 @@ public sealed class GameDirector : MonoBehaviour
     private GameplaySequenceController m_sequenceController;
 
     // イントロシーケンス
-    [SerializeField, Header("イントロシーケンス_ボス")]
-    private GameplaySequenceAsset m_introSequenceAsset_BossSpawn;
 
-    [SerializeField, Header("イントロシーケンス_プレイヤー")]
+    [SerializeField, Header("イントロシーケンス")]
     private GameplaySequenceAsset m_introSequenceAsset_PlayerSpawn;
 
     // ゲーム進行状態変更イベント
@@ -445,23 +443,7 @@ public sealed class GameDirector : MonoBehaviour
             return;
         }
 
-        if (m_introSequenceAsset_BossSpawn == null)
-        {
-            Debug.LogWarning(
-                "ボス登場シーケンスが設定されていません。",
-                this);
 
-            return;
-        }
-
-        if (!m_sequenceController.StartSequence(
-            m_introSequenceAsset_BossSpawn))
-        {
-            Debug.LogWarning(
-                $"{m_introSequenceAsset_BossSpawn.name} "
-                + "の開始に失敗しました。",
-                this);
-        }
     }
 
     /// <summary>
@@ -483,22 +465,7 @@ public sealed class GameDirector : MonoBehaviour
                 break;
         }
 
-        // 以下、既存のイントロ固有処理
-        if (eventData.Sequence ==
-            m_introSequenceAsset_PlayerSpawn)
-        {
-            if (eventData.EventType ==
-                GameplaySequenceEventType.FINISHED)
-            {
-                StartIntroBossSequence();
-            }
-        }
-
-        if (eventData.Sequence !=
-            m_introSequenceAsset_BossSpawn)
-        {
-            return;
-        }
+     
 
         if (eventData.EventType !=
             GameplaySequenceEventType.FINISHED)
